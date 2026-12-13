@@ -1,10 +1,13 @@
 import contextlib
 import io
 import json
+import os
 import stat
 import sys
 import tempfile
+import threading
 import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -137,6 +140,64 @@ def main() -> int:
         checks["upload_guard"] = (
             upload_code == 2
             and "token" in cli_error.getvalue()
+        )
+
+        uploads: list[dict[str, Any]] = []
+
+        class UploadHandler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                uploads.append(
+                    {
+                        "path": self.path,
+                        "auth": self.headers.get("Authorization"),
+                        "body": self.rfile.read(length),
+                    }
+                )
+                self.send_response(202)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            def log_message(self, fmt: str, *args: Any) -> None:
+                return
+
+        upload_server = ThreadingHTTPServer(("127.0.0.1", 0), UploadHandler)
+        thread = threading.Thread(target=upload_server.serve_forever, daemon=True)
+        thread.start()
+        saved_token = os.environ.get("STRELTON_API_TOKEN")
+        os.environ["STRELTON_API_TOKEN"] = "test-token"
+        upload_output = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(upload_output):
+                upload_ok = cli.main(
+                    [
+                        "--json",
+                        "sourcebundle",
+                        "--path",
+                        str(app),
+                        "--output",
+                        str(root / "upload-ok.zip"),
+                        "--upload",
+                        "--url",
+                        f"http://127.0.0.1:{upload_server.server_port}",
+                    ]
+                )
+        finally:
+            upload_server.shutdown()
+            upload_server.server_close()
+            if saved_token is None:
+                os.environ.pop("STRELTON_API_TOKEN", None)
+            else:
+                os.environ["STRELTON_API_TOKEN"] = saved_token
+        upload_payload = json.loads(upload_output.getvalue())
+        checks["upload"] = (
+            upload_ok == 0
+            and upload_payload.get("status") == 202
+            and len(uploads) == 1
+            and uploads[0]["path"] == "/source-bundles"
+            and uploads[0]["auth"] == "Bearer test-token"
+            and zipfile.ZipFile(io.BytesIO(uploads[0]["body"])).namelist()
+            == ["main.py", "util.py"]
         )
 
     print(json.dumps(checks, sort_keys=True))

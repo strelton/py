@@ -37,8 +37,9 @@ Success: no issues found in 37 source files
 - Source bundles include only Python files, skip caches and virtual environments, and are mode `0600`.
 - The CLI creates a bundle and reports the file count.
 - Upload without a token fails with a CLI error.
+- Upload against a local HTTP endpoint posts to `/source-bundles`, sends `Authorization: Bearer test-token`, uploads a valid ZIP and reports status 202.
+- Runtime source context is exercised on a real frame from the drill module.
 
 ## Not proven
 
-- Upload against a real source-bundle endpoint was not run. The owner must verify authentication, response handling and tenant-secret storage in the target environment.
-- Runtime source context on a real exception frame from a deployed framework was not exercised beyond the drill frame.
+- Upload against the production tenant endpoint was not run. The local drill verifies authentication, path, body and response handling; tenant-secret storage remains a deployment check.

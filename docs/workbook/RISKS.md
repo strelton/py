@@ -94,3 +94,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R89 | Local server store is in memory and lost on stop | low | low | Development tool; documented | open |
 | R90 | Wizard recipes only append an init block | med | med | Framework-specific settings edits not implemented | open |
 | R91 | Wizard verification does not run the app or confirm an event | med | med | Content check only; sandbox verification pending | open |
+| R92 | Remote config client is not wired into init or tracing | med | med | Standalone client; integration pending | open |
+| R93 | Remote config cache is not encrypted | low | low | Signed public configuration; no secrets | open |

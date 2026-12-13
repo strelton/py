@@ -67,6 +67,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-040 | Local server v0 and inspector | partial | `packages/strelton/src/strelton/local.py`, `tools/drills/local_server_drill.py`, `EVIDENCE/baseline/LOCAL_SERVER.md`; raw event inspector, no trace/log/metric tabs |
 | P-039 | Wizard v1 for Django, Flask, FastAPI, Celery and Lambda | partial | `packages/strelton/src/strelton/wizard.py`, `tools/drills/wizard_drill.py`, `EVIDENCE/baseline/WIZARD.md`; append-only recipes, content verification |
 | P-043 | Framework and wizard drills | partial | `tools/drills/frameworks_drill.py`, `tools/drills/wizard_drill.py`; fake apps, no real scaffolds |
+| P-058 | Signed remote configuration and dynamic sampling | partial | `packages/strelton/src/strelton/remote_config.py`, `tools/drills/remote_config_drill.py`, `EVIDENCE/baseline/REMOTE_CONFIG.md`; not wired into init/tracing |
 
 ## Checkpoints
 

@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/frameworks_drill.py"
+  },
+  "details": "",
+  "drill_id": "frameworks",
+  "duration_ms": 162.40687400568277,
+  "invariants": {
+    "aiohttp": true,
+    "detect": true,
+    "error": true,
+    "events": true,
+    "tornado": true,
+    "tornado_factory": true,
+    "wsgi_bottle": true,
+    "wsgi_falcon": true,
+    "wsgi_pyramid": true
+  },
+  "passed": true
+}

@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/explain_inventory_drill.py"
+  },
+  "details": "",
+  "drill_id": "explain-inventory",
+  "duration_ms": 75.3817570002866,
+  "invariants": {
+    "cli_explain": true,
+    "cli_inventory": true,
+    "explain": true,
+    "inventory": true,
+    "text": true
+  },
+  "passed": true
+}

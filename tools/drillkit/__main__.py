@@ -32,6 +32,7 @@ from .drills import (
     queues,
     redaction,
     reloader,
+    remote_config,
     safe_values,
     schedulers,
     scopes,
@@ -173,6 +174,11 @@ REGISTRY = {
         "reloader",
         "Detect Django, Flask and uvicorn reloaders; skip parents and count duplicate init",
         reloader,
+    ),
+    "remote-config": Drill(
+        "remote-config",
+        "Signed remote configuration, cache, expiry and dynamic sampling",
+        remote_config,
     ),
     "transport": Drill(
         "transport",

@@ -124,6 +124,8 @@ def process_model() -> DrillResult:
 
 def reloader() -> DrillResult:
     return _json_drill("reloader", "reloader_drill.py")
+def remote_config() -> DrillResult:
+    return _json_drill("remote-config", "remote_config_drill.py")
 
 
 def transport() -> DrillResult:

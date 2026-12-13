@@ -62,6 +62,8 @@ The loopback local ingest server and inspector live in `strelton.local`. Verify 
 
 The framework wizard lives in `strelton.wizard`. Verify with the `wizard` drill.
 
+Signed remote configuration and dynamic sampling live in `strelton.remote_config`. Verify with the `remote-config` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

@@ -82,6 +82,7 @@ from .drills import (
     py39_compat,
     queues,
     redaction,
+    reference,
     relay,
     release_gate,
     release_pack,
@@ -657,6 +658,11 @@ REGISTRY = {
         "py39-compat",
         "Import every runtime module on the Python 3.9 floor",
         py39_compat,
+    ),
+    "reference": Drill(
+        "reference",
+        "Generated configuration, API and integration reference is current",
+        reference,
     ),
     "batch": Drill(
         "batch",

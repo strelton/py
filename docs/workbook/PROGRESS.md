@@ -182,6 +182,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-129 | Add an SDK soak harness with memory and thread bounds, plus the `sdk-soak` drill | done | `tools/soak.py`, `tools/drills/sdk_soak_drill.py`, `docs/adr/0085-sdk-soak-harness.md`, `EVIDENCE/baseline/SDK-SOAK.md` |
 
+| P-130 | Generate the configuration, public API and integration reference, with a drift-check drill | done | `tools/gen_reference.py`, `docs/reference/`, `tools/drills/reference_drill.py`, `docs/adr/0086-generated-reference.md`, `EVIDENCE/drills/reference/` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

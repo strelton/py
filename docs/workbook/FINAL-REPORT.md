@@ -11,14 +11,14 @@ compatibility matrix.
 
 | Metric | Value |
 |---|---|
-| Tracked plan items | 129 |
-| Done plan items | 129 |
+| Tracked plan items | 130 |
+| Done plan items | 130 |
 | Capabilities in workbook | 204 |
 | Workbook drills | 108 |
-| Executed drills | 113 |
+| Executed drills | 114 |
 | Public runtime symbols | 606 |
 | Runtime modules | 209 |
-| ADRs | 85 |
+| ADRs | 86 |
 | Evidence documents | 90 |
 | Open risk entries | 128 |
 
@@ -37,7 +37,7 @@ compatibility matrix.
 
 | Gate | Result |
 |---|---|
-| Full drill suite | 113 passed |
+| Full drill suite | 114 passed |
 | Conformance | clean |
 | Ruff | clean |
 | Mypy | clean, 209 source files |

@@ -101,3 +101,4 @@ implementation record; no duplicate ADR files were created.
 | [0082](../adr/0082-release-gate.md) | Release gate, provenance and size table | accepted | 2026-12-13 |
 | [0083](../adr/0083-python39-compat.md) | Python 3.9 compatibility and matrix refresh | accepted | 2026-12-13 |
 | [0085](../adr/0085-sdk-soak-harness.md) | SDK soak harness | accepted | 2026-12-13 |
+| [0086](../adr/0086-generated-reference.md) | Generated configuration, API and integration reference | accepted | 2026-12-13 |

@@ -507,3 +507,7 @@ def release_pack() -> DrillResult:
 
 def py39_compat() -> DrillResult:
     return _json_drill("py39-compat", "py39_compat_drill.py")
+
+
+def reference() -> DrillResult:
+    return _json_drill("reference", "reference_drill.py")

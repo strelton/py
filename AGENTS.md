@@ -10,7 +10,7 @@ Work is tracked in `docs/workbook/PROGRESS.md`. Assurance comes from practical d
 
 Gate: `bash tools/verify.sh` (conformance, ruff, mypy).
 
-Drill: `PYTHONPATH=tools python3 -m drillkit <name>`.
+Drill: `PYTHONPATH=packages/strelton/src:tools python3 -m drillkit <name>`.
 
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 

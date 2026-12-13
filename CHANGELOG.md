@@ -6,6 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [1.0.0] - 2026-12-13
+
+### Added
+
+- User README at the repository root and in the package, covering install,
+  quick start, tracing, jobs, CLI, privacy, compatibility and development.
+- `LICENSE` with the proprietary notice.
+- `tools/pack_release.py` release bundles with wheel, sdist, docs, ADRs,
+  compatibility matrix, `RELEASE.json` and `SHA256SUMS`.
+- Optional full evidence bundle for review.
+- ADR 0084 recording the 1.0 stability and packaging decisions.
+- Project URLs, keywords and Python 3.9-3.13 classifiers in package metadata.
+
+### Changed
+
+- Version aligned to `1.0.0` across the package, workspace, `uv.lock` and
+  drill-kit.
+- `strelton-run` now returns the target exit code and writes no result text to
+  stdout.
+
+### Verification
+
+- 111 drills pass, including the new launcher exit-code and quiet-output checks.
+- Conformance, Ruff and mypy pass.
+- Six interpreters import every runtime module.
+- Release gate reports zero problems for the 1.0.0 wheel and sdist.
+
 ## [0.5.6] - 2026-12-13
 
 ### Fixed

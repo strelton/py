@@ -4,17 +4,32 @@ build-backend = "hatchling.build"
 
 [project]
 name = "strelton"
-version = "0.5.6"
-description = "Strelton Python SDK core"
+version = "1.0.0"
+description = "Pure-Python observability SDK for applications, jobs and AI/ML workloads"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Proprietary" }
 authors = [{ name = "Strelton" }]
 classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Typing :: Typed",
 ]
+keywords = ["observability", "tracing", "errors", "metrics", "profiling", "ai"]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/strelton/py"
+Repository = "https://github.com/strelton/py"
+Documentation = "https://github.com/strelton/py/tree/pw7-endpoint-cost/docs"
+Changelog = "https://github.com/strelton/py/blob/pw7-endpoint-cost/CHANGELOG.md"
 
 [project.scripts]
 strelton = "strelton.cli:main"
@@ -42,5 +57,5 @@ openai = ["openai>=1.0"]
 "runtime" = "strelton/runtime"
 
 [tool.hatch.build.targets.sdist]
-include = ["**/*.py", "**/*.typed", "README.md", "pyproject.toml"]
+include = ["**/*.py", "**/*.typed", "README.md", "LICENSE", "pyproject.toml"]
 exclude = ["dist", "**/__pycache__", ".mypy_cache", ".ruff_cache"]

@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/release_pack_drill.py"
+  },
+  "details": "",
+  "drill_id": "release-pack",
+  "duration_ms": 177.01784300152212,
+  "invariants": {
+    "adr": true,
+    "artifact": true,
+    "artifact_count": true,
+    "changelog": true,
+    "commit": true,
+    "evidence": true,
+    "exit": true,
+    "license": true,
+    "readme": true,
+    "release_json": true,
+    "release_version": true,
+    "sums": true,
+    "tar_exists": true,
+    "zip_exists": true,
+    "zip_read": true
+  },
+  "passed": true
+}

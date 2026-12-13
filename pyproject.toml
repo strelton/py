@@ -1,6 +1,6 @@
 [project]
 name = "strelton-workspace"
-version = "0.0.0"
+version = "1.0.0"
 description = "Strelton Python SDK monorepo"
 requires-python = ">=3.9"
 dependencies = []

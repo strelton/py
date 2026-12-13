@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/profiling_drill.py"
+  },
+  "details": "",
+  "drill_id": "profiling",
+  "duration_ms": 205.60892399953445,
+  "invariants": {
+    "allocation": true,
+    "allocation_metadata": true,
+    "allocation_no_data": true,
+    "async": true,
+    "async_task": true,
+    "link_summary": true,
+    "linked": true,
+    "locks": true,
+    "monitoring": true,
+    "sampling": true
+  },
+  "passed": true
+}

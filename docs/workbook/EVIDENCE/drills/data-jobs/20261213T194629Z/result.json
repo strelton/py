@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/data_jobs_drill.py"
+  },
+  "details": "",
+  "drill_id": "data-jobs",
+  "duration_ms": 155.23315299651586,
+  "invariants": {
+    "data": true,
+    "exception": true,
+    "invalid": true,
+    "privacy": true,
+    "ray": true,
+    "reset": true,
+    "sampling": true,
+    "spark": true
+  },
+  "passed": true
+}

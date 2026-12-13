@@ -137,6 +137,8 @@ def _cli_checks(server: IngestServer, dsn: str) -> dict[str, bool]:
         )
         alias = base / "alias_job.py"
         alias.write_text("pass\n", encoding="utf-8")
+        exits = base / "exit_job.py"
+        exits.write_text("raise SystemExit(7)\n", encoding="utf-8")
         env = dict(os.environ)
         env["PYTHONPATH"] = os.pathsep.join(
             (
@@ -207,6 +209,16 @@ def _cli_checks(server: IngestServer, dsn: str) -> dict[str, bool]:
             alias_run.returncode == 0
             and _has_check_in(server, alias.stem, "ok")
         )
+
+        exit_run = subprocess.run(
+            [sys.executable, "-m", "strelton.run", str(exits)],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            env=env,
+        )
+        checks["run_exit_code"] = exit_run.returncode == 7
+        checks["run_quiet"] = exit_run.stdout == ""
 
         failed = subprocess.run(
             [*command[:5], str(bad)],

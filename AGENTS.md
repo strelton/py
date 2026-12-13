@@ -127,3 +127,5 @@ Release checks live in `tools/release_gate.py`: version alignment, clean tree, t
 Python 3.9 is the runtime floor. Runtime modules use `from __future__ import annotations` where PEP 604 unions appear. Verify with `python3 tools/compat_matrix.py --write` and the `py39-compat` drill.
 
 `tools/final_report.py --write` refreshes `docs/workbook/FINAL-REPORT.md` from the ledgers, drill registry and compatibility matrix.
+
+`tools/pack_release.py --version 1.0.0 --artifacts-dir dist` builds the release bundle with docs, artifacts, `RELEASE.json` and `SHA256SUMS`; add `--evidence` for the full drill evidence bundle.

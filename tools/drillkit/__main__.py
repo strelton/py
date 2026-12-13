@@ -84,6 +84,7 @@ from .drills import (
     redaction,
     relay,
     release_gate,
+    release_pack,
     reloader,
     remote_config,
     remote_config_wiring,
@@ -640,6 +641,11 @@ REGISTRY = {
         "release-gate",
         "Version alignment, artifact audit, provenance, SBOM and size table",
         release_gate,
+    ),
+    "release-pack": Drill(
+        "release-pack",
+        "Release bundle with docs, artifacts, RELEASE.json and SHA256SUMS",
+        release_pack,
     ),
     "py39-compat": Drill(
         "py39-compat",

@@ -176,6 +176,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-126 | Python 3.9 floor proven: postponed annotations in all runtime modules, generated interpreter matrix and `py39-compat` drill | done | `packages/strelton`, `tools/compat_matrix.py`, `tools/drills/py39_compat_drill.py`, `docs/adr/0083-python39-compat.md`, `docs/workbook/COMPAT.md` |
 
+| P-127 | Version 1.0.0 release: README, licence, package metadata, launcher exit-code fidelity, release bundle and tag | done | `README.md`, `LICENSE`, `tools/pack_release.py`, `docs/adr/0084-v1-release.md`, `CHANGELOG.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

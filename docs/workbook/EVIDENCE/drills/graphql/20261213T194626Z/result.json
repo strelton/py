@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/graphql_drill.py"
+  },
+  "details": "",
+  "drill_id": "graphql",
+  "duration_ms": 166.1259929969674,
+  "invariants": {
+    "anonymous": true,
+    "async": true,
+    "errors": true,
+    "name": true,
+    "no_variables": true,
+    "outside_operation": true,
+    "result": true,
+    "span": true,
+    "type": true
+  },
+  "passed": true
+}

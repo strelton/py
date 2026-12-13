@@ -35,9 +35,11 @@ Success: no issues found in 58 source files
 - Import snapshots report modules loaded after a baseline.
 - `install_exit_hook` writes an import report at interpreter exit.
 - The CLI explain and deps inventory commands return JSON.
+- Remote explain fetches `/events/<id>` with a bearer token and never prints the token.
+- `STRELTON_IMPORTTIME_PATH` installs the exit hook automatically at init and writes a mode `0600` report.
 
 ## Not proven
 
-- Explain does not fetch an event by identifier from the cloud; it explains a supplied payload.
 - Import timing still requires an explicit `ImportTimer`; the exit hook snapshots modules rather than timing every import.
 - Distribution inventory was not exercised in a frozen application without metadata.
+- Remote explain was exercised against a local endpoint, not the production API.

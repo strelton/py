@@ -1,10 +1,15 @@
 import contextlib
 import io
 import json
+import os
+import subprocess
 import sys
 import tempfile
+import threading
 import types
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 
 from strelton import cli
 from strelton.explain import explain_event, explain_text
@@ -84,6 +89,84 @@ def main() -> int:
             inventory_code == 0
             and inventory_payload["ok"] is True
             and "loaded_distributions" in inventory_payload["inventory"]
+        )
+
+        seen: list[dict[str, Any]] = []
+
+        class EventHandler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                seen.append(
+                    {
+                        "path": self.path,
+                        "auth": self.headers.get("Authorization"),
+                    }
+                )
+                body = json.dumps(event).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, fmt: str, *args: Any) -> None:
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), EventHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            remote_output = io.StringIO()
+            with contextlib.redirect_stdout(remote_output):
+                remote_code = cli.main(
+                    [
+                        "--json",
+                        "explain",
+                        "evt_1",
+                        "--remote",
+                        "--url",
+                        f"http://127.0.0.1:{server.server_port}",
+                        "--token",
+                        "test-token",
+                    ]
+                )
+        finally:
+            server.shutdown()
+            server.server_close()
+        remote_payload = json.loads(remote_output.getvalue())
+        checks["remote_explain"] = (
+            remote_code == 0
+            and remote_payload["ok"] is True
+            and remote_payload["explanation"]["event_id"] == "evt_1"
+            and seen == [{"path": "/events/evt_1", "auth": "Bearer test-token"}]
+            and "test-token" not in remote_output.getvalue()
+        )
+
+        hook_path = Path(directory) / "importtime.json"
+        env = dict(os.environ)
+        env["STRELTON_IMPORTTIME_PATH"] = str(hook_path)
+        script = (
+            "import strelton; "
+            "strelton.init('http://bra_test_"
+            + "i" * 24
+            + "@127.0.0.1:9/demo', mode='inline'); "
+            "strelton.close()"
+        )
+        completed = subprocess.run(
+            [sys.executable, "-c", script],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        hook_payload = (
+            json.loads(hook_path.read_text(encoding="utf-8"))
+            if hook_path.is_file()
+            else {}
+        )
+        checks["startup_hook"] = (
+            completed.returncode == 0
+            and hook_payload.get("module_count", 0) > 0
+            and isinstance(hook_payload.get("new_modules"), list)
         )
 
     print(json.dumps(checks, sort_keys=True))

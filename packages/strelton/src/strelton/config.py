@@ -35,6 +35,7 @@ class Config:
     log_level: str = "INFO"
     process_model: str = "auto"
     queue_dir: str = ""
+    importtime_path: str = ""
     host_agent_socket: str = ""
     tunnel: str = ""
     profiling: bool = False
@@ -114,6 +115,7 @@ class Config:
                 values.get("STRELTON_PROCESS_MODEL"), _PROCESS_MODELS, "auto"
             ),
             queue_dir=values.get("STRELTON_QUEUE_DIR", ""),
+            importtime_path=values.get("STRELTON_IMPORTTIME_PATH", ""),
             host_agent_socket=values.get("STRELTON_HOST_AGENT_SOCKET", ""),
             tunnel=values.get("STRELTON_TUNNEL", ""),
             profiling=_bool(values.get("STRELTON_PROFILING"), False),
@@ -178,6 +180,7 @@ class Config:
             "log_level": self.log_level,
             "process_model": self.process_model,
             "queue_dir": self.queue_dir,
+            "importtime_path": self.importtime_path,
             "host_agent_socket": self.host_agent_socket,
             "tunnel": self.tunnel,
             "profiling": self.profiling,

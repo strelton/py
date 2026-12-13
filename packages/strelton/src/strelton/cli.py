@@ -258,25 +258,45 @@ def _manifest(_args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _explain(args: argparse.Namespace) -> dict[str, Any]:
-    from .explain import explain_event, explain_text
+    from .explain import event_url, explain_event, explain_text, fetch_event
 
-    if args.file:
-        raw = Path(args.file).read_text(encoding="utf-8")
-    elif not sys.stdin.isatty():
-        raw = sys.stdin.read()
+    if args.remote:
+        base = args.url or os.environ.get("STRELTON_API_URL", "")
+        token = args.token or os.environ.get("STRELTON_API_TOKEN", "")
+        if not args.event_id:
+            raise _CLIError("remote explain needs an event id", "pass the event id")
+        if not base:
+            raise _CLIError(
+                "remote explain needs a URL",
+                "pass --url or set STRELTON_API_URL",
+            )
+        if not token:
+            raise _CLIError(
+                "remote explain needs a token",
+                "pass --token or set STRELTON_API_TOKEN",
+            )
+        try:
+            event = fetch_event(event_url(base, args.event_id), token)
+        except Exception as exc:
+            raise _CLIError("remote event lookup failed", str(exc)) from exc
     else:
-        raise _CLIError(
-            "explain needs an event payload",
-            "pass --file or pipe JSON on stdin",
-        )
-    try:
-        event = json.loads(raw)
-    except ValueError as exc:
-        raise _CLIError("invalid event JSON", str(exc)) from exc
-    if not isinstance(event, dict):
-        raise _CLIError("event payload must be an object", "check the JSON")
+        if args.file:
+            raw = Path(args.file).read_text(encoding="utf-8")
+        elif not sys.stdin.isatty():
+            raw = sys.stdin.read()
+        else:
+            raise _CLIError(
+                "explain needs an event payload",
+                "pass --file or pipe JSON on stdin",
+            )
+        try:
+            event = json.loads(raw)
+        except ValueError as exc:
+            raise _CLIError("invalid event JSON", str(exc)) from exc
+        if not isinstance(event, dict):
+            raise _CLIError("event payload must be an object", "check the JSON")
     explanation = explain_event(event)
-    if args.event_id:
+    if args.event_id and not args.remote:
         explanation["event_id"] = args.event_id
     return {
         "ok": True,
@@ -478,6 +498,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     explain = subparsers.add_parser("explain")
     explain.add_argument("event_id", nargs="?")
     explain.add_argument("--file", default="")
+    explain.add_argument("--remote", action="store_true")
+    explain.add_argument("--url", default="")
+    explain.add_argument("--token", default="")
     deps = subparsers.add_parser("deps")
     deps_sub = deps.add_subparsers(dest="deps_command", required=True)
     deps_sub.add_parser("inventory")

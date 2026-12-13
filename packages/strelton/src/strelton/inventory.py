@@ -86,10 +86,13 @@ def install_exit_hook(path: str) -> ImportSnapshot:
     snapshot = ImportSnapshot()
 
     def write() -> None:
-        Path(path).write_text(
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
             json.dumps(snapshot.report(), sort_keys=True),
             encoding="utf-8",
         )
+        target.chmod(0o600)
 
     atexit.register(write)
     return snapshot

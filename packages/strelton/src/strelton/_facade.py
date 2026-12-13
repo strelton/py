@@ -21,6 +21,7 @@ from .dedupe import Deduplicator, event_fingerprint
 from .filters import ErrorFilter
 from .hooks import Hooks, install_hooks
 from .hooks import capture_message as message_snapshot
+from .inventory import install_exit_hook
 from .logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
 from .process import process_identity
 from .redaction import Redactor
@@ -51,6 +52,7 @@ class _State:
         remote: Optional[RemoteConfig] = None,
         effective_sample_rate: float = 1.0,
         effective_traces_sample_rate: float = 0.1,
+        import_snapshot: Optional[Any] = None,
     ) -> None:
         self.config = config
         self.transport = transport
@@ -63,6 +65,7 @@ class _State:
         self.remote = remote
         self.effective_sample_rate = effective_sample_rate
         self.effective_traces_sample_rate = effective_traces_sample_rate
+        self.import_snapshot = import_snapshot
 
 
 def init(
@@ -129,6 +132,9 @@ def init(
     logger = debug_logger(config)
     effective_sample_rate, effective_traces = _effective_rates(config, remote_config)
     breadcrumb_limit = _effective_breadcrumbs(config, remote_config)
+    import_snapshot = (
+        install_exit_hook(config.importtime_path) if config.importtime_path else None
+    )
 
     def sink(event: dict[str, Any]) -> None:
         state = _state
@@ -161,6 +167,7 @@ def init(
         remote_config,
         effective_sample_rate,
         effective_traces,
+        import_snapshot,
     )
     global _state
     with _LOCK:

@@ -1,4 +1,6 @@
 import json
+import urllib.parse
+import urllib.request
 from typing import Any, Optional
 
 from .dedupe import event_fingerprint
@@ -45,6 +47,30 @@ def explain_event(
         "sampling": sampling,
         "grouping": grouping,
     }
+
+
+def fetch_event(url: str, token: str, *, timeout: float = 5.0) -> dict[str, Any]:
+    if not token:
+        raise ValueError("an API token is required")
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token}",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        raw = response.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        raise ValueError("event payload is too large")
+    event = json.loads(raw)
+    if not isinstance(event, dict):
+        raise ValueError("event payload must be an object")
+    return event
+
+
+def event_url(base: str, event_id: str) -> str:
+    return base.rstrip("/") + "/events/" + urllib.parse.quote(event_id, safe="")
 
 
 def explain_text(explanation: dict[str, Any]) -> str:
@@ -117,4 +143,4 @@ def _grouping_summary(event: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-__all__ = ["explain_event", "explain_text"]
+__all__ = ["event_url", "explain_event", "explain_text", "fetch_event"]

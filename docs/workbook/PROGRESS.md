@@ -64,6 +64,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-057 | Interactive explain and import-time inventory | partial | `packages/strelton/src/strelton/explain.py`, `inventory.py`, `EVIDENCE/baseline/EXPLAIN_INVENTORY.md`; no remote event lookup or automatic startup hook |
 | P-055 | Scheduler adapters and catch-up policy | partial | `packages/strelton/src/strelton/schedulers.py`, `tools/drills/schedulers_drill.py`, `EVIDENCE/baseline/SCHEDULERS.md`; real libraries not installed |
 | P-050 | Additional frameworks | partial | `packages/strelton/src/strelton/frameworks.py`, `tools/drills/frameworks_drill.py`, `EVIDENCE/baseline/FRAMEWORKS.md`; fake framework apps, real packages not installed |
+| P-040 | Local server v0 and inspector | partial | `packages/strelton/src/strelton/local.py`, `tools/drills/local_server_drill.py`, `EVIDENCE/baseline/LOCAL_SERVER.md`; raw event inspector, no trace/log/metric tabs |
 
 ## Checkpoints
 

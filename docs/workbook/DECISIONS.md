@@ -61,3 +61,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0036](../adr/0036-explain-inventory.md) | Interactive explain and import-time inventory | accepted | 2026-12-13 |
 | [0037](../adr/0037-schedulers.md) | Scheduler adapters and catch-up policy | accepted | 2026-12-13 |
 | [0038](../adr/0038-more-frameworks.md) | Additional framework adapters | accepted | 2026-12-13 |
+| [0039](../adr/0039-local-server.md) | Local development server v0 and inspector | accepted | 2026-12-13 |

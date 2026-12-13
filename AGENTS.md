@@ -58,6 +58,8 @@ Scheduler adapters and catch-up policy live in `strelton.schedulers`. Verify wit
 
 Additional framework adapters live in `strelton.frameworks`. Verify with the `frameworks` drill.
 
+The loopback local ingest server and inspector live in `strelton.local`. Verify with the `local-server` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

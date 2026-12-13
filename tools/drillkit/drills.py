@@ -114,6 +114,8 @@ def serverless() -> DrillResult:
 
 def jobs() -> DrillResult:
     return _json_drill("jobs", "jobs_drill.py")
+def local_server() -> DrillResult:
+    return _json_drill("local-server", "local_server_drill.py")
 
 
 def process_model() -> DrillResult:

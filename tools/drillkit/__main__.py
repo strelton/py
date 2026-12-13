@@ -24,6 +24,7 @@ from .drills import (
     ingest_fault_500,
     ingest_roundtrip,
     jobs,
+    local_server,
     logs,
     metrics,
     n_plus_one,
@@ -91,6 +92,11 @@ REGISTRY = {
         "jobs",
         "Check-ins, strelton.monitor and strelton run with crash capture",
         jobs,
+    ),
+    "local-server": Drill(
+        "local-server",
+        "Loopback local ingest, token auth, inspector and replay",
+        local_server,
     ),
     "serverless": Drill(
         "serverless",

@@ -19,7 +19,7 @@
   ],
   "builder": "OpenHands",
   "built_at": "2026-12-13T19:47:02+00:00",
-  "commit": "aaee6abad5e3631b584de9a5c392c00b03351c1e",
+  "commit": "cdc7061d",
   "evidence": {
     "baseline_documents": 87,
     "drill_directories": 112

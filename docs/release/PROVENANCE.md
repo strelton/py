@@ -1,6 +1,6 @@
 # Provenance — 1.0.0
 
-- Commit: `aaee6abad5e3631b584de9a5c392c00b03351c1e`
+- Commit: `cdc7061d`
 - Tag: `v1.0.0`
 - Builder: OpenHands
 - Built at: 2026-12-13T19:47:02+00:00

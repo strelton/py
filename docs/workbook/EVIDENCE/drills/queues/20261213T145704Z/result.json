@@ -1,0 +1,29 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/queues_drill.py"
+  },
+  "details": "",
+  "drill_id": "queues",
+  "duration_ms": 734.5737790019484,
+  "invariants": {
+    "aio_pika": true,
+    "aio_pika_headers": true,
+    "arq": true,
+    "consume_error": true,
+    "consume_span": true,
+    "continuation": true,
+    "dramatiq": true,
+    "dramatiq_headers": true,
+    "headers": true,
+    "huey": true,
+    "init": true,
+    "kafka": true,
+    "kafka_headers": true,
+    "pika": true,
+    "pika_headers": true,
+    "publish_span": true,
+    "rq": true,
+    "rq_headers": true
+  },
+  "passed": true
+}

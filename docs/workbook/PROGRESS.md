@@ -60,6 +60,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-049 | Queue spans, trace continuation and client adapters | done | `packages/strelton/src/strelton/queues.py`, `tools/drills/queues_drill.py`, `EVIDENCE/baseline/QUEUES.md` |
 | P-053 | Opt-in locals, source context and source bundles | partial | `packages/strelton/src/strelton/source_context.py`, `sourcebundle` CLI, `EVIDENCE/baseline/SOURCE_CONTEXT.md`; upload endpoint not exercised |
 | P-054 | Full doctor and data manifest | partial | `packages/strelton/src/strelton/doctor.py`, `manifest.py`, `EVIDENCE/baseline/DOCTOR_MANIFEST.md`; network/TLS/clock probes not measured |
+| P-056 | N+1 detection and slow span enrichment | done | `packages/strelton/src/strelton/n_plus_one.py`, `tools/drills/n_plus_one_drill.py`, `EVIDENCE/baseline/N_PLUS_ONE.md` |
 
 ## Checkpoints
 

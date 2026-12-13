@@ -24,6 +24,7 @@ from .drills import (
     jobs,
     logs,
     metrics,
+    n_plus_one,
     process_model,
     queues,
     redaction,
@@ -127,6 +128,11 @@ REGISTRY = {
         "doctor-manifest",
         "Full doctor checks and generated data manifest",
         doctor_manifest,
+    ),
+    "n-plus-one": Drill(
+        "n-plus-one",
+        "Repeated database statement detection and slow span enrichment",
+        n_plus_one,
     ),
     "concurrency": Drill(
         "concurrency",

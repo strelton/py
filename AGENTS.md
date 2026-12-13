@@ -50,6 +50,8 @@ Locals and source context are opt-in in `strelton.source_context`; `strelton sou
 
 `strelton doctor` and `strelton manifest` are backed by `doctor.py` and `manifest.py`. Verify with the `doctor-manifest` drill.
 
+N+1 detection and slow span markers live in `strelton.n_plus_one`. Verify with the `n-plus-one` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

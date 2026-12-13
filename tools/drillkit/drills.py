@@ -126,3 +126,7 @@ def web() -> DrillResult:
 
 def facade() -> DrillResult:
     return _json_drill("facade", "facade_drill.py")
+
+
+def cli() -> DrillResult:
+    return _json_drill("cli", "cli_drill.py")

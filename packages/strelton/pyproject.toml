@@ -16,6 +16,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.scripts]
+strelton = "strelton.cli:main"
+
 [project.optional-dependencies]
 django = ["django>=4.2"]
 fastapi = ["fastapi>=0.100"]

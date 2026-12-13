@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from .drills import (
+    cli,
     config,
     connection,
     exception_hooks,
@@ -81,6 +82,11 @@ REGISTRY = {
         "facade",
         "Lazy public API, init, capture, scope, flush, close and the import gate",
         facade,
+    ),
+    "cli": Drill(
+        "cli",
+        "CLI skeleton: login, whoami, init, doctor, send-event and config show",
+        cli,
     ),
 }
 

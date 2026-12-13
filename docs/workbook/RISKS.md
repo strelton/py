@@ -30,3 +30,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R24 | Middleware ordering with host frameworks changes behaviour | low | med | Framework-neutral wrapper, document placement, adapters in P-038 | open |
 | R25 | Process-wide facade state means nested init replaces prior configuration | med | med | Locked swap, close previous state, document one init per process | open |
 | R26 | Lazy attributes are cached and can hide later monkeypatching | low | low | Cache intentionally; drills run in fresh interpreters | open |
+| R27 | CLI stores tokens and DSNs in 0600 files, not the OS keyring yet | med | high | Atomic 0600 writes, redacted output, keyring in the full CLI | open |
+| R28 | CLI skeleton lives in the core wheel | low | med | Lazy imports, wheel and import gates, extract to strelton-cli later | open |

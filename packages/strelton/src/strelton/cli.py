@@ -1,0 +1,258 @@
+import argparse
+import json
+import os
+import re
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any, Optional
+
+_KEY_RE = re.compile(r"^bra_(pub|live|test|pat|sa)_[A-Za-z0-9_-]+$")
+
+
+class _CLIError(Exception):
+    def __init__(self, message: str, next_step: str) -> None:
+        super().__init__(message)
+        self.message = message
+        self.next_step = next_step
+
+
+def _config_dir() -> Path:
+    override = os.environ.get("STRELTON_CONFIG_DIR")
+    if override:
+        return Path(override)
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg) if xdg else Path.home() / ".config"
+    return base / "strelton"
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _write_private(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(data, sort_keys=True), encoding="utf-8")
+    os.chmod(temporary, 0o600)
+    temporary.replace(path)
+
+
+def _environment() -> dict[str, str]:
+    env = dict(os.environ)
+    stored = _read_json(_config_dir() / "config.json")
+    for key, source in (
+        ("STRELTON_DSN", "dsn"),
+        ("STRELTON_ENVIRONMENT", "environment"),
+        ("STRELTON_RELEASE", "release"),
+    ):
+        value = stored.get(source)
+        if isinstance(value, str) and value:
+            env.setdefault(key, value)
+    return env
+
+
+def _dsn(args: argparse.Namespace) -> str:
+    value = args.dsn or _environment().get("STRELTON_DSN", "")
+    if not value:
+        raise _CLIError(
+            "no DSN configured",
+            "run strelton init --dsn ... or set STRELTON_DSN",
+        )
+    return value
+
+
+def _login(args: argparse.Namespace) -> dict[str, Any]:
+    token = args.token or os.environ.get("STRELTON_API_TOKEN", "")
+    if not token:
+        raise _CLIError("token required", "pass --token or set STRELTON_API_TOKEN")
+    match = _KEY_RE.match(token)
+    if match is None:
+        raise _CLIError(
+            "invalid token",
+            "expected bra_pub_, bra_live_, bra_test_, bra_pat_ or bra_sa_",
+        )
+    kind = match.group(1)
+    _write_private(
+        _config_dir() / "credentials.json",
+        {"token": token, "kind": kind, "project": args.project},
+    )
+    from .connection import key_fingerprint
+
+    return {
+        "ok": True,
+        "authenticated": True,
+        "kind": kind,
+        "project": args.project,
+        "key_fingerprint": key_fingerprint(token),
+    }
+
+
+def _whoami(_args: argparse.Namespace) -> dict[str, Any]:
+    credentials = _read_json(_config_dir() / "credentials.json")
+    token = credentials.get("token")
+    if not isinstance(token, str) or not token:
+        raise _CLIError("not logged in", "run strelton login --token ...")
+    from .connection import key_fingerprint
+
+    return {
+        "ok": True,
+        "authenticated": True,
+        "kind": credentials.get("kind", ""),
+        "project": credentials.get("project", ""),
+        "key_fingerprint": key_fingerprint(token),
+    }
+
+
+def _init(args: argparse.Namespace) -> dict[str, Any]:
+    from .connection import parse_connection
+
+    dsn = args.dsn or os.environ.get("STRELTON_DSN", "")
+    if not dsn:
+        raise _CLIError("no DSN", "pass --dsn or set STRELTON_DSN")
+    connection = parse_connection(dsn)
+    _write_private(
+        _config_dir() / "config.json",
+        {
+            "dsn": dsn,
+            "environment": args.environment or connection.environment,
+            "release": args.release or connection.release,
+        },
+    )
+    return {"ok": True, "initialized": True, "connection": connection.redacted()}
+
+
+def _doctor(_args: argparse.Namespace) -> dict[str, Any]:
+    import platform
+
+    import strelton
+
+    checks: dict[str, Any] = {
+        "python": platform.python_version(),
+        "sdk_version": strelton.__version__,
+        "import_gate": "strelton.transport" not in sys.modules,
+    }
+    try:
+        from .config import Config
+
+        config = Config.from_environment(_environment())
+        checks["config"] = config.redacted()
+        checks["dsn_present"] = config.connection is not None
+        checks["key_kind"] = (
+            config.connection.kind.value if config.connection is not None else None
+        )
+        if config.queue_dir:
+            queue = Path(config.queue_dir)
+            queue.mkdir(parents=True, exist_ok=True)
+            checks["queue_dir_writable"] = os.access(queue, os.W_OK)
+    except Exception as exc:
+        checks["config_error"] = type(exc).__name__
+    ok = (
+        checks.get("import_gate") is True
+        and checks.get("dsn_present") is True
+        and "config_error" not in checks
+    )
+    return {"ok": ok, "checks": checks}
+
+
+def _send_event(args: argparse.Namespace) -> dict[str, Any]:
+    import strelton
+
+    dsn = _dsn(args)
+    initialized = strelton.init(dsn=dsn, dry_run=args.dry_run, mode=args.mode)
+    if not initialized:
+        raise _CLIError(
+            "initialisation failed",
+            "check the DSN and STRELTON_ENABLED",
+        )
+    event_id = strelton.capture_message(args.message, args.severity)
+    strelton.flush(5.0)
+    strelton.close()
+    return {
+        "ok": event_id is not None,
+        "sent": event_id is not None,
+        "event_id": event_id,
+        "dry_run": args.dry_run,
+    }
+
+
+def _config_show(_args: argparse.Namespace) -> dict[str, Any]:
+    from .config import Config
+
+    config = Config.from_environment(_environment())
+    return {"ok": True, "config": config.redacted()}
+
+
+def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
+    if args.command == "login":
+        return _login(args)
+    if args.command == "whoami":
+        return _whoami(args)
+    if args.command == "init":
+        return _init(args)
+    if args.command == "doctor":
+        return _doctor(args)
+    if args.command == "send-event":
+        return _send_event(args)
+    if args.command == "config" and args.config_command == "show":
+        return _config_show(args)
+    raise _CLIError("unknown command", "run strelton --help")
+
+
+def _human(result: dict[str, Any]) -> str:
+    return "\n".join(f"{key}: {value}" for key, value in sorted(result.items()))
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(prog="strelton")
+    parser.add_argument("--json", action="store_true", help="print JSON")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    login = subparsers.add_parser("login")
+    login.add_argument("--token")
+    login.add_argument("--project", default="")
+    subparsers.add_parser("whoami")
+    init = subparsers.add_parser("init")
+    init.add_argument("--dsn")
+    init.add_argument("--environment")
+    init.add_argument("--release")
+    subparsers.add_parser("doctor")
+    send = subparsers.add_parser("send-event")
+    send.add_argument("--dsn")
+    send.add_argument("--message", default="strelton cli test")
+    send.add_argument("--severity", default="info")
+    send.add_argument("--dry-run", action="store_true")
+    send.add_argument(
+        "--mode",
+        default="inline",
+        choices=("inline", "thread", "at_exit", "dry_run"),
+    )
+    config_parser = subparsers.add_parser("config")
+    config_sub = config_parser.add_subparsers(dest="config_command", required=True)
+    config_sub.add_parser("show")
+    args = parser.parse_args(argv)
+    try:
+        result = _dispatch(args)
+    except _CLIError as exc:
+        payload = {"ok": False, "error": exc.message, "next": exc.next_step}
+        if args.json:
+            print(json.dumps(payload, sort_keys=True), file=sys.stderr)
+        else:
+            print(f"error: {exc.message}", file=sys.stderr)
+            print(f"next: {exc.next_step}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(result, sort_keys=True))
+    else:
+        print(_human(result))
+    return 0 if result.get("ok", True) else 1
+
+
+__all__ = ["main"]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

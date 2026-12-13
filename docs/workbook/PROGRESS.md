@@ -130,6 +130,10 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-097 | Domain package layout with compatibility re-exports (P-001, P-003) | done | `packages/strelton/src/strelton/{core,observability,runtime,integrations,ai,ops}`, `docs/adr/0067-domain-packages.md` |
 
+| P-098 | Deployment and frozen application detection (PCAP-J11, PW6 serverless breadth) | done | `runtime/deployment.py`, `tools/drills/deployment_drill.py` |
+| P-099 | Cron timer parsing for uninstrumented jobs (PCAP-J11) | done | `runtime/timers.py`, `tools/drills/timers_drill.py` |
+| P-100 | Data app breadth: Dash, Panel, NiceGUI, Reflex and Shiny decorators (PW6) | done | `integrations/data_apps.py`, `tools/drills/data_apps_drill.py` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

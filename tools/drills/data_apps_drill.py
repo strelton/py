@@ -2,7 +2,14 @@ import asyncio
 import contextlib
 import json
 
-from strelton.data_apps import gradio_app, streamlit_app
+from strelton.data_apps import (
+    gradio_app,
+    nicegui_app,
+    panel_app,
+    reflex_app,
+    shiny_app,
+    streamlit_app,
+)
 from strelton.scrapy_integration import ScrapyMiddleware, instrument_scrapy_callback
 from strelton.tracing import configure_tracing, set_span_sink
 
@@ -59,6 +66,19 @@ def main() -> int:
         return value + 1
 
     checks["gradio"] = asyncio.run(render_async(2)) == 3 and events[-1]["kind"] == "gradio"
+
+    for kind, decorator in (
+        ("panel", panel_app),
+        ("nicegui", nicegui_app),
+        ("reflex", reflex_app),
+        ("shiny", shiny_app),
+    ):
+        @decorator(handler=events.append)
+        def render_more(value, _kind=kind):
+            return value
+
+        checks[kind] = render_more(1) == 1 and events[-1]["kind"] == kind
+
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
 

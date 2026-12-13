@@ -25,6 +25,7 @@ from .drills import (
     db,
     db_advisor,
     dependency_audit,
+    deployment,
     disk_usage,
     diskqueue,
     doctor_manifest,
@@ -83,6 +84,7 @@ from .drills import (
     stack_capture,
     streaming,
     tail_sampling,
+    timers,
     tracing,
     transport,
     vectors,
@@ -527,6 +529,16 @@ REGISTRY = {
         "ai-budgets",
         "Token and cost budgets with stream abort tracking",
         ai_budgets,
+    ),
+    "deployment": Drill(
+        "deployment",
+        "Serverless platform and frozen application detection",
+        deployment,
+    ),
+    "timers": Drill(
+        "timers",
+        "Cron schedule parsing for uninstrumented job timers",
+        timers,
     ),
 }
 

@@ -407,3 +407,11 @@ def health_alarms() -> DrillResult:
 
 def ai_budgets() -> DrillResult:
     return _json_drill("ai-budgets", "ai_budgets_drill.py")
+
+
+def deployment() -> DrillResult:
+    return _json_drill("deployment", "deployment_drill.py")
+
+
+def timers() -> DrillResult:
+    return _json_drill("timers", "timers_drill.py")

@@ -1,0 +1,30 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/deployment_drill.py"
+  },
+  "details": "",
+  "drill_id": "deployment",
+  "duration_ms": 53.21262899815338,
+  "invariants": {
+    "as_dict": true,
+    "aws-lambda": true,
+    "azure-functions": true,
+    "cloud-run": true,
+    "event": true,
+    "fly": true,
+    "frozen_explicit": true,
+    "github-actions": true,
+    "heroku": true,
+    "is_helpers": true,
+    "kubernetes": true,
+    "lambda": true,
+    "local": true,
+    "modal": true,
+    "netlify": true,
+    "precedence": true,
+    "railway": true,
+    "render": true,
+    "vercel": true
+  },
+  "passed": true
+}

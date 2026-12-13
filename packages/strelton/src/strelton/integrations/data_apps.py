@@ -88,9 +88,37 @@ def dash_app(
     return instrument_data_app("dash", name, **kwargs)
 
 
+def panel_app(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_data_app("panel", name, **kwargs)
+
+
+def nicegui_app(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_data_app("nicegui", name, **kwargs)
+
+
+def reflex_app(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_data_app("reflex", name, **kwargs)
+
+
+def shiny_app(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_data_app("shiny", name, **kwargs)
+
+
 __all__ = [
     "dash_app",
     "gradio_app",
     "instrument_data_app",
+    "nicegui_app",
+    "panel_app",
+    "reflex_app",
+    "shiny_app",
     "streamlit_app",
 ]

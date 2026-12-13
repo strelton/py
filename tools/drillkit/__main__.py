@@ -16,6 +16,7 @@ from .drills import (
     hello,
     ingest_fault_500,
     ingest_roundtrip,
+    jobs,
     process_model,
     redaction,
     reloader,
@@ -70,6 +71,11 @@ REGISTRY = {
         "process-model",
         "Detect the process model and reset identity and sequence after fork",
         process_model,
+    ),
+    "jobs": Drill(
+        "jobs",
+        "Check-ins, strelton.monitor and strelton run with crash capture",
+        jobs,
     ),
     "reloader": Drill(
         "reloader",

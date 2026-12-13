@@ -195,6 +195,17 @@ def capture_message(
     return str(enriched["event_id"])
 
 
+def capture_event(
+    event: dict[str, Any],
+    priority: Priority = Priority.DEFAULT,
+) -> Optional[str]:
+    state = _state
+    if state is None:
+        return None
+    enriched = _deliver(state, dict(event), priority)
+    return str(enriched["event_id"])
+
+
 def configure_scope(**values: Any) -> None:
     configure_global(values)
 
@@ -396,6 +407,7 @@ def _priority(event: dict[str, Any]) -> Priority:
 
 __all__ = [
     "add_breadcrumb",
+    "capture_event",
     "capture_exception",
     "capture_message",
     "clear_breadcrumbs",

@@ -4,6 +4,8 @@ from typing import Any, Optional
 __version__ = "0.0.1"
 
 _LAZY = {
+    "CheckInError": ("jobs", "CheckInError"),
+    "CheckInStatus": ("jobs", "CheckInStatus"),
     "Config": ("config", "Config"),
     "Connection": ("connection", "Connection"),
     "RedactionPolicy": ("redaction", "RedactionPolicy"),
@@ -52,6 +54,32 @@ def capture_exception(exc: BaseException, **extra: Any) -> Optional[str]:
     from ._facade import capture_exception as _capture_exception
 
     return _capture_exception(exc, **extra)
+
+
+def capture_event(event: dict[str, Any]) -> Optional[str]:
+    from ._facade import capture_event as _capture_event
+
+    return _capture_event(event)
+
+
+def capture_check_in(
+    check_in_id: str,
+    status: str,
+    **options: Any,
+) -> Optional[str]:
+    from .jobs import capture_check_in as _capture_check_in
+
+    return _capture_check_in(check_in_id, status, **options)
+
+
+def monitor(
+    name: str,
+    schedule: Optional[str] = None,
+    environment: Optional[str] = None,
+) -> Any:
+    from .jobs import monitor as _monitor
+
+    return _monitor(name, schedule, environment)
 
 
 def capture_message(
@@ -236,6 +264,8 @@ __all__ = [
     "TransportConfig",
     "__version__",
     "add_breadcrumb",
+    "capture_check_in",
+    "capture_event",
     "capture_exception",
     "capture_message",
     "clear_breadcrumbs",
@@ -254,6 +284,7 @@ __all__ = [
     "is_initialized",
     "isolation",
     "merged",
+    "monitor",
     "redact",
     "scope",
     "set_consent",

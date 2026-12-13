@@ -18,6 +18,7 @@ dependencies = []
 
 [project.scripts]
 strelton = "strelton.cli:main"
+strelton-run = "strelton.run:main"
 
 [project.optional-dependencies]
 django = ["django>=4.2"]

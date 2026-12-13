@@ -180,6 +180,97 @@ def _send_event(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _run(args: argparse.Namespace) -> dict[str, Any]:
+    import runpy
+
+    import strelton
+
+    dsn = args.dsn or _environment().get("STRELTON_DSN", "")
+    if not dsn:
+        raise _CLIError("no DSN configured", "pass --dsn or set STRELTON_DSN")
+    target = args.module or args.target
+    if not target:
+        raise _CLIError(
+            "no script or module",
+            "pass a script path, or -m module",
+        )
+    if args.module and args.target:
+        raise _CLIError("choose a script or -m module", "not both")
+    extra = list(args.args)
+    module_name: Optional[str] = None
+    script_path: Optional[str] = None
+    if args.module:
+        if not target or target.startswith("-"):
+            raise _CLIError("module name required", "pass -m package.module")
+        name = args.name or target
+        module_name = target
+        argv = [target, *extra]
+    else:
+        script = Path(target)
+        if not script.is_file():
+            raise _CLIError(
+                "script not found",
+                f"check the path {target}",
+            )
+        name = args.name or script.stem
+        script_path = str(script)
+        argv = [script_path, *extra]
+
+    def command() -> Any:
+        if module_name is not None:
+            return runpy.run_module(
+                module_name, run_name="__main__", alter_sys=True
+            )
+        if script_path is not None:
+            return runpy.run_path(script_path, run_name="__main__")
+        return None
+    initialized = strelton.init(
+        dsn=dsn,
+        dry_run=args.dry_run,
+        mode=args.mode,
+        environment=args.environment,
+    )
+    if not initialized:
+        raise _CLIError(
+            "initialisation failed",
+            "check the DSN and STRELTON_ENABLED",
+        )
+    saved_argv = sys.argv
+    code = 0
+    try:
+        sys.argv = argv
+        with strelton.monitor(name, args.schedule, args.environment):
+            command()
+    except SystemExit as exc:
+        code = _exit_code(exc.code)
+    except KeyboardInterrupt:
+        code = 130
+    except BaseException as exc:
+        strelton.capture_exception(exc)
+        code = 1
+    finally:
+        sys.argv = saved_argv
+        strelton.flush(5.0)
+        strelton.close()
+    return {
+        "ok": code == 0,
+        "exit_code": code,
+        "check_in": name,
+        "dry_run": args.dry_run,
+    }
+
+
+def _exit_code(value: object) -> int:
+    if value is None:
+        return 0
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        print(value, file=sys.stderr)
+        return 1
+    return 1
+
+
 def _config_show(_args: argparse.Namespace) -> dict[str, Any]:
     from .config import Config
 
@@ -198,6 +289,8 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _doctor(args)
     if args.command == "send-event":
         return _send_event(args)
+    if args.command == "run":
+        return _run(args)
     if args.command == "config" and args.config_command == "show":
         return _config_show(args)
     raise _CLIError("unknown command", "run strelton --help")
@@ -228,6 +321,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     send.add_argument(
         "--mode",
         default="inline",
+        choices=("inline", "thread", "at_exit", "dry_run"),
+    )
+    run = subparsers.add_parser("run")
+    run.add_argument("-m", "--module")
+    run.add_argument("target", nargs="?")
+    run.add_argument("args", nargs=argparse.REMAINDER)
+    run.add_argument("--dsn")
+    run.add_argument("--name")
+    run.add_argument("--schedule")
+    run.add_argument("--environment")
+    run.add_argument("--dry-run", action="store_true")
+    run.add_argument(
+        "--mode",
+        default="thread",
         choices=("inline", "thread", "at_exit", "dry_run"),
     )
     config_parser = subparsers.add_parser("config")

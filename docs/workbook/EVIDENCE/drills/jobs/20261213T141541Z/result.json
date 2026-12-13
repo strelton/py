@@ -1,0 +1,34 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/jobs_drill.py"
+  },
+  "details": "",
+  "drill_id": "jobs",
+  "duration_ms": 1450.1136889957706,
+  "invariants": {
+    "async": true,
+    "async_value": true,
+    "bad_monitor": true,
+    "bad_name": true,
+    "bad_status": true,
+    "cli_args": true,
+    "cli_check_in": true,
+    "cli_crash_event": true,
+    "cli_error_check_in": true,
+    "cli_error_exit": true,
+    "cli_exit": true,
+    "cli_json": true,
+    "cli_module": true,
+    "cli_module_exit": true,
+    "cli_run_module": true,
+    "context": true,
+    "decorated": true,
+    "decorated_value": true,
+    "error": true,
+    "in_progress": true,
+    "init": true,
+    "manual_error": true,
+    "status_lazy": true
+  },
+  "passed": true
+}

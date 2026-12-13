@@ -26,6 +26,8 @@ ExceptionGroup trees and `__notes__` are captured by `strelton.stack` with bound
 
 Reloader detection lives in `strelton.reloader`; `init` skips watcher parents and `get_init_diagnostics()` reports attempts, duplicates and the detected role. Verify with the `reloader` drill.
 
+Check-ins live in `strelton.jobs`; `strelton.monitor` is a context manager and sync/async decorator, and `strelton run` executes scripts or modules with auto-init, a check-in and a flush. Verify with the `jobs` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

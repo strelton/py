@@ -58,3 +58,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R52 | Group traversal truncates deep or wide trees | low | med | Explicit `exceptions_truncated` and `chain_truncated` flags; caps are configurable | open |
 | R54 | Reloader detection is heuristic and can miss programmatic uvicorn reload | med | med | Environment and process facts, explicit reason in diagnostics, document the guard requirement | open |
 | R55 | A duplicate init replaces state and may briefly run two transports | low | med | Warning and counter, previous state closed in the swap, one init per process recommended | open |
+| R56 | Check-in event shape and `job` event type are provisional | med | low | Local-only until CR-PY-02; covered by the jobs drill | open |
+| R57 | `strelton run` executes target code in the launcher process | low | med | Same process is intentional; document that it is not a sandbox, and exit after the target | open |

@@ -74,7 +74,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-064 | Dependency inventory, configuration audit and end-of-life detection | done | `packages/strelton/src/strelton/dependency_audit.py`, `deps audit` CLI, `EVIDENCE/baseline/DEPENDENCY_AUDIT.md`; bundled Python and Django EOL data |
 | P-069 | Cold start and import time analysis | done | `packages/strelton/src/strelton/coldstart.py`, `coldstart` CLI, `EVIDENCE/baseline/COLDSTART.md`; automatic importtime capture |
 | P-060 | Crash-safe disk queue with optional encryption | done | `packages/strelton/src/strelton/diskqueue.py`, `tools/drills/diskqueue_drill.py`, `EVIDENCE/baseline/DISKQUEUE.md` |
-| P-066 | Feature flags and OpenFeature-style resolution | partial | `packages/strelton/src/strelton/feature_flags.py`, `tools/drills/feature_flags_drill.py`, `EVIDENCE/baseline/FEATURE_FLAGS.md`; no remote provider |
+| P-066 | Feature flags and OpenFeature-style resolution | done | `packages/strelton/src/strelton/feature_flags.py`, `tools/drills/feature_flags_drill.py`, `EVIDENCE/baseline/FEATURE_FLAGS.md`; remote provider with ETag and cache |
 | P-068 | Pool saturation signals | done | `packages/strelton/src/strelton/pools.py`, `tools/drills/pools_drill.py`, `EVIDENCE/baseline/POOLS.md`; SQLAlchemy adapter optional |
 | P-062 | Loop stall sampler | done | `packages/strelton/src/strelton/loopwatch.py`, `tools/drills/loopwatch_drill.py`, `EVIDENCE/baseline/LOOPWATCH.md`; thread and asyncio heartbeats |
 | P-061 | Per-request CPU and allocation accounting | done | `packages/strelton/src/strelton/accounting.py`, `tools/drills/accounting_drill.py`, `EVIDENCE/baseline/ACCOUNTING.md` |

@@ -1,10 +1,17 @@
 import json
+import stat
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
 
 from strelton.feature_flags import (
     FeatureContext,
     FeatureFlag,
     FeatureFlagClient,
     FeatureFlagError,
+    RemoteFlagProvider,
 )
 
 
@@ -83,6 +90,89 @@ def main() -> int:
             _raises(lambda: client.evaluate("new-ui", object())),
         )
     )
+
+    requests: list[dict[str, str]] = []
+    payload = {
+        "flags": [
+            {
+                "key": "remote-ui",
+                "variants": {"off": False, "on": True},
+                "default_variant": "off",
+                "rollout": 1.0,
+            }
+        ]
+    }
+
+    class FlagHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            requests.append(
+                {
+                    "path": self.path,
+                    "auth": self.headers.get("Authorization", ""),
+                    "if_none_match": self.headers.get("If-None-Match", ""),
+                }
+            )
+            if self.path == "/bad":
+                body = b'{"flags": [{"key": "broken"}]}'
+            else:
+                body = json.dumps(payload).encode("utf-8")
+            if self.headers.get("If-None-Match") == '"v1"':
+                self.send_response(304)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("ETag", '"v1"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, fmt: str, *args: Any) -> None:
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), FlagHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    with tempfile.TemporaryDirectory() as directory:
+        cache = Path(directory) / "flags.json"
+        provider = RemoteFlagProvider(
+            f"http://127.0.0.1:{server.server_port}/flags",
+            token="secret",
+            cache_path=str(cache),
+        )
+        try:
+            first_remote = provider.fetch()
+            second_remote = provider.fetch()
+            remote_client = FeatureFlagClient([])
+            checks["remote"] = (
+                len(first_remote) == 1
+                and first_remote["remote-ui"].variants["on"] is True
+                and requests[0]["auth"] == "Bearer secret"
+                and requests[1]["if_none_match"] == '"v1"'
+                and second_remote.keys() == first_remote.keys()
+                and remote_client.refresh(provider) == 1
+                and remote_client.boolean(
+                    "remote-ui",
+                    FeatureContext(user_hash="user-a"),
+                )
+                in {True, False}
+            )
+            checks["remote_cache"] = (
+                cache.is_file()
+                and stat.S_IMODE(cache.stat().st_mode) == 0o600
+                and "remote-ui" in RemoteFlagProvider(
+                    f"http://127.0.0.1:{server.server_port}/flags",
+                    cache_path=str(cache),
+                ).cached()
+            )
+            bad = RemoteFlagProvider(
+                f"http://127.0.0.1:{server.server_port}/bad",
+            )
+            checks["remote_invalid"] = _raises(bad.fetch)
+        finally:
+            server.shutdown()
+            server.server_close()
+
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
 

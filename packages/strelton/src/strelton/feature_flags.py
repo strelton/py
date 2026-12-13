@@ -1,6 +1,11 @@
 import hashlib
+import json
+import os
+import urllib.error
+import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Optional
 
 
@@ -74,6 +79,75 @@ class FlagEvaluation:
     reason: str
 
 
+class RemoteFlagProvider:
+    def __init__(
+        self,
+        url: str,
+        *,
+        token: str = "",
+        timeout: float = 5.0,
+        cache_path: str = "",
+    ) -> None:
+        if not url:
+            raise FeatureFlagError("flag provider needs a URL")
+        self.url = url
+        self.token = token
+        self.timeout = timeout
+        self.cache_path = cache_path
+        self._etag = ""
+        self._flags: dict[str, FeatureFlag] = {}
+        if cache_path:
+            self._load_cache()
+
+    def cached(self) -> dict[str, FeatureFlag]:
+        return dict(self._flags)
+
+    def fetch(self) -> dict[str, FeatureFlag]:
+        headers = {"Accept": "application/json"}
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+        if self._etag:
+            headers["If-None-Match"] = self._etag
+        request = urllib.request.Request(self.url, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                raw = response.read(1024 * 1024 + 1)
+                etag = response.headers.get("ETag", "")
+        except urllib.error.HTTPError as exc:
+            if exc.code == 304 and self._flags:
+                return dict(self._flags)
+            raise FeatureFlagError(f"flag provider returned {exc.code}") from exc
+        except OSError as exc:
+            raise FeatureFlagError("flag provider is unreachable") from exc
+        if len(raw) > 1024 * 1024:
+            raise FeatureFlagError("flag payload is too large")
+        try:
+            payload = json.loads(raw)
+        except ValueError as exc:
+            raise FeatureFlagError("flag payload is not JSON") from exc
+        flags = _parse_flags(payload)
+        self._flags = flags
+        self._etag = etag
+        if self.cache_path:
+            self._write_cache(raw)
+        return dict(flags)
+
+    def _load_cache(self) -> None:
+        path = Path(self.cache_path)
+        if not path.is_file():
+            return
+        try:
+            self._flags = _parse_flags(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, FeatureFlagError):
+            self._flags = {}
+
+    def _write_cache(self, raw: bytes) -> None:
+        path = Path(self.cache_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        os.chmod(path, 0o600)
+
+
 class FeatureFlagClient:
     def __init__(
         self,
@@ -84,6 +158,10 @@ class FeatureFlagClient:
         items = flags.values() if isinstance(flags, Mapping) else flags
         self._flags = {flag.key: flag for flag in items}
         self.salt = salt
+
+    def refresh(self, provider: RemoteFlagProvider) -> int:
+        self._flags = provider.fetch()
+        return len(self._flags)
 
     def evaluate(
         self,
@@ -173,6 +251,42 @@ class FeatureFlagClient:
         )
 
 
+def _parse_flags(payload: Any) -> dict[str, FeatureFlag]:
+    if isinstance(payload, dict):
+        items = payload.get("flags", payload)
+        if isinstance(items, Mapping):
+            items = [
+                {"key": key, **value}
+                for key, value in items.items()
+                if isinstance(value, Mapping)
+            ]
+    elif isinstance(payload, list):
+        items = payload
+    else:
+        raise FeatureFlagError("flag payload must contain a flags list")
+    if not isinstance(items, list):
+        raise FeatureFlagError("flag payload must contain a flags list")
+    flags: dict[str, FeatureFlag] = {}
+    for item in items:
+        if not isinstance(item, Mapping):
+            raise FeatureFlagError("each flag must be an object")
+        key = item.get("key") or item.get("flagKey")
+        variants = item.get("variants")
+        default = item.get("default_variant") or item.get("defaultVariant")
+        if isinstance(variants, list):
+            variants = {str(value): value for value in variants}
+        if not key or not isinstance(variants, Mapping) or not default:
+            raise FeatureFlagError("each flag needs a key, variants and default")
+        flags[str(key)] = FeatureFlag(
+            str(key),
+            variants,
+            str(default),
+            rollout=item.get("rollout", 1.0),
+            enabled=bool(item.get("enabled", True)),
+        )
+    return flags
+
+
 def _context(value: Any) -> Optional[FeatureContext]:
     if value is None or isinstance(value, FeatureContext):
         return value
@@ -198,4 +312,5 @@ __all__ = [
     "FeatureFlagClient",
     "FeatureFlagError",
     "FlagEvaluation",
+    "RemoteFlagProvider",
 ]

@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/feature_flags_drill.py"
+  },
+  "details": "",
+  "drill_id": "feature-flags",
+  "duration_ms": 618.7050759981503,
+  "invariants": {
+    "context_dict": true,
+    "deterministic": true,
+    "disabled": true,
+    "helpers": true,
+    "invalid": true,
+    "missing": true,
+    "no_context": true,
+    "openfeature": true,
+    "remote": true,
+    "remote_cache": true,
+    "remote_invalid": true,
+    "rollout_split": true,
+    "rollout_zero": true,
+    "targeted": true,
+    "targeting_key": true
+  },
+  "passed": true
+}

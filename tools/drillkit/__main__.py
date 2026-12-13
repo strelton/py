@@ -19,6 +19,7 @@ from .drills import (
     ingest_roundtrip,
     jobs,
     logs,
+    metrics,
     process_model,
     redaction,
     reloader,
@@ -94,6 +95,11 @@ REGISTRY = {
         "logs",
         "Structured logs, templates, sampling and logger adapters",
         logs,
+    ),
+    "metrics": Drill(
+        "metrics",
+        "Counters, gauges, sets, mergeable histograms and timers",
+        metrics,
     ),
     "reloader": Drill(
         "reloader",

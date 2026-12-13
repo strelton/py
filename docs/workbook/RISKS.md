@@ -66,3 +66,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R61 | Health facts are not yet wired into the event pipeline | med | low | P-046 provides local facts; P-063 adds snapshots and prediction | open |
 | R62 | Default log attribute allowlist can drop application fields | med | low | Explicit `LogPolicy` allowlist; documented in the ADR | open |
 | R63 | Log sampling drop counts are local only | low | low | Self-telemetry integration remains later work | open |
+| R64 | Histogram quantiles are bucket estimates | med | med | Shared scale and quantile semantics documented; cloud must match | open |
+| R65 | Cardinality guard is process-local | med | low | Overflow bucket and counts are sent; no global registry | open |

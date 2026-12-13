@@ -34,6 +34,8 @@ Runtime health lives in `strelton.health`: interpreter, memory, descriptor, cgro
 
 Structured logs live in `strelton.logs`: `capture_log`, template extraction, an allowlisted standard logging handler, sampling and structlog/loguru/JSON adapters. Verify with the `logs` drill.
 
+Metrics live in `strelton.metrics`: counters, gauges, sets, mergeable exponential histograms, cardinality guard, exemplars and sync/async timers. Verify with the `metrics` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

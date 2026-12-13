@@ -1,0 +1,31 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/connection_drill.py"
+  },
+  "details": "",
+  "drill_id": "connection",
+  "duration_ms": 39.868478997959755,
+  "invariants": {
+    "env_allowlist": true,
+    "env_dsn": true,
+    "env_missing": true,
+    "env_parts": true,
+    "envelope": true,
+    "environment": true,
+    "fingerprint": true,
+    "invalid_scheme": true,
+    "kind": true,
+    "missing_key": true,
+    "missing_project": true,
+    "no_dict": true,
+    "no_key_in_repr": true,
+    "origin": true,
+    "pat": true,
+    "project": true,
+    "public_warning": true,
+    "redacted": true,
+    "region": true,
+    "unknown_host": true
+  },
+  "passed": true
+}

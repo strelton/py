@@ -142,6 +142,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-104 | PW7 notebook environment detection and strict notebook privacy (PCAP-J10) | done | `runtime/notebooks.py`, `tools/drills/notebooks_drill.py`, `docs/adr/0069-notebooks-batch.md` |
 | P-105 | PW7 batch runtime detection and count-only job summaries (PCAP-J12) | done | `runtime/batch.py`, `tools/drills/batch_drill.py`, `docs/adr/0069-notebooks-batch.md` |
 
+| P-106 | PW7 continuous profiling with bounded recent windows (PCAP-P05) | done | `observability/continuous_profile.py`, `tools/drills/continuous_profile_drill.py`, `docs/adr/0070-continuous-profile.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

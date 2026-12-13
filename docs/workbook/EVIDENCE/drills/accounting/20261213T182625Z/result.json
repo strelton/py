@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/accounting_drill.py"
+  },
+  "details": "",
+  "drill_id": "accounting",
+  "duration_ms": 65.50808299652999,
+  "invariants": {
+    "allocation": true,
+    "basic": true,
+    "dict": true,
+    "direct": true,
+    "errors": true
+  },
+  "passed": true
+}

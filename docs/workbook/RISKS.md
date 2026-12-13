@@ -124,3 +124,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R119 | Cron parser accepts a schedule that the host agent cannot run | low | med | Parser validates ranges and steps; host agent remains the source of truth for next runs | open |
 | R120 | GPU health reads are unavailable, partial or permission denied | high | low | Optional provider, empty or partial result, no exception to the application, provider injection drill | open |
 | R121 | Notebook or batch metadata carries source, outputs or data samples | high | low | Forbidden metadata keys, strict notebook privacy defaults, count-only batch metrics, drills | open |
+| R122 | Continuous profile windows grow without bound or expose source | med | low | Window ring, unique-stack cap, top-N cap, count-only summaries, deterministic drill | open |

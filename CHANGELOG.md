@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.4.4] - 2026-12-13
+
+### Added
+
+- Continuous profiling windows with a bounded ring of recent summaries.
+- `ContinuousProfile` aggregates stack samples per window, caps unique stacks,
+  counts dropped samples and keeps only the configured number of windows.
+- `ContinuousProfiler` connects `SamplingProfiler` samples to the window
+  aggregator through an optional observer.
+- `continuous_profile_event` emits window counts and top stacks without source
+  text or local values.
+- `continuous-profile` drill covering window rotation, retention, drops,
+  summaries, reset and sampler wiring.
+- Compatibility re-export for `strelton.continuous_profile`.
+
 ## [0.4.3] - 2026-12-13
 
 ### Added
@@ -123,6 +138,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.4.4]: https://github.com/strelton/py/releases/tag/v0.4.4
 [0.4.3]: https://github.com/strelton/py/releases/tag/v0.4.3
 [0.4.2]: https://github.com/strelton/py/releases/tag/v0.4.2
 [0.4.1]: https://github.com/strelton/py/releases/tag/v0.4.1

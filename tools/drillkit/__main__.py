@@ -20,6 +20,7 @@ from .drills import (
     config,
     connection,
     consent,
+    continuous_profile,
     contract,
     crashfiles,
     data_apps,
@@ -558,6 +559,11 @@ REGISTRY = {
         "batch",
         "Spark, Ray, Dask, Flink and Beam batch job summaries",
         batch,
+    ),
+    "continuous-profile": Drill(
+        "continuous-profile",
+        "Bounded continuous sampling windows with retained summaries",
+        continuous_profile,
     ),
     "notebooks": Drill(
         "notebooks",

@@ -3,6 +3,7 @@ import sys
 import threading
 import tracemalloc
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from types import FrameType
 from typing import Any, Optional
@@ -50,6 +51,7 @@ class SamplingProfiler:
     )
     _target: Optional[int] = field(default=None, init=False, repr=False)
     linker: Optional["ProfileLinker"] = field(default=None, repr=False)
+    observer: Optional[Callable[[StackSample], None]] = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if self.interval <= 0 or self.limit < 1 or self.depth < 1:
@@ -98,6 +100,8 @@ class SamplingProfiler:
                 self._samples[sample] += 1
                 if self.linker is not None:
                     self.linker.observe(sample)
+                if self.observer is not None:
+                    self.observer(sample)
 
 
 class ProfileLinker:

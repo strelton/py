@@ -46,3 +46,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R40 | The local key bundle schema and caller-supplied root are provisional until the cloud contract lands | med | high | Strict local schema, exact-byte signature, caller-owned trust anchor, cloud request CR-PY-16 | open |
 | R41 | No cache, refresh or revocation feed exists yet; a revoked key can remain trusted in a stale bundle | med | high | Bundle validity windows and statuses; P-058 must refresh and enforce monotonic versions | open |
 | R42 | Cofactorless verification does not reject small-order public keys separately | low | med | RFC equation is enforced; add strict small-order checks if the contract requires them | open |
+| R43 | Breadcrumbs can capture application data if the redactor misses a secret shape | med | high | Bounded ring, always-on redaction, safe-value normalisation, no bodies; review patterns | open |
+| R44 | A root logging handler can be noisy or duplicate application logging | low | med | Opt-out `breadcrumbs.logging`, SDK namespace skipped, recursion guard, handler never raises | open |
+| R45 | Release and environment detection can mislabel a deployment | med | med | Explicit settings win, source recorded in `Config`, deterministic precedence documented | open |
+| R46 | HTTP breadcrumbs are only recorded while tracing instrumentation is active | low | low | `record_http` available to integrations; future HTTP integration without tracing | open |

@@ -26,18 +26,34 @@ def main() -> int:
         "STRELTON_REDACTION_ENTROPY": "false",
         "STRELTON_REDACTION_IP": "remove",
         "STRELTON_CONSENT_DEFAULT": "errors,logs",
+        "STRELTON_BREADCRUMBS_LOGGING": "0",
+        "STRELTON_MAX_BREADCRUMBS": "7",
     }
     config = Config.from_environment(env)
     connection = config.connection
     logger = debug_logger(config)
     report = inspect(config)
+    platform = Config.from_environment(
+        {
+            "VERCEL_GIT_COMMIT_SHA": "a" * 40,
+            "VERCEL_ENV": "preview",
+        }
+    )
     checks = {
         "enabled": config.enabled is True,
         "debug": config.debug is True,
         "dry_run": config.dry_run is True,
         "rate": config.sample_rate == 0.25,
         "environment": config.environment == "staging",
+        "environment_source": config.environment_source == "connection",
         "release": config.release == "1.2.3",
+        "release_source": config.release_source == "env:STRELTON_RELEASE",
+        "detected_release": platform.release == "a" * 40
+        and platform.release_source == "env:VERCEL_GIT_COMMIT_SHA",
+        "detected_environment": platform.environment == "preview"
+        and platform.environment_source == "env:VERCEL_ENV",
+        "breadcrumbs_logging": config.breadcrumbs_logging is False,
+        "max_breadcrumbs": config.max_breadcrumbs == 7,
         "region": config.region == "eu",
         "service": config.service == "api",
         "log_level": config.log_level == "DEBUG",

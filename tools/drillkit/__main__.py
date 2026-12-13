@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from .drills import (
+    breadcrumbs,
     cli,
     config,
     connection,
@@ -111,6 +112,11 @@ REGISTRY = {
         "ed25519",
         "RFC 8032 vectors, malformed signatures and signed key bundle loading",
         ed25519,
+    ),
+    "breadcrumbs": Drill(
+        "breadcrumbs",
+        "Bounded redacted breadcrumbs, logging bridge and release/environment detection",
+        breadcrumbs,
     ),
 }
 

@@ -1,4 +1,5 @@
 import contextlib
+import logging
 import os
 import threading
 import time
@@ -7,6 +8,10 @@ from collections.abc import Callable, Iterable
 from typing import Any, Optional
 
 from . import __version__
+from .breadcrumbs import add_breadcrumb as breadcrumb_add
+from .breadcrumbs import clear_breadcrumbs as breadcrumb_clear
+from .breadcrumbs import configure_breadcrumbs
+from .breadcrumbs import get_breadcrumbs as breadcrumb_snapshot
 from .config import Config, debug_logger
 from .consent import allows, default_for_region, set_default_consent
 from .consent import get_consent as consent_snapshot
@@ -14,6 +19,7 @@ from .consent import set_consent as consent_set
 from .consent import withdraw_consent as consent_withdraw
 from .hooks import Hooks, install_hooks
 from .hooks import capture_message as message_snapshot
+from .logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
 from .process import process_identity
 from .redaction import Redactor
 from .safe_value import sanitize
@@ -33,12 +39,14 @@ class _State:
         hooks: Hooks,
         handler: Optional[Callable[[dict[str, Any]], None]],
         redactor: Redactor,
+        breadcrumb_handler: Optional[StreltonLoggingHandler] = None,
     ) -> None:
         self.config = config
         self.transport = transport
         self.hooks = hooks
         self.handler = handler
         self.redactor = redactor
+        self.breadcrumb_handler = breadcrumb_handler
 
 
 def init(
@@ -94,13 +102,38 @@ def init(
             _deliver(state, event, _priority(event))
 
     hooks = install_hooks(sink)
-    state = _State(config, transport, hooks, handler, Redactor.from_config(config))
+    redactor = Redactor.from_config(config)
+    configure_breadcrumbs(
+        max_items=config.max_breadcrumbs,
+        redactor=redactor,
+        logging=config.breadcrumbs_logging,
+        http=config.breadcrumbs_http,
+        db=config.breadcrumbs_db,
+    )
+    breadcrumb_handler = (
+        install_logging(level=getattr(logging, config.log_level, logging.INFO))
+        if config.breadcrumbs_logging
+        else None
+    )
+    state = _State(
+        config,
+        transport,
+        hooks,
+        handler,
+        redactor,
+        breadcrumb_handler,
+    )
     global _state
     with _LOCK:
         previous = _state
         _state = state
         if previous is not None:
             previous.hooks.uninstall()
+            if (
+                previous.breadcrumb_handler is not None
+                and previous.breadcrumb_handler is not breadcrumb_handler
+            ):
+                uninstall_logging(previous.breadcrumb_handler)
             previous.transport.close()
     logger.debug("strelton initialised")
     from .tracing import configure_tracing, instrument_http, set_span_sink
@@ -142,6 +175,24 @@ def configure_scope(**values: Any) -> None:
     configure_global(values)
 
 
+def add_breadcrumb(
+    category: str,
+    message: Any,
+    *,
+    level: str = "info",
+    data: Optional[dict[str, Any]] = None,
+) -> bool:
+    return breadcrumb_add(category, message, level=level, data=data)
+
+
+def get_breadcrumbs() -> tuple[dict[str, Any], ...]:
+    return breadcrumb_snapshot()
+
+
+def clear_breadcrumbs() -> None:
+    breadcrumb_clear()
+
+
 def set_consent(categories: Iterable[str]) -> None:
     consent_set(categories)
 
@@ -176,7 +227,9 @@ def close(timeout: Optional[float] = None) -> None:
         _state = None
         if state is not None:
             state.hooks.uninstall()
+            uninstall_logging(state.breadcrumb_handler)
             state.transport.close(timeout)
+            breadcrumb_clear()
 
 
 def is_initialized() -> bool:
@@ -212,6 +265,7 @@ def _enrich(event: dict[str, Any]) -> dict[str, Any]:
     enriched.setdefault("timestamp", time.time())
     enriched["sdk"] = {"name": "strelton-python", "version": __version__}
     enriched["scope"] = sanitize(merged())
+    enriched.setdefault("breadcrumbs", list(breadcrumb_snapshot()))
     state = _state
     if state is not None:
         enriched["environment"] = state.config.environment
@@ -258,11 +312,14 @@ def _priority(event: dict[str, Any]) -> Priority:
 
 
 __all__ = [
+    "add_breadcrumb",
     "capture_exception",
     "capture_message",
+    "clear_breadcrumbs",
     "close",
     "configure_scope",
     "flush",
+    "get_breadcrumbs",
     "get_consent",
     "init",
     "is_initialized",

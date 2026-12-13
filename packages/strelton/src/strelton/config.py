@@ -7,6 +7,7 @@ from typing import Any, Optional
 from . import __version__
 from .connection import DEFAULT_ALLOWED_HOSTS, Connection
 from .connection import from_environment as connection_from_environment
+from .environment import detect
 from .process import process_identity
 
 _LOG_LEVELS = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
@@ -27,6 +28,8 @@ class Config:
     sample_rate: float = 1.0
     environment: str = "production"
     release: str = ""
+    environment_source: str = ""
+    release_source: str = ""
     region: str = ""
     service: str = ""
     log_level: str = "INFO"
@@ -44,6 +47,10 @@ class Config:
     redaction_entropy: bool = True
     redaction_ip: str = "truncate"
     consent_default: tuple[str, ...] = ()
+    breadcrumbs_logging: bool = True
+    breadcrumbs_http: bool = True
+    breadcrumbs_db: bool = True
+    max_breadcrumbs: int = 100
     connection: Optional[Connection] = None
 
     @classmethod
@@ -57,15 +64,44 @@ class Config:
         connection = None
         if values.get("STRELTON_DSN") or values.get("STRELTON_KEY"):
             connection = connection_from_environment(values, allowed_hosts=allowed_hosts)
+        detection = detect(values)
+        explicit_environment = values.get("STRELTON_ENVIRONMENT")
+        explicit_release = values.get("STRELTON_RELEASE")
+        environment = (
+            explicit_environment
+            or (
+                connection.environment
+                if connection and connection.environment != "production"
+                else ""
+            )
+            or detection.environment
+        )
+        release = (
+            explicit_release
+            or (connection.release if connection else "")
+            or detection.release
+        )
+        if explicit_environment:
+            environment_source = "env:STRELTON_ENVIRONMENT"
+        elif connection and connection.environment != "production":
+            environment_source = "connection"
+        else:
+            environment_source = detection.environment_source
+        if explicit_release:
+            release_source = "env:STRELTON_RELEASE"
+        elif connection and connection.release:
+            release_source = "connection"
+        else:
+            release_source = detection.release_source
         return cls(
             enabled=_bool(values.get("STRELTON_ENABLED"), True),
             debug=_bool(values.get("STRELTON_DEBUG"), False),
             dry_run=_bool(values.get("STRELTON_DRY_RUN"), False),
             sample_rate=_rate(values.get("STRELTON_SAMPLE_RATE"), 1.0),
-            environment=values.get("STRELTON_ENVIRONMENT")
-            or (connection.environment if connection else "production"),
-            release=values.get("STRELTON_RELEASE")
-            or (connection.release if connection else ""),
+            environment=environment,
+            release=release,
+            environment_source=environment_source,
+            release_source=release_source,
             region=values.get("STRELTON_REGION")
             or (connection.region if connection else ""),
             service=values.get("STRELTON_SERVICE", ""),
@@ -100,6 +136,14 @@ class Config:
                 "truncate",
             ),
             consent_default=_csv(values.get("STRELTON_CONSENT_DEFAULT")),
+            breadcrumbs_logging=_bool(
+                values.get("STRELTON_BREADCRUMBS_LOGGING"), True
+            ),
+            breadcrumbs_http=_bool(values.get("STRELTON_BREADCRUMBS_HTTP"), True),
+            breadcrumbs_db=_bool(values.get("STRELTON_BREADCRUMBS_DB"), True),
+            max_breadcrumbs=_bounded_int(
+                values.get("STRELTON_MAX_BREADCRUMBS"), 100, 0, 10000
+            ),
             connection=connection,
         )
 
@@ -111,6 +155,8 @@ class Config:
             "sample_rate": self.sample_rate,
             "environment": self.environment,
             "release": self.release,
+            "environment_source": self.environment_source,
+            "release_source": self.release_source,
             "region": self.region,
             "service": self.service,
             "log_level": self.log_level,
@@ -128,8 +174,29 @@ class Config:
             "redaction_entropy": self.redaction_entropy,
             "redaction_ip": self.redaction_ip,
             "consent_default": list(self.consent_default),
+            "breadcrumbs_logging": self.breadcrumbs_logging,
+            "breadcrumbs_http": self.breadcrumbs_http,
+            "breadcrumbs_db": self.breadcrumbs_db,
+            "max_breadcrumbs": self.max_breadcrumbs,
             "connection": self.connection.redacted() if self.connection else None,
         }
+
+
+def _bounded_int(
+    value: Optional[str], default: int, minimum: int, maximum: int
+) -> int:
+    if value is None:
+        return default
+    text = value.strip()
+    if not text:
+        return default
+    try:
+        number = int(text)
+    except ValueError as exc:
+        raise ConfigError("value must be an integer") from exc
+    if not minimum <= number <= maximum:
+        raise ConfigError(f"value must be between {minimum} and {maximum}")
+    return number
 
 
 def _bool(value: Optional[str], default: bool) -> bool:

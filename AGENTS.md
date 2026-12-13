@@ -18,6 +18,8 @@ Consent is checked before redaction in `_facade._deliver`; use `STRELTON_CONSENT
 
 Ed25519 verification and signed key bundle loading live in `strelton._remote`; verify with the `ed25519` drill. The bundle schema and trust anchor are provisional pending CR-PY-16.
 
+Breadcrumbs are bounded and redacted in `strelton.breadcrumbs`; `init` installs the logging bridge and attaches breadcrumbs to events. Release/environment detection lives in `strelton.environment`; explicit settings win. Verify with the `breadcrumbs` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

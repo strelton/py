@@ -146,3 +146,7 @@ def consent() -> DrillResult:
 
 def ed25519() -> DrillResult:
     return _json_drill("ed25519", "ed25519_drill.py")
+
+
+def breadcrumbs() -> DrillResult:
+    return _json_drill("breadcrumbs", "breadcrumbs_drill.py")

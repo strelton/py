@@ -70,6 +70,30 @@ def configure_scope(**values: Any) -> None:
     _configure_scope(**values)
 
 
+def add_breadcrumb(
+    category: str,
+    message: Any,
+    *,
+    level: str = "info",
+    data: Optional[dict[str, Any]] = None,
+) -> bool:
+    from ._facade import add_breadcrumb as _add_breadcrumb
+
+    return _add_breadcrumb(category, message, level=level, data=data)
+
+
+def get_breadcrumbs() -> tuple[dict[str, Any], ...]:
+    from ._facade import get_breadcrumbs as _get_breadcrumbs
+
+    return _get_breadcrumbs()
+
+
+def clear_breadcrumbs() -> None:
+    from ._facade import clear_breadcrumbs as _clear_breadcrumbs
+
+    _clear_breadcrumbs()
+
+
 def set_consent(categories: Iterable[str]) -> None:
     from ._facade import set_consent as _set_consent
 
@@ -193,13 +217,16 @@ __all__ = [
     "Transport",
     "TransportConfig",
     "__version__",
+    "add_breadcrumb",
     "capture_exception",
     "capture_message",
+    "clear_breadcrumbs",
     "close",
     "configure_scope",
     "consent_scope",
     "continue_trace",
     "flush",
+    "get_breadcrumbs",
     "get_consent",
     "init",
     "instrument_http",

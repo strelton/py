@@ -13,6 +13,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+from .breadcrumbs import record_http
 from .safe_value import sanitize
 
 _TRACEPARENT_RE = re.compile(
@@ -507,6 +508,12 @@ def _mark_status(span: Span, response: Any) -> None:
         span.set_status("error", f"HTTP {status}")
     elif status:
         span.set_status("ok")
+    if status:
+        record_http(
+            str(span.attributes.get("http.method", "")),
+            str(span.attributes.get("http.url", "")),
+            status,
+        )
 
 
 def _patch_http_client() -> None:

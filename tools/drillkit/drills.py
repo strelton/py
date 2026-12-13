@@ -192,5 +192,7 @@ def concurrency() -> DrillResult:
     return _json_drill("concurrency", "concurrency_drill.py")
 def queues() -> DrillResult:
     return _json_drill("queues", "queues_drill.py")
+def schedulers() -> DrillResult:
+    return _json_drill("schedulers", "schedulers_drill.py")
 def source_context() -> DrillResult:
     return _json_drill("source-context", "source_context_drill.py")

@@ -86,3 +86,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R81 | N+1 observation is not automatic for every database client | med | med | Adapters and callers feed the detector; later integration | open |
 | R82 | Explain cannot retrieve remote events by identifier | med | low | Operates on supplied payload; documented | open |
 | R83 | Import timing is opt-in and not an always-on startup hook | med | low | Explicit `ImportTimer`; no background overhead | open |
+| R84 | Scheduler adapters drilled against fakes, not real libraries | med | med | Fake scheduler and wrapped callables; staging run required | open |
+| R85 | Scheduler timeout cannot interrupt a blocking callable | med | med | Detected after return; documented, not a kill switch | open |

@@ -31,6 +31,7 @@ from .drills import (
     redaction,
     reloader,
     safe_values,
+    schedulers,
     scopes,
     serverless,
     sessions,
@@ -149,6 +150,11 @@ REGISTRY = {
         "queues",
         "Queue publish/consume spans, trace continuation and client adapters",
         queues,
+    ),
+    "schedulers": Drill(
+        "schedulers",
+        "Scheduler adapters with catch-up, misfire and timeout policies",
+        schedulers,
     ),
     "source-context": Drill(
         "source-context",

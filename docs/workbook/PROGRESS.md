@@ -62,6 +62,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-054 | Full doctor and data manifest | partial | `packages/strelton/src/strelton/doctor.py`, `manifest.py`, `EVIDENCE/baseline/DOCTOR_MANIFEST.md`; network/TLS/clock probes not measured |
 | P-056 | N+1 detection and slow span enrichment | done | `packages/strelton/src/strelton/n_plus_one.py`, `tools/drills/n_plus_one_drill.py`, `EVIDENCE/baseline/N_PLUS_ONE.md` |
 | P-057 | Interactive explain and import-time inventory | partial | `packages/strelton/src/strelton/explain.py`, `inventory.py`, `EVIDENCE/baseline/EXPLAIN_INVENTORY.md`; no remote event lookup or automatic startup hook |
+| P-055 | Scheduler adapters and catch-up policy | partial | `packages/strelton/src/strelton/schedulers.py`, `tools/drills/schedulers_drill.py`, `EVIDENCE/baseline/SCHEDULERS.md`; real libraries not installed |
 
 ## Checkpoints
 

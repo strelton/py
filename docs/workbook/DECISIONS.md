@@ -59,3 +59,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0034](../adr/0034-doctor-manifest.md) | Full doctor and data manifest | accepted | 2026-12-13 |
 | [0035](../adr/0035-n-plus-one.md) | N+1 detection and slow span enrichment | accepted | 2026-12-13 |
 | [0036](../adr/0036-explain-inventory.md) | Interactive explain and import-time inventory | accepted | 2026-12-13 |
+| [0037](../adr/0037-schedulers.md) | Scheduler adapters and catch-up policy | accepted | 2026-12-13 |

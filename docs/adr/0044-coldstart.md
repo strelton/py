@@ -17,6 +17,6 @@ Workbook P-069 and PCAP-H14/T24 require cold-start phase measurement and import-
 
 ## Consequences and limits
 
-- The SDK does not launch an interpreter or capture importtime automatically. Callers run `python -X importtime` and pass the output.
+- `capture_importtime(module)` launches the current interpreter with `-X importtime` and parses stderr; the module name is validated and the command uses an argv list without a shell.
 - The parser expects the standard CPython line format; other formats are ignored.
 - The tracker records phases but does not integrate with `strelton.init` or the serverless wrapper yet.

@@ -9,6 +9,7 @@ from strelton.coldstart import (
     ColdStartError,
     ColdStartTracker,
     analyze_importtime,
+    capture_importtime,
     cold_start_report,
 )
 
@@ -49,6 +50,15 @@ def main() -> int:
         and analysis["slowest_self"][0]["module"] == "json"
         and analysis["slowest_cumulative"][0]["module"] == "json.decoder"
     )
+    captured = capture_importtime("colorsys", limit=50)
+    checks["capture"] = (
+        captured["entries"] > 0
+        and any(
+            entry["module"].startswith("colorsys")
+            for entry in captured["slowest_cumulative"]
+        )
+    )
+    checks["bad_module"] = _raises(lambda: capture_importtime("os;rm -rf /"))
     checks["no_records"] = _raises(lambda: analyze_importtime("nothing here"))
     checks["bad_input"] = _raises(lambda: analyze_importtime(1))
 
@@ -72,6 +82,13 @@ def main() -> int:
             payload["ok"] is True
             and payload["entries"] == 3
             and len(payload["slowest_self"]) == 1
+        )
+        captured_payload = _cli(
+            ["--json", "coldstart", "--capture-module", "colorsys", "--limit", "1"]
+        )
+        checks["cli_capture"] = (
+            captured_payload["ok"] is True
+            and captured_payload["entries"] > 0
         )
 
     print(json.dumps(checks, sort_keys=True))

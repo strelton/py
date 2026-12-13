@@ -1,4 +1,6 @@
+import importlib
 import re
+import sys
 import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -75,6 +77,30 @@ class ColdStartTracker:
             if first_event is not None
             else None,
         }
+
+
+def capture_importtime(
+    module: str,
+    *,
+    limit: int = 20,
+    timeout: float = 60.0,
+) -> dict[str, Any]:
+    if not isinstance(module, str) or not re.fullmatch(
+        r"[A-Za-z_][A-Za-z0-9_.]*",
+        module,
+    ):
+        raise ColdStartError("module name is invalid")
+    subprocess = importlib.import_module("subprocess")
+    result = subprocess.run(
+        [sys.executable, "-X", "importtime", "-c", f"import {module}"],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise ColdStartError("module import failed")
+    return analyze_importtime(result.stderr, limit=limit)
 
 
 def analyze_importtime(text: str, *, limit: int = 20) -> dict[str, Any]:
@@ -154,5 +180,6 @@ __all__ = [
     "ColdStartError",
     "ColdStartTracker",
     "analyze_importtime",
+    "capture_importtime",
     "cold_start_report",
 ]

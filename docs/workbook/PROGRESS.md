@@ -71,7 +71,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-058 | Signed remote configuration and dynamic sampling | partial | `packages/strelton/src/strelton/remote_config.py`, `tools/drills/remote_config_drill.py`, `EVIDENCE/baseline/REMOTE_CONFIG.md`; not wired into init/tracing |
 | P-067 | User impact and tenant hashing | done | `packages/strelton/src/strelton/impact.py`, `tools/drills/impact_drill.py`, `EVIDENCE/baseline/IMPACT.md` |
 | P-064 | Dependency inventory, configuration audit and end-of-life detection | partial | `packages/strelton/src/strelton/dependency_audit.py`, `deps audit` CLI, `EVIDENCE/baseline/DEPENDENCY_AUDIT.md`; package EOL table caller-supplied |
-| P-069 | Cold start and import time analysis | partial | `packages/strelton/src/strelton/coldstart.py`, `coldstart` CLI, `EVIDENCE/baseline/COLDSTART.md`; no automatic importtime capture |
+| P-069 | Cold start and import time analysis | done | `packages/strelton/src/strelton/coldstart.py`, `coldstart` CLI, `EVIDENCE/baseline/COLDSTART.md`; automatic importtime capture |
 | P-060 | Crash-safe disk queue with optional encryption | done | `packages/strelton/src/strelton/diskqueue.py`, `tools/drills/diskqueue_drill.py`, `EVIDENCE/baseline/DISKQUEUE.md` |
 | P-066 | Feature flags and OpenFeature-style resolution | partial | `packages/strelton/src/strelton/feature_flags.py`, `tools/drills/feature_flags_drill.py`, `EVIDENCE/baseline/FEATURE_FLAGS.md`; no remote provider |
 | P-068 | Pool saturation signals | done | `packages/strelton/src/strelton/pools.py`, `tools/drills/pools_drill.py`, `EVIDENCE/baseline/POOLS.md`; SQLAlchemy adapter optional |

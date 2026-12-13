@@ -326,8 +326,14 @@ def _deps_inventory(_args: argparse.Namespace) -> dict[str, Any]:
 
     return {"ok": True, "inventory": import_inventory()}
 def _coldstart(args: argparse.Namespace) -> dict[str, Any]:
-    from .coldstart import analyze_importtime
+    from .coldstart import analyze_importtime, capture_importtime
 
+    if args.capture_module:
+        try:
+            report = capture_importtime(args.capture_module, limit=args.limit)
+        except (OSError, ValueError) as exc:
+            raise _CLIError("module import failed", "check the module name") from exc
+        return {"ok": True, **report}
     try:
         text = Path(args.importtime).read_text(encoding="utf-8")
     except OSError as exc:
@@ -476,7 +482,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     deps_sub.add_parser("inventory")
     deps_sub.add_parser("audit")
     coldstart = subparsers.add_parser("coldstart")
-    coldstart.add_argument("--importtime", required=True)
+    source = coldstart.add_mutually_exclusive_group(required=True)
+    source.add_argument("--importtime")
+    source.add_argument("--capture-module")
     coldstart.add_argument("--limit", type=int, default=20)
     wizard = subparsers.add_parser("wizard")
     wizard_sub = wizard.add_subparsers(dest="wizard_command", required=True)

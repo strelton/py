@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/pools_drill.py"
+  },
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/pools_drill.py\", line 92, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"/workspace/project/tools/drills/pools_drill.py\", line 60, in main\n    from sqlalchemy import create_engine\nModuleNotFoundError: No module named 'sqlalchemy'",
+  "drill_id": "pools",
+  "duration_ms": 62.74398799723713,
+  "invariants": {},
+  "passed": false
+}

@@ -17,7 +17,7 @@ Workbook P-063 and PCAP-H04/H11 require memory growth heuristics, OOM prediction
 
 ## Consequences and limits
 
-- The monitor does not read cgroup limits; callers should pass the container limit.
+- `MemoryMonitor(detect_limit=True)` reads cgroup v2 or v1 memory limits; explicit limits still win.
 - A single sample gives no trend, and a falling trend is treated as no OOM estimate.
 - GC object counting can be expensive on large heaps.
 - The monitor does not install an exception hook or capture dumps.

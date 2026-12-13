@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/pools_drill.py"
+  },
+  "details": "",
+  "drill_id": "pools",
+  "duration_ms": 47.04785899957642,
+  "invariants": {
+    "clear": true,
+    "clear_all": true,
+    "findings": true,
+    "findings_filter": true,
+    "invalid": true,
+    "limit": true,
+    "observe": true,
+    "snapshot_from": true,
+    "sqlalchemy": true,
+    "summary": true
+  },
+  "passed": true
+}

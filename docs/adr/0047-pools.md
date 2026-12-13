@@ -18,5 +18,5 @@ Workbook P-068 and PCAP-D13 require database and worker pool saturation signals.
 ## Consequences and limits
 
 - The observer samples when the caller asks; it does not poll pools automatically.
-- It does not integrate with SQLAlchemy events or worker frameworks yet.
+- `attach_sqlalchemy` records checkout and checkin events when SQLAlchemy is installed; worker frameworks remain caller-driven.
 - Overflow is recorded for context but does not change the saturation denominator.

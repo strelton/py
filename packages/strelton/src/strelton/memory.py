@@ -33,6 +33,7 @@ class MemorySample:
 class MemoryMonitor:
     limit: int = 100
     memory_limit: Optional[int] = None
+    detect_limit: bool = False
     _samples: deque[MemorySample] = field(
         default_factory=deque,
         init=False,
@@ -40,6 +41,8 @@ class MemoryMonitor:
     )
 
     def __post_init__(self) -> None:
+        if self.memory_limit is None and self.detect_limit:
+            self.memory_limit = read_cgroup_limit()
         if self.limit < 1:
             raise MemoryMonitorError("limit must be at least one")
         if self.memory_limit is not None and self.memory_limit <= 0:
@@ -153,4 +156,30 @@ def read_rss() -> int:
     return 0
 
 
-__all__ = ["MemoryMonitor", "MemoryMonitorError", "MemorySample", "read_rss"]
+def read_cgroup_limit() -> Optional[int]:
+    for path in (
+        "/sys/fs/cgroup/memory.max",
+        "/sys/fs/cgroup/memory/memory.limit_in_bytes",
+    ):
+        try:
+            raw = Path(path).read_text(encoding="ascii").strip()
+        except OSError:
+            continue
+        if raw == "max":
+            continue
+        try:
+            value = int(raw)
+        except ValueError:
+            continue
+        if 0 < value < 1 << 60:
+            return value
+    return None
+
+
+__all__ = [
+    "MemoryMonitor",
+    "MemoryMonitorError",
+    "MemorySample",
+    "read_cgroup_limit",
+    "read_rss",
+]

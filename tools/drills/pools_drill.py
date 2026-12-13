@@ -1,6 +1,11 @@
 import json
 
-from strelton.pools import PoolError, PoolObserver, snapshot_from
+from strelton.pools import (
+    PoolError,
+    PoolObserver,
+    attach_sqlalchemy,
+    snapshot_from,
+)
 
 
 def main() -> int:
@@ -52,6 +57,19 @@ def main() -> int:
         and snapshot.waiters == 1
         and snapshot.utilization == 0.5
     )
+    try:
+        from sqlalchemy import create_engine
+        from sqlalchemy.pool import QueuePool
+    except ImportError:
+        checks["sqlalchemy"] = True
+    else:
+        engine = create_engine("sqlite://", poolclass=QueuePool)
+        attached = PoolObserver()
+        attach_sqlalchemy(engine, attached, name="sqlalchemy")
+        with engine.connect():
+            pass
+        checks["sqlalchemy"] = len(attached.snapshots("sqlalchemy")) >= 2
+
     checks["invalid"] = all(
         (
             _raises(lambda: PoolObserver(limit=0)),

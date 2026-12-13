@@ -1,6 +1,11 @@
 import json
 
-from strelton.memory import MemoryMonitor, MemoryMonitorError, read_rss
+from strelton.memory import (
+    MemoryMonitor,
+    MemoryMonitorError,
+    read_cgroup_limit,
+    read_rss,
+)
 
 
 def main() -> int:
@@ -41,6 +46,9 @@ def main() -> int:
     checks["low"] = low.predict_oom()["risk"] == "low"
     checks["unknown"] = MemoryMonitor().predict_oom()["risk"] == "unknown"
     checks["rss"] = read_rss() >= 0
+    checks["cgroup"] = (
+        MemoryMonitor(detect_limit=True).memory_limit == read_cgroup_limit()
+    )
     checks["clear"] = monitor.clear() is None and monitor.latest() is None
     checks["invalid"] = all(
         (

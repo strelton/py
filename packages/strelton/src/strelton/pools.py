@@ -1,6 +1,8 @@
+import importlib
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -145,11 +147,20 @@ class PoolObserver:
                 self._snapshots.pop(name, None)
 
 
+def _pool_value(pool: Any, *names: str) -> Any:
+    for name in names:
+        value = getattr(pool, name, None)
+        if value is None:
+            continue
+        return value() if callable(value) else value
+    return None
+
+
 def snapshot_from(pool: Any, name: str = "pool") -> PoolSnapshot:
-    size = getattr(pool, "size", None)
-    checked_out = getattr(pool, "checkedout", getattr(pool, "checked_out", None))
-    overflow = getattr(pool, "overflow", getattr(pool, "_max_overflow", 0))
-    waiters = getattr(pool, "waiters", 0)
+    size = _pool_value(pool, "size")
+    checked_out = _pool_value(pool, "checkedout", "checked_out")
+    overflow = max(0, int(_pool_value(pool, "overflow", "_max_overflow") or 0))
+    waiters = max(0, int(_pool_value(pool, "waiters") or 0))
     if size is None or checked_out is None:
         raise PoolError("pool does not expose size and checked-out counts")
     values = {
@@ -172,4 +183,36 @@ def snapshot_from(pool: Any, name: str = "pool") -> PoolSnapshot:
     )
 
 
-__all__ = ["PoolError", "PoolObserver", "PoolSnapshot", "snapshot_from"]
+def attach_sqlalchemy(
+    engine: Any,
+    observer: PoolObserver,
+    *,
+    name: str = "sqlalchemy",
+) -> Callable[..., None]:
+    try:
+        event = importlib.import_module("sqlalchemy").event
+    except (ImportError, AttributeError) as exc:
+        raise PoolError("SQLAlchemy is not installed") from exc
+
+    def record(*args: Any) -> None:
+        snapshot = snapshot_from(engine.pool, name=name)
+        observer.observe(
+            snapshot.name,
+            snapshot.size,
+            snapshot.checked_out,
+            overflow=snapshot.overflow,
+            waiters=snapshot.waiters,
+        )
+
+    event.listen(engine, "checkout", record)
+    event.listen(engine, "checkin", record)
+    return record
+
+
+__all__ = [
+    "PoolError",
+    "PoolObserver",
+    "PoolSnapshot",
+    "attach_sqlalchemy",
+    "snapshot_from",
+]

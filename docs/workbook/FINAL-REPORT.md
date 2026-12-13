@@ -19,7 +19,7 @@ compatibility matrix.
 | Public runtime symbols | 606 |
 | Runtime modules | 209 |
 | ADRs | 85 |
-| Evidence documents | 89 |
+| Evidence documents | 90 |
 | Open risk entries | 128 |
 
 ## Compatibility

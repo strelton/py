@@ -1,0 +1,39 @@
+import argparse
+import sys
+from pathlib import Path
+
+from .drills import hello
+from .evidence import EvidenceStore
+from .runner import Drill, run_drill
+
+REGISTRY = {
+    "hello": Drill("hello", "Import the core package and print its version", hello),
+}
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="drillkit")
+    parser.add_argument("drills", nargs="*", default=["all"])
+    parser.add_argument("--evidence-root", default=None)
+    args = parser.parse_args(argv)
+    names = list(REGISTRY) if "all" in args.drills else args.drills
+    unknown = [name for name in names if name not in REGISTRY]
+    if unknown:
+        print(f"unknown drills: {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    if args.evidence_root is None:
+        store = EvidenceStore()
+    else:
+        store = EvidenceStore(Path(args.evidence_root))
+    failures = 0
+    for name in names:
+        result = run_drill(REGISTRY[name], store)
+        status = "PASS" if result.passed else "FAIL"
+        print(f"{status} {result.drill_id} ({result.duration_ms:.1f} ms)")
+        if not result.passed:
+            failures += 1
+    return 0 if failures == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

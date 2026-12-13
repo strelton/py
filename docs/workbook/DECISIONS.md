@@ -34,3 +34,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0009](../adr/0009-transport.md) | Queue and transport | accepted | 2026-12-13 |
 | [0010](../adr/0010-connection-key-safety.md) | Connection string and key safety | accepted | 2026-12-13 |
 | [0011](../adr/0011-config-dry-run-inspector.md) | Typed config, dry run and inspector | accepted | 2026-12-13 |
+| [0012](../adr/0012-web-wrappers.md) | WSGI and ASGI wrappers | accepted | 2026-12-13 |

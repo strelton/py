@@ -118,3 +118,7 @@ def connection() -> DrillResult:
 
 def config() -> DrillResult:
     return _json_drill("config", "config_drill.py")
+
+
+def web() -> DrillResult:
+    return _json_drill("web", "web_drill.py")

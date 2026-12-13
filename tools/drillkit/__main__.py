@@ -14,6 +14,7 @@ from .drills import (
     scopes,
     stack_capture,
     transport,
+    web,
 )
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
@@ -69,6 +70,11 @@ REGISTRY = {
         "config",
         "Build typed config from the environment with a debug logger and redacted inspector",
         config,
+    ),
+    "web": Drill(
+        "web",
+        "WSGI and ASGI request isolation, status capture and untouched bodies",
+        web,
     ),
 }
 

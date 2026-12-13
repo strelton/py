@@ -35,6 +35,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-020 | Contextvars scopes (global, isolation, current) and propagation helpers | done | `packages/strelton/src/strelton/scopes.py`, `tools/drills/scopes_drill.py`, `EVIDENCE/baseline/SCOPES.md` |
 | P-022 | Connection string, environment variables, allowlist and key safety | done | `packages/strelton/src/strelton/connection.py`, `tools/drills/connection_drill.py`, `EVIDENCE/baseline/CONNECTION.md` |
 | P-023 | Typed configuration, dry run, debug logger and basic inspector | done | `packages/strelton/src/strelton/config.py`, `tools/drills/config_drill.py`, `EVIDENCE/baseline/CONFIG.md` |
+| P-026 | Generic WSGI and ASGI wrappers; bodies never read; isolation scope and status capture | done | `packages/strelton/src/strelton/web.py`, `tools/drills/web_drill.py`, `EVIDENCE/baseline/WEB.md` |
 | P-021 | Exception hooks: excepthook, threading, unraisable, asyncio, chained | done | `packages/strelton/src/strelton/hooks.py`, `tools/drills/hooks_drill.py`, `EVIDENCE/baseline/EXCEPTION-HOOKS.md` |
 
 ## Checkpoints

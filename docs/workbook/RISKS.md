@@ -26,3 +26,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R20 | DSN shape is local until the shared JavaScript contract arrives | med | med | Isolate the parser, document the form, adjust when the contract lands | open |
 | R21 | Wildcard allowlist admits unintended subdomains | low | high | Suffix match on a label boundary; explicit lists; no bare `*` | open |
 | R22 | The raw key remains reachable through `Connection.key` | med | med | Only transport consumes it; redacted repr and `redacted()`; safe-value denylist; review | open |
+| R23 | Request paths may contain identifiers or secrets | med | med | Capture path only, never query, headers or body; redaction in P-014 | open |
+| R24 | Middleware ordering with host frameworks changes behaviour | low | med | Framework-neutral wrapper, document placement, adapters in P-038 | open |

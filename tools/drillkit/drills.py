@@ -106,3 +106,23 @@ def stack_capture() -> DrillResult:
         result.stderr.strip(),
         {"argv": " ".join(result.argv)},
     )
+
+
+def exception_hooks() -> DrillResult:
+    script = ROOT / "tools" / "drills" / "hooks_drill.py"
+    argv = ["uv", "run", "--no-project", "--python", "3.13", "python", str(script)]
+    result = run_command(argv, env=base_env())
+    try:
+        checks = json.loads(result.stdout.strip() or "{}")
+    except json.JSONDecodeError:
+        checks = {"json_parse": False}
+    invariants = {key: bool(value) for key, value in checks.items()}
+    passed = result.returncode == 0 and bool(invariants) and all(invariants.values())
+    return DrillResult(
+        "exception-hooks",
+        passed,
+        result.duration_ms,
+        invariants,
+        result.stderr.strip(),
+        {"argv": " ".join(result.argv)},
+    )

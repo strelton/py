@@ -2,7 +2,14 @@ import argparse
 import sys
 from pathlib import Path
 
-from .drills import hello, ingest_fault_500, ingest_roundtrip, safe_values, stack_capture
+from .drills import (
+    exception_hooks,
+    hello,
+    ingest_fault_500,
+    ingest_roundtrip,
+    safe_values,
+    stack_capture,
+)
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
 
@@ -27,6 +34,11 @@ REGISTRY = {
         "stack-capture",
         "Capture frames, in-app flags, normalised messages and exception chains",
         stack_capture,
+    ),
+    "exception-hooks": Drill(
+        "exception-hooks",
+        "Chain excepthook, threading, unraisable and asyncio handlers without raising",
+        exception_hooks,
     ),
 }
 

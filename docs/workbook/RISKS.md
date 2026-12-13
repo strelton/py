@@ -97,7 +97,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R92 | Remote config client is not wired into init or tracing | med | med | Standalone client; integration pending | open |
 | R93 | Remote config cache is not encrypted | low | low | Signed public configuration; no secrets | open |
 | R94 | Impact hash salt rotation changes every identifier | med | med | Rotation must be coordinated with the cloud side | open |
-| R95 | Package EOL data is not bundled | med | low | Callers supply a table; missing data is unknown | open |
+| R95 | Package EOL data is not bundled | med | low | A Django LTS table and Python dates ship with the SDK; callers can override and missing data is unknown | closed |
 | R96 | Cold-start analysis does not capture importtime automatically | low | low | `capture_importtime` runs `python -X importtime` with a validated module name | closed |
 | R97 | Disk queue uses one file per event | low | low | Bounded by count and bytes; monitor inode use | open |
 | R98 | Feature flags have no remote provider or exposure events | med | low | Definitions are local; add a provider later | open |

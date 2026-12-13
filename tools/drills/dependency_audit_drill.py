@@ -47,6 +47,11 @@ def main() -> int:
         and packages[0]["name"] == "django"
         and packages[0]["days_remaining"] < 0
     )
+    bundled = audit_dependencies(
+        [{"name": "django", "version": "4.2.1"}],
+        now=NOW,
+    )
+    checks["bundled_eol"] = bundled[0]["status"] == "eol"
 
     findings = audit_config(
         {

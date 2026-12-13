@@ -14,7 +14,14 @@ _PYTHON_EOL = {
     "3.13": "2029-10-31",
     "3.14": "2030-10-31",
 }
-_DEFAULT_EOL: dict[str, dict[str, str]] = {}
+_DEFAULT_EOL: dict[str, dict[str, str]] = {
+    "django": {
+        "4.2": "2026-04-01",
+        "5.0": "2025-04-01",
+        "5.1": "2025-12-01",
+        "5.2": "2028-04-01",
+    },
+}
 _APPROACHING_DAYS = 90
 _RATE_KEYS = ("STRELTON_SAMPLE_RATE", "STRELTON_TRACES_SAMPLE_RATE")
 

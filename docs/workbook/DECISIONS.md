@@ -37,3 +37,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0012](../adr/0012-web-wrappers.md) | WSGI and ASGI wrappers | accepted | 2026-12-13 |
 | [0013](../adr/0013-public-facade.md) | Public facade and lazy import gate | accepted | 2026-12-13 |
 | [0014](../adr/0014-cli-skeleton.md) | CLI skeleton | accepted | 2026-12-13 |
+| [0015](../adr/0015-tracing.md) | Tracing core, propagation and HTTP instrumentation | accepted | 2026-12-13 |

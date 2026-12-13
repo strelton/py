@@ -38,6 +38,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-026 | Generic WSGI and ASGI wrappers; bodies never read; isolation scope and status capture | done | `packages/strelton/src/strelton/web.py`, `tools/drills/web_drill.py`, `EVIDENCE/baseline/WEB.md` |
 | P-027 | Public API facade, lazy loading and import-time gate | done | `packages/strelton/src/strelton/__init__.py`, `packages/strelton/src/strelton/_facade.py`, `tools/drills/facade_drill.py`, `EVIDENCE/baseline/FACADE.md` |
 | P-028 | CLI skeleton: login, whoami, init, doctor (basic), send-event, config show | done | `packages/strelton/src/strelton/cli.py`, `packages/strelton/src/strelton/__main__.py`, `tools/drills/cli_drill.py`, `EVIDENCE/baseline/CLI.md` |
+| P-029 | Privacy and process-model drill suite (D-CTR, D-PRV, D-PRM, D-PRF) | todo | pending |
+| P-030 | Tracing core, W3C/B3 propagation, WSGI/ASGI server spans and outgoing HTTP spans | done | `packages/strelton/src/strelton/tracing.py`, `packages/strelton/src/strelton/web.py`, `tools/drills/tracing_drill.py`, `EVIDENCE/baseline/TRACING.md` |
 | P-021 | Exception hooks: excepthook, threading, unraisable, asyncio, chained | done | `packages/strelton/src/strelton/hooks.py`, `tools/drills/hooks_drill.py`, `EVIDENCE/baseline/EXCEPTION-HOOKS.md` |
 
 ## Checkpoints

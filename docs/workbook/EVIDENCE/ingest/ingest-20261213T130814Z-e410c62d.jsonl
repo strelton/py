@@ -1,0 +1,5 @@
+{"bytes": 20, "path": "/", "payload": {"message": "inline"}, "received_at": 1797167294.2156549, "sequence": 1}
+{"bytes": 16, "path": "/", "payload": {"message": "t0"}, "received_at": 1797167294.216633, "sequence": 2}
+{"bytes": 16, "path": "/", "payload": {"message": "t1"}, "received_at": 1797167294.2173243, "sequence": 3}
+{"bytes": 16, "path": "/", "payload": {"message": "t2"}, "received_at": 1797167294.2179441, "sequence": 4}
+{"bytes": 18, "path": "/", "payload": {"message": "exit"}, "received_at": 1797167294.2186403, "sequence": 5}

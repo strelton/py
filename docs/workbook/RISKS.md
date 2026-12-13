@@ -32,3 +32,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R26 | Lazy attributes are cached and can hide later monkeypatching | low | low | Cache intentionally; drills run in fresh interpreters | open |
 | R27 | CLI stores tokens and DSNs in 0600 files, not the OS keyring yet | med | high | Atomic 0600 writes, redacted output, keyring in the full CLI | open |
 | R28 | CLI skeleton lives in the core wheel | low | med | Lazy imports, wheel and import gates, extract to strelton-cli later | open |
+| R29 | Stacked HTTP clients produce duplicate nested spans; clients imported after init are missed | med | med | Instrument only already-imported libraries, document `instrument_http()` for later imports, collapse duplicates later | open |
+| R30 | HTTP instrumentation could capture query strings, headers or bodies and leak secrets | low | high | Capture scheme, host, port and path only; drill asserts a query token never reaches span data; review new instrumentations | open |
+| R31 | Process-wide HTTP monkeypatches cannot be removed cleanly | low | med | Patch once and idempotently, keep the patched surface small, add a reversible layer when a host needs it | open |
+| R32 | Deterministic sampling can drop traces that contain errors | med | high | Inherit the upstream decision, document the limit, add error-biased sampling in P-017 | open |

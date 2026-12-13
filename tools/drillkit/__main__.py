@@ -15,6 +15,7 @@ from .drills import (
     safe_values,
     scopes,
     stack_capture,
+    tracing,
     transport,
     web,
 )
@@ -87,6 +88,11 @@ REGISTRY = {
         "cli",
         "CLI skeleton: login, whoami, init, doctor, send-event and config show",
         cli,
+    ),
+    "tracing": Drill(
+        "tracing",
+        "Spans, W3C/B3 propagation, web spans and outgoing HTTP instrumentation",
+        tracing,
     ),
 }
 

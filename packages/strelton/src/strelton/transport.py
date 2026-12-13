@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Any, Optional
 
+from .tracing import _suppress_http_requests
+
 
 class Priority(IntEnum):
     CRITICAL = 0
@@ -202,7 +204,7 @@ class Transport:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(
+            with _suppress_http_requests(), urllib.request.urlopen(
                 request,
                 timeout=self._config.timeout,
             ) as response:

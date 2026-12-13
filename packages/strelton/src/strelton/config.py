@@ -37,6 +37,8 @@ class Config:
     profiling: bool = False
     perf: str = "off"
     init: str = "manual"
+    tracing_enabled: bool = False
+    traces_sample_rate: float = 0.1
     connection: Optional[Connection] = None
 
     @classmethod
@@ -72,6 +74,14 @@ class Config:
             profiling=_bool(values.get("STRELTON_PROFILING"), False),
             perf=_choice(values.get("STRELTON_PERF"), _PERF_MODES, "off"),
             init=_choice(values.get("STRELTON_INIT"), _INIT_MODES, "manual"),
+            tracing_enabled=_bool(
+                values.get("STRELTON_TRACING")
+                or values.get("STRELTON_TRACING_ENABLED"),
+                False,
+            ),
+            traces_sample_rate=_rate(
+                values.get("STRELTON_TRACES_SAMPLE_RATE"), 0.1
+            ),
             connection=connection,
         )
 
@@ -93,6 +103,8 @@ class Config:
             "profiling": self.profiling,
             "perf": self.perf,
             "init": self.init,
+            "tracing_enabled": self.tracing_enabled,
+            "traces_sample_rate": self.traces_sample_rate,
             "connection": self.connection.redacted() if self.connection else None,
         }
 

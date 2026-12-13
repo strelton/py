@@ -43,6 +43,8 @@ def init(
     dry_run: Optional[bool] = None,
     sample_rate: Optional[float] = None,
     mode: Optional[str] = None,
+    tracing: Optional[bool] = None,
+    traces_sample_rate: Optional[float] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
 ) -> bool:
     env = dict(os.environ)
@@ -58,6 +60,10 @@ def init(
         env["STRELTON_DRY_RUN"] = "1" if dry_run else "0"
     if sample_rate is not None:
         env["STRELTON_SAMPLE_RATE"] = str(sample_rate)
+    if tracing is not None:
+        env["STRELTON_TRACING"] = "1" if tracing else "0"
+    if traces_sample_rate is not None:
+        env["STRELTON_TRACES_SAMPLE_RATE"] = str(traces_sample_rate)
     config = Config.from_environment(env)
     if not config.enabled or config.connection is None:
         return False
@@ -87,6 +93,12 @@ def init(
             previous.hooks.uninstall()
             previous.transport.close()
     logger.debug("strelton initialised")
+    from .tracing import configure_tracing, instrument_http, set_span_sink
+
+    configure_tracing(config.tracing_enabled, config.traces_sample_rate)
+    set_span_sink(lambda event: _deliver(state, event, Priority.DEFAULT))
+    if config.tracing_enabled:
+        instrument_http()
     return True
 
 
@@ -129,6 +141,10 @@ def flush(timeout: Optional[float] = None) -> bool:
 
 def close(timeout: Optional[float] = None) -> None:
     global _state
+    from .tracing import configure_tracing, set_span_sink
+
+    set_span_sink(None)
+    configure_tracing(False)
     with _LOCK:
         state = _state
         _state = None
@@ -160,6 +176,8 @@ def _enrich(event: dict[str, Any]) -> dict[str, Any]:
         enriched.setdefault("event_type", "exception")
     elif event.get("type") == "message":
         enriched.setdefault("event_type", "message")
+    elif event.get("type") == "span":
+        enriched.setdefault("event_type", "span")
     enriched.setdefault("event_id", uuid.uuid4().hex)
     enriched.setdefault("timestamp", time.time())
     enriched["sdk"] = {"name": "strelton-python", "version": __version__}

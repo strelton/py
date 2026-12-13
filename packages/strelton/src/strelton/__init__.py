@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Optional
 
 __version__ = "0.0.1"
@@ -6,6 +6,8 @@ __version__ = "0.0.1"
 _LAZY = {
     "Config": ("config", "Config"),
     "Connection": ("connection", "Connection"),
+    "Span": ("tracing", "Span"),
+    "TraceContext": ("tracing", "TraceContext"),
     "Transport": ("transport", "Transport"),
     "TransportConfig": ("transport", "TransportConfig"),
     "isolation": ("scopes", "isolation"),
@@ -23,6 +25,8 @@ def init(
     dry_run: Optional[bool] = None,
     sample_rate: Optional[float] = None,
     mode: Optional[str] = None,
+    tracing: Optional[bool] = None,
+    traces_sample_rate: Optional[float] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
 ) -> bool:
     from ._facade import init as _init
@@ -35,6 +39,8 @@ def init(
         dry_run=dry_run,
         sample_rate=sample_rate,
         mode=mode,
+        tracing=tracing,
+        traces_sample_rate=traces_sample_rate,
         handler=handler,
     )
 
@@ -79,6 +85,65 @@ def is_initialized() -> bool:
     return _is_initialized()
 
 
+def instrument_http() -> list[str]:
+    from .tracing import instrument_http as _instrument_http
+
+    return _instrument_http()
+
+
+def start_span(
+    name: str,
+    op: str = "function",
+    attributes: Optional[Mapping[str, Any]] = None,
+    links: Optional[Sequence[Mapping[str, Any]]] = None,
+    sampled: Optional[bool] = None,
+) -> Any:
+    from .tracing import start_span as _start_span
+
+    return _start_span(
+        name,
+        op=op,
+        attributes=attributes,
+        links=links,
+        sampled=sampled,
+    )
+
+
+def start_transaction(
+    name: str,
+    op: str = "http.server",
+    attributes: Optional[Mapping[str, Any]] = None,
+    links: Optional[Sequence[Mapping[str, Any]]] = None,
+    trace_context: Optional[Any] = None,
+    sampled: Optional[bool] = None,
+) -> Any:
+    from .tracing import start_transaction as _start_transaction
+
+    return _start_transaction(
+        name,
+        op=op,
+        attributes=attributes,
+        links=links,
+        trace_context=trace_context,
+        sampled=sampled,
+    )
+
+
+def continue_trace(headers: Mapping[str, Any]) -> Any:
+    from .tracing import continue_trace as _continue_trace
+
+    return _continue_trace(headers)
+
+
+def trace(
+    name: Optional[str] = None,
+    op: str = "function",
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    from .tracing import trace as _trace
+
+    return _trace(name, op)
+
+
 def __getattr__(name: str) -> Any:
     target = _LAZY.get(name)
     if target is None:
@@ -94,6 +159,8 @@ def __getattr__(name: str) -> Any:
 __all__ = [
     "Config",
     "Connection",
+    "Span",
+    "TraceContext",
     "Transport",
     "TransportConfig",
     "__version__",
@@ -101,10 +168,15 @@ __all__ = [
     "capture_message",
     "close",
     "configure_scope",
+    "continue_trace",
     "flush",
     "init",
+    "instrument_http",
     "is_initialized",
     "isolation",
     "merged",
     "scope",
+    "start_span",
+    "start_transaction",
+    "trace",
 ]

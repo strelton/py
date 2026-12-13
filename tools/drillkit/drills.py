@@ -130,3 +130,7 @@ def facade() -> DrillResult:
 
 def cli() -> DrillResult:
     return _json_drill("cli", "cli_drill.py")
+
+
+def tracing() -> DrillResult:
+    return _json_drill("tracing", "tracing_drill.py")

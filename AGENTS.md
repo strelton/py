@@ -60,6 +60,8 @@ Additional framework adapters live in `strelton.frameworks`. Verify with the `fr
 
 The loopback local ingest server and inspector live in `strelton.local`. Verify with the `local-server` drill.
 
+The framework wizard lives in `strelton.wizard`. Verify with the `wizard` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

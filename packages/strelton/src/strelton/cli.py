@@ -285,6 +285,42 @@ def _explain(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _wizard(args: argparse.Namespace) -> dict[str, Any]:
+    from .wizard import WizardError, detect_project, plan_wizard, undo_last
+
+    try:
+        if args.wizard_command == "detect":
+            detection = detect_project(args.root)
+            return {
+                "ok": True,
+                "detection": {
+                    "root": detection.root,
+                    "frameworks": detection.frameworks,
+                    "files": detection.files,
+                },
+            }
+        if args.wizard_command == "undo":
+            return {"ok": True, "restored": undo_last(args.root)}
+        plan = plan_wizard(args.framework, args.root)
+        if args.wizard_command == "plan":
+            return {
+                "ok": True,
+                "framework": plan.framework,
+                "backup_id": plan.backup_id,
+                "files": [change.path for change in plan.changes],
+                "preview": plan.preview(),
+            }
+        return {
+            "ok": True,
+            "framework": plan.framework,
+            "backup_id": plan.backup_id,
+            "applied": plan.apply(),
+            "verify": plan.verify(),
+        }
+    except WizardError as exc:
+        raise _CLIError(str(exc), "inspect the project and retry") from exc
+
+
 def _deps_inventory(_args: argparse.Namespace) -> dict[str, Any]:
     from .inventory import import_inventory
 
@@ -364,6 +400,8 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _explain(args)
     if args.command == "deps" and args.deps_command == "inventory":
         return _deps_inventory(args)
+    if args.command == "wizard":
+        return _wizard(args)
     raise _CLIError("unknown command", "run strelton --help")
 
 
@@ -418,6 +456,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     deps = subparsers.add_parser("deps")
     deps_sub = deps.add_subparsers(dest="deps_command", required=True)
     deps_sub.add_parser("inventory")
+    wizard = subparsers.add_parser("wizard")
+    wizard_sub = wizard.add_subparsers(dest="wizard_command", required=True)
+    detect = wizard_sub.add_parser("detect")
+    detect.add_argument("--root", default=".")
+    plan = wizard_sub.add_parser("plan")
+    plan.add_argument("--framework", required=True)
+    plan.add_argument("--root", default=".")
+    apply = wizard_sub.add_parser("apply")
+    apply.add_argument("--framework", required=True)
+    apply.add_argument("--root", default=".")
+    undo = wizard_sub.add_parser("undo")
+    undo.add_argument("--root", default=".")
     sourcebundle = subparsers.add_parser("sourcebundle")
     sourcebundle.add_argument("--path", action="append", required=True)
     sourcebundle.add_argument("--output", default="strelton-sourcebundle.zip")

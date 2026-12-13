@@ -42,6 +42,7 @@ from .drills import (
     tracing,
     transport,
     web,
+    wizard,
 )
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
@@ -237,6 +238,11 @@ REGISTRY = {
         "frameworks",
         "Litestar, Quart, Sanic, Falcon, Bottle, Pyramid, Tornado and aiohttp adapters",
         frameworks,
+    ),
+    "wizard": Drill(
+        "wizard",
+        "Framework detection, preview, apply, verify and undo",
+        wizard,
     ),
 }
 

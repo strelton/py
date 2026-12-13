@@ -62,3 +62,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0037](../adr/0037-schedulers.md) | Scheduler adapters and catch-up policy | accepted | 2026-12-13 |
 | [0038](../adr/0038-more-frameworks.md) | Additional framework adapters | accepted | 2026-12-13 |
 | [0039](../adr/0039-local-server.md) | Local development server v0 and inspector | accepted | 2026-12-13 |
+| [0040](../adr/0040-wizard.md) | Wizard v1 detection, preview, apply, verify and undo | accepted | 2026-12-13 |

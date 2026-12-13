@@ -92,3 +92,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R87 | Falcon ASGI and full Tornado lifecycle are not covered | med | low | WSGI Falcon and handler wrapper documented | open |
 | R88 | Local inspector lacks trace, log, metric and job views | med | low | Raw payload and explain endpoint only; v0 | open |
 | R89 | Local server store is in memory and lost on stop | low | low | Development tool; documented | open |
+| R90 | Wizard recipes only append an init block | med | med | Framework-specific settings edits not implemented | open |
+| R91 | Wizard verification does not run the app or confirm an event | med | med | Content check only; sandbox verification pending | open |

@@ -64,3 +64,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R59 | Lambda flush timeout may be too short for a slow endpoint | med | med | Configurable timeout; flush in `finally`; extension helper documented | open |
 | R60 | Runtime health facts depend on Linux `/proc` and `/sys` | med | low | Unavailable fields return `None`; document platform scope | open |
 | R61 | Health facts are not yet wired into the event pipeline | med | low | P-046 provides local facts; P-063 adds snapshots and prediction | open |
+| R62 | Default log attribute allowlist can drop application fields | med | low | Explicit `LogPolicy` allowlist; documented in the ADR | open |
+| R63 | Log sampling drop counts are local only | low | low | Self-telemetry integration remains later work | open |

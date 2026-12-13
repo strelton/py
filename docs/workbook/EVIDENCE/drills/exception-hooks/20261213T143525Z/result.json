@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/hooks_drill.py"
+  },
+  "details": "",
+  "drill_id": "exception-hooks",
+  "duration_ms": 143.30418900499353,
+  "invariants": {
+    "asyncio": true,
+    "excepthook": true,
+    "isolated": true,
+    "message": true,
+    "message_normalised": true,
+    "original_excepthook": true,
+    "original_loop": true,
+    "original_threading": true,
+    "original_unraisable": true,
+    "restored": true,
+    "threading": true,
+    "unraisable": true
+  },
+  "passed": true
+}

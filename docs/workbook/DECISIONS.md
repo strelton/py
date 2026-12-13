@@ -48,3 +48,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0023](../adr/0023-check-ins-monitor-run.md) | Check-ins, monitor and launcher | accepted | 2026-12-13 |
 | [0024](../adr/0024-aws-lambda-wrapper.md) | AWS Lambda wrapper and cold-start basics | accepted | 2026-12-13 |
 | [0025](../adr/0025-runtime-health.md) | Runtime health facts | accepted | 2026-12-13 |
+| [0026](../adr/0026-structured-logs.md) | Structured logs and adapters | accepted | 2026-12-13 |

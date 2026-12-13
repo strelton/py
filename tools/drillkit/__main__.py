@@ -18,6 +18,7 @@ from .drills import (
     ingest_fault_500,
     ingest_roundtrip,
     jobs,
+    logs,
     process_model,
     redaction,
     reloader,
@@ -88,6 +89,11 @@ REGISTRY = {
         "health",
         "Runtime facts, cgroups, GC callbacks and event-loop lag",
         health,
+    ),
+    "logs": Drill(
+        "logs",
+        "Structured logs, templates, sampling and logger adapters",
+        logs,
     ),
     "reloader": Drill(
         "reloader",

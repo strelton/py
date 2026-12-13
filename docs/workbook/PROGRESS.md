@@ -51,6 +51,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-035 | Check-ins, `strelton.monitor` and `strelton run` (PCAP-J01 to J03) | done | `packages/strelton/src/strelton/jobs.py`, `packages/strelton/src/strelton/cli.py`, `tools/drills/jobs_drill.py`, `EVIDENCE/baseline/JOBS.md` |
 | P-036 | AWS Lambda wrapper, layer and extension flush, cold-start basics | done | `packages/strelton/src/strelton/serverless.py`, `tools/drills/serverless_drill.py`, `EVIDENCE/baseline/SERVERLESS.md` |
 | P-046 | Runtime health: loop lag, GC, memory, descriptors, cgroups, interpreter | done | `packages/strelton/src/strelton/health.py`, `tools/drills/health_drill.py`, `EVIDENCE/baseline/HEALTH.md` |
+| P-044 | Structured logs, templates, sampling and logger adapters | done | `packages/strelton/src/strelton/logs.py`, `tools/drills/logs_drill.py`, `EVIDENCE/baseline/LOGS.md` |
 
 ## Checkpoints
 

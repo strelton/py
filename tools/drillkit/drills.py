@@ -172,3 +172,5 @@ def filters() -> DrillResult:
     return _json_drill("filters", "filters_drill.py")
 def health() -> DrillResult:
     return _json_drill("health", "health_drill.py")
+def logs() -> DrillResult:
+    return _json_drill("logs", "logs_drill.py")

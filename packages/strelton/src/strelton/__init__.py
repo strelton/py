@@ -92,6 +92,16 @@ def lambda_handler(
     return _lambda_handler(function, flush_timeout=flush_timeout)
 
 
+def capture_log(
+    message: str,
+    level: str = "info",
+    **kwargs: Any,
+) -> Optional[str]:
+    from .logs import capture_log as _capture_log
+
+    return _capture_log(message, level, **kwargs)
+
+
 def capture_message(
     message: str,
     severity: str = "error",
@@ -277,6 +287,7 @@ __all__ = [
     "capture_check_in",
     "capture_event",
     "capture_exception",
+    "capture_log",
     "capture_message",
     "clear_breadcrumbs",
     "clear_dedupe",

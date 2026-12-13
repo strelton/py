@@ -32,6 +32,8 @@ AWS Lambda support lives in `strelton.serverless`: `lambda_handler` preserves th
 
 Runtime health lives in `strelton.health`: interpreter, memory, descriptor, cgroup, GC callback and asyncio loop-lag facts. Importing the module does not start observers. Verify with the `health` drill.
 
+Structured logs live in `strelton.logs`: `capture_log`, template extraction, an allowlisted standard logging handler, sampling and structlog/loguru/JSON adapters. Verify with the `logs` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

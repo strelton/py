@@ -1,13 +1,13 @@
 ================================================================================
-BRASIER-PY: THE COMPLETE BUILD WORKBOOK
+STRELTON-PY: THE COMPLETE BUILD WORKBOOK
 The Python platform that observes, explains and measurably speeds up every Python application
-For the PYTHON SDK AGENT. Companion inputs: BRASIER_JS_ULTIMATE_SDK_WORKBOOK.txt (the sibling SDK; share its contract, vectors and drill culture),
+For the PYTHON SDK AGENT. Companion inputs: STRELTON_JS_ULTIMATE_SDK_WORKBOOK.txt (the sibling SDK; share its contract, vectors and drill culture),
 CLOUD_BACKEND_ULTIMATE_WORKBOOK.txt and CLOUD_BACKEND_COMPLETE_STATE.txt (the backend you bind to), the host agent plans (the machine side you integrate with),
 and a cloned copy of Sentry's Python SDK repository in the sandbox if the owner provides one (study material only).
 ================================================================================
 
 HOW TO USE THIS WORKBOOK
-  You are the PYTHON SDK AGENT. This is your complete work order for building BRASIER-PY: one pure-Python package family published on PyPI that covers every common way Python runs, every major framework and library, and does something no other SDK does: closes the loop from "this is slow or broken" to "here is the proven fix" together with the Brasier cloud and the host agent.
+  You are the PYTHON SDK AGENT. This is your complete work order for building STRELTON-PY: one pure-Python package family published on PyPI that covers every common way Python runs, every major framework and library, and does something no other SDK does: closes the loop from "this is slow or broken" to "here is the proven fix" together with the Strelton cloud and the host agent.
   It is organised in PARTS. Part 0 gives the rules. Part 1 tells you what to find out first and records decisions already made. Part 2 benchmarks against Sentry's Python SDK and defines the surpass scorecard. Part 3 is the architecture. Part 4 binds to the cloud. Part 5 is the capability catalog. Part 6 is the performance product, the main differentiator. Part 7 covers frameworks and platforms. Part 8 covers tooling. Part 9 covers privacy, security, reliability. Part 10 replaces tests with practical drills. Part 11 is the execution plan. Part 12 holds appendices and the Python edge-case catalog.
   Work in the order of Part 11. Never mark an item done without acceptance evidence. When the repository disagrees with this workbook, trust the repository and record the difference in docs/workbook/DISCREPANCIES.md.
   All statements about Sentry or about Python ecosystem facts (versions, end-of-life dates, library behavior) come from general knowledge and must be verified before they drive a decision.
@@ -17,7 +17,7 @@ THE PARTS
   PART 1   Ground truth to establish first, decisions already made, questions for the owner.
   PART 2   The Sentry Python benchmark and the SURPASS SCORECARD.
   PART 3   Architecture, distributions on PyPI, module layout, the Python-specific runtime model.
-  PART 4   Binding to the Brasier cloud: keys, connection string, environment, login, contract, Python-specific processing requests.
+  PART 4   Binding to the Strelton cloud: keys, connection string, environment, login, contract, Python-specific processing requests.
   PART 5   Capabilities: errors, tracing, logs, metrics, profiling, runtime health, sessions, jobs, flags, AI and ML, security posture, dependency intelligence.
   PART 6   THE PERFORMANCE PRODUCT: detect, explain, change safely, verify with statistics.
   PART 7   Frameworks, servers, workers, serverless and platforms: every one with integration design.
@@ -33,15 +33,15 @@ PART 0. MISSION, HARD RULES, PERMANENT RULES FILE, LEDGERS
 0.1 THE MISSION
   Build the best Python observability and performance SDK ever made. It must be smaller, safer, faster, more private and more reliable than Sentry's Python SDK, cover at least twice as many drilled frameworks, libraries and capabilities, and go beyond error tracking: it must find performance problems, explain them with evidence, propose or (through the host agent, with approval) apply safe tuning changes, and verify the result statistically so a claim of "faster" is always backed by data.
   It serves the SAME cloud backend and the same contract as the JavaScript SDK, so a project can show a browser error, the Python request behind it and the host condition beneath both in one timeline.
-  Product name: BRASIER-PY. PyPI distribution name: brasier (import name brasier) subject to name availability (question Q-P1). Companion distributions are listed in section 3.3.
+  Product name: STRELTON-PY. PyPI distribution name: strelton (import name strelton) subject to name availability (question Q-P1). Companion distributions are listed in section 3.3.
 0.2 HARD RULES (never broken)
   R-1  NEVER BREAK THE HOST APPLICATION. No SDK code path may raise into application code, block the event loop or request threads meaningfully, leak memory unboundedly, prevent interpreter exit, deadlock after fork, or change application behavior. This is the highest rule and drills verify it.
   R-2  PRIVATE BY DEFAULT. Redaction runs in the process before serialisation and cannot be disabled. Request bodies, cookies, local variables, environment values, SQL parameters, prompts and file contents are never collected unless an explicit allowlist option enables a specific field. Deny by default, allow by explicit list.
   R-3  ZERO RUNTIME DEPENDENCIES in the core wheel. The standard library only. Optional integrations declare optional dependencies on the libraries they instrument and never bundle or import them eagerly.
   R-4  NO COMMENTS AND NO DOCSTRINGS. Do not write comments (# lines, trailing comments) or docstrings in any file you create or change. Knowledge lives in names, type hints, structure, ADRs, generated documentation and commit messages. Tool directives are forbidden too (no noqa, no type: ignore, no pragma comments): fix the code or change the tool configuration with an ADR. The only allowed non-code text: a shebang line where a script needs one. Documentation for users is generated from type hints and schema files and written as separate documents. A build-time step may later inject generated __doc__ text into the shipped wheel from those documents (ADR 0005 decides); the repository source stays free of docstrings.
-  R-5  NO CODE-BASED TESTS, EVER. No pytest, unittest, doctest, hypothesis or tox suites, no test directories or conftest files, no mocks, no snapshot files, no coverage or mutation tooling, no files or jobs with test, spec or mock in their names. Assurance comes from PRACTICAL DRILLS: real applications on real interpreters and real servers, talking to a real or fault-injected ingest and to the real Brasier cloud staging, with failures injected, judged by explicit invariants and stored evidence (Part 10).
+  R-5  NO CODE-BASED TESTS, EVER. No pytest, unittest, doctest, hypothesis or tox suites, no test directories or conftest files, no mocks, no snapshot files, no coverage or mutation tooling, no files or jobs with test, spec or mock in their names. Assurance comes from PRACTICAL DRILLS: real applications on real interpreters and real servers, talking to a real or fault-injected ingest and to the real Strelton cloud staging, with failures injected, judged by explicit invariants and stored evidence (Part 10).
   R-6  THE WIRE CONTRACT IS OWNED BY THE CLOUD. The SDK invents no wire fields. Every message is defined by the shared schema the cloud publishes (cloud item N-30); the SDK vendors the artifacts with pinned hashes and verifies freshness. All SDKs share one conformance vector pack (redaction, fingerprints, sampling, grouping inputs) so the same input yields the same output in Python and JavaScript.
-  R-7  EVERY CAPABILITY SHIPS BEHIND AN IMPORT-TIME BUDGET, A MEMORY BUDGET AND A PER-OPERATION BUDGET. Importing brasier must stay cheap; heavy features are lazy-imported or optional; a feature that exceeds its budget is split out or cut. Budgets are gates (section 3.9).
+  R-7  EVERY CAPABILITY SHIPS BEHIND AN IMPORT-TIME BUDGET, A MEMORY BUDGET AND A PER-OPERATION BUDGET. Importing strelton must stay cheap; heavy features are lazy-imported or optional; a feature that exceeds its budget is split out or cut. Budgets are gates (section 3.9).
   R-8  PAY FOR WHAT YOU USE. Integrations are enabled explicitly or auto-enabled only when the instrumented library is already imported; nothing heavy is initialised by default.
   R-9  HONESTY. A feature is "shipped" only when its drill passes in CI. Never present a no-op as a feature. Performance claims in any output (docs, dashboards, CLI) require a verification record with sample sizes and confidence; inconclusive results are labelled inconclusive.
   R-10 CLEAN-ROOM STUDY OF SENTRY. The cloned Sentry Python repository is for learning design problems and edge cases. Do not copy code, tests, names or trademarks. Re-implement from understanding; if anything is adapted, keep its license notice in THIRD_PARTY_NOTICES.md. Never claim compatibility with, or send data to, another vendor except through a clearly labelled importer or dual-send migration mode.
@@ -66,10 +66,10 @@ PART 1. GROUND TRUTH TO ESTABLISH FIRST, DECISIONS ALREADY MADE, QUESTIONS
   2  Which Python versions are available in the sandbox (list them) and which can be installed (version managers or prebuilt interpreters, including free-threaded builds). Record limits.
   3  Whether the Sentry Python clone exists; build it for the comparison harness (section 2.5).
   4  Whether the cloud staging ingest and the SDK contract artifacts are reachable (CLOUD-REQUESTS items); if not, use the fault ingest simulator from the JavaScript repository (run it as a container or with Node) and mark cloud conformance as UNVERIFIABLE until credentials exist.
-  5  The current state of the JavaScript SDK's shared assets that Python must match: wire v1 artifacts, ruling vectors (redaction, sampling, fingerprint), error taxonomy, key model, connection string, remote config format, self-telemetry. Read BRASIER_JS_ULTIMATE_SDK_WORKBOOK.txt sections 4, 8 and 11 to 13.
+  5  The current state of the JavaScript SDK's shared assets that Python must match: wire v1 artifacts, ruling vectors (redaction, sampling, fingerprint), error taxonomy, key model, connection string, remote config format, self-telemetry. Read STRELTON_JS_ULTIMATE_SDK_WORKBOOK.txt sections 4, 8 and 11 to 13.
 1.2 DECISIONS ALREADY MADE FOR YOU (the owner may override; record each as an ADR)
   DEC-P1  ONE CLOUD, ONE CONTRACT. The Python SDK sends the same wire items to the same ingest plane with the same keys, receipts, error taxonomy, remote configuration and self-telemetry as the JavaScript SDK. Python-specific facts (frame formats, exception groups, interpreter details) are carried in the existing extensible fields and handled by Python-aware processors in the cloud (section 4.9).
-  DEC-P2  ONE PURE-PYTHON CORE WHEEL. Distribution brasier is a pure Python wheel (py3-none-any) with zero dependencies, typed (py.typed). Optional companion distributions: brasier-cli (CLI and wizard, with dependencies), brasier-local (local development server), brasier-speedups (optional compiled accelerators, only if measurements justify them; question Q-P6), brasier-importers (migration helpers). Extras on the main distribution (brasier[django], brasier[fastapi], brasier[celery], brasier[openai] and so on) exist only to document and optionally constrain compatible library versions; the core never imports a framework unless it is already present.
+  DEC-P2  ONE PURE-PYTHON CORE WHEEL. Distribution strelton is a pure Python wheel (py3-none-any) with zero dependencies, typed (py.typed). Optional companion distributions: strelton-cli (CLI and wizard, with dependencies), strelton-local (local development server), strelton-speedups (optional compiled accelerators, only if measurements justify them; question Q-P6), strelton-importers (migration helpers). Extras on the main distribution (strelton[django], strelton[fastapi], strelton[celery], strelton[openai] and so on) exist only to document and optionally constrain compatible library versions; the core never imports a framework unless it is already present.
   DEC-P3  PYTHON VERSIONS. Support a wide floor because real production systems run older runtimes (recommendation: Python 3.9 and newer for the first stable line, every supported version drilled; verify current end-of-life dates, and plan to drop a version twelve months after its upstream end of life). Python 3.13 and 3.14 including free-threaded builds are first-class targets from Wave 3. PyPy is supported on a best-effort basis through drills (tier 2). Not supported: Python 2, MicroPython, Jython. Question Q-P2 confirms the floor.
   DEC-P4  TRANSPORT USES THE STANDARD LIBRARY (http.client with connection reuse, ssl, zlib, gzip, threading, socket) in a dedicated worker thread with inline and at-exit fallbacks where threads cannot run. Optional faster transports (urllib3, httpx, aiohttp) are never required.
   DEC-P5  SIGNATURE VERIFICATION WITHOUT DEPENDENCIES. The standard library has no Ed25519. The SDK includes a small, audited, pure-Python Ed25519 verifier used only for remote configuration and key bundles (infrequent, cached; verified against published test vectors by drills); if the cryptography package is already installed it may be used as an accelerator. ADR 0012 records measurements.
@@ -77,11 +77,11 @@ PART 1. GROUND TRUTH TO ESTABLISH FIRST, DECISIONS ALREADY MADE, QUESTIONS
   DEC-P7  PERFORMANCE PRODUCT IS A FIRST-CLASS DELIVERABLE (Part 6), not an add-on. It is built jointly with the cloud (new item types and analysis) and the host agent (safe tuning through the transaction engine with approvals).
   DEC-P8  SOURCE CODE VISIBILITY: runtime source context lines are OFF by default. Users may opt in to runtime context lines (redacted, size-limited) or upload source bundles at build or deploy time with the CLI (treated by the cloud as tenant-secret data). Local variables are never collected by default; an allowlist option can enable named variables.
   DEC-P9  The no-docstring rule (R-4) is deliberate. Documentation is generated from type hints, schemas and the capability catalog.
-  DEC-P10 Repository layout is a monorepo named brasier-py with the distributions as subdirectories, built with a modern backend (for example hatchling) and managed with a fast environment tool (for example uv); lint and format with ruff configured without any suppression comments; static typing with a strict checker; a custom conformance tool (Python, standard library tokenize) enforces no comments and no docstrings and no test-named files.
+  DEC-P10 Repository layout is a monorepo named strelton-py with the distributions as subdirectories, built with a modern backend (for example hatchling) and managed with a fast environment tool (for example uv); lint and format with ruff configured without any suppression comments; static typing with a strict checker; a custom conformance tool (Python, standard library tokenize) enforces no comments and no docstrings and no test-named files.
 1.3 CLOUD REQUESTS SPECIFIC TO PYTHON (add to CLOUD-REQUESTS.md; see section 4.9 for detail)
   Python frame normalisation and in-app rules; ExceptionGroup and notes support in issues; faulthandler crash text processing; dependency inventory items and vulnerability matching; performance findings and tuning verification records; cost-per-endpoint aggregates; mergeable histogram support; Python-specific advisors (configuration audit); profile format for stack samples.
 1.4 QUESTIONS FOR THE OWNER (ask at the first checkpoint; recommended answers; keep working meanwhile)
-  Q-P1  Reserve PyPI names now (brasier, brasier-cli, brasier-local, brasier-speedups, brasier-importers, and common typosquat variants as defensive placeholders)? Recommended: yes, immediately, with two-factor accounts, trusted publishing and an organization account.
+  Q-P1  Reserve PyPI names now (strelton, strelton-cli, strelton-local, strelton-speedups, strelton-importers, and common typosquat variants as defensive placeholders)? Recommended: yes, immediately, with two-factor accounts, trusted publishing and an organization account.
   Q-P2  Python floor: 3.9 or 3.10? Recommended: 3.9 for the first stable line, reviewed every six months.
   Q-P3  Ship the Python SDK before or after JavaScript wave 4? Recommended: start in parallel after the cloud's Track S wave 0 (staging ingest exists); public release after the JavaScript SDK's first stable candidate so the contract has been exercised twice.
   Q-P4  Is performance tuning through the host agent in scope for the first release? Recommended: detection, explanation and verification in the first release; automatic tuning proposals through the host agent in the second.
@@ -119,29 +119,29 @@ PART 2. THE SENTRY PYTHON BENCHMARK AND THE SURPASS SCORECARD
   15 How it handles being initialised twice or inside a reloader (Django autoreload, uvicorn reload, Flask debug reloader).
   16 How package metadata, extras and optional dependency versions are handled and where conflicts arise.
 2.3 WHAT THE PYTHON SDK LIKELY MISSES OR DOES WEAKLY (hypotheses; each is a chance to surpass)
-  M-1   Performance is observed but rarely IMPROVED: findings stop at a dashboard; there is no safe path to apply tuning or to prove a gain. Brasier-Py closes the loop (Part 6).
-  M-2   Privacy: local variables and source context are collected broadly and depend on scrubbing; repr of unknown objects can leak or even execute code. Brasier-Py collects nothing risky by default and never calls repr on unknown objects.
-  M-3   Process-model fragility: background thread assumptions break in pre-fork servers, uWSGI without threads and short-lived processes. Brasier-Py detects the process model and chooses a delivery mode that works, with drills for each server.
-  M-4   Event loop and GIL visibility: stalled event loops and thread starvation are hard to diagnose. Brasier-Py includes a loop stall sampler that captures the blocking stack.
-  M-5   Runtime health is thin: garbage collection behavior, memory growth, descriptor counts and cgroup limits are not first-class. Brasier-Py makes them first-class and predicts out-of-memory kills.
-  M-6   Dependency and configuration risk is not connected to the running process: Brasier-Py inventories what is actually loaded and audits framework configuration safely.
-  M-7   Cost is invisible: there is no per-endpoint view of CPU seconds or money. Brasier-Py computes cost per thousand requests per endpoint.
-  M-8   Scripts and pipelines: Python is the cron and data language, yet jobs outside web frameworks get little help. Brasier-Py has a script runner, schedulers and data-orchestrator integrations with freshness and duration tracking.
-  M-9   Setup safety: wizards edit files without preview or undo. Brasier-Py's wizard previews, verifies with a real test event and can undo.
-  M-10  Transparency: no built-in field-by-field inspector or dry run. Brasier-Py ships both and a generated data manifest.
-  M-11  Frontend to backend to host causality: tracing links services but not the machine. Brasier-Py links the Python request to the host's out-of-memory kills, disk pressure, restarts and deploys.
-  M-12  AI and GPU workloads: model calls are instrumented, but GPU health, VRAM leaks and serving latency are not part of the picture. Brasier-Py adds them.
-  M-13  Cold starts and import time are rarely measured: Brasier-Py profiles import cost and serverless cold starts and recommends concrete fixes.
-  M-14  Version churn: major rewrites force migrations. Brasier-Py promises a stable API and codemods.
-  M-15  Reliability evidence: users cannot see the SDK's own drops and overhead. Brasier-Py reports self-telemetry and overhead in the dashboard.
-  M-16  Packaging and supply chain: Brasier-Py uses trusted publishing, attestations, wheels only (no install-time code), reproducible builds and a zero-dependency core.
-  M-17  Offline and constrained environments (batch jobs on flaky networks, air-gapped hosts): Brasier-Py persists a bounded queue safely and can send through the local host agent.
-  M-18  Statistical honesty: dashboards compare averages and claim improvements without noise control. Brasier-Py uses mergeable histograms, percentiles and confidence-aware before and after verification.
+  M-1   Performance is observed but rarely IMPROVED: findings stop at a dashboard; there is no safe path to apply tuning or to prove a gain. Strelton-Py closes the loop (Part 6).
+  M-2   Privacy: local variables and source context are collected broadly and depend on scrubbing; repr of unknown objects can leak or even execute code. Strelton-Py collects nothing risky by default and never calls repr on unknown objects.
+  M-3   Process-model fragility: background thread assumptions break in pre-fork servers, uWSGI without threads and short-lived processes. Strelton-Py detects the process model and chooses a delivery mode that works, with drills for each server.
+  M-4   Event loop and GIL visibility: stalled event loops and thread starvation are hard to diagnose. Strelton-Py includes a loop stall sampler that captures the blocking stack.
+  M-5   Runtime health is thin: garbage collection behavior, memory growth, descriptor counts and cgroup limits are not first-class. Strelton-Py makes them first-class and predicts out-of-memory kills.
+  M-6   Dependency and configuration risk is not connected to the running process: Strelton-Py inventories what is actually loaded and audits framework configuration safely.
+  M-7   Cost is invisible: there is no per-endpoint view of CPU seconds or money. Strelton-Py computes cost per thousand requests per endpoint.
+  M-8   Scripts and pipelines: Python is the cron and data language, yet jobs outside web frameworks get little help. Strelton-Py has a script runner, schedulers and data-orchestrator integrations with freshness and duration tracking.
+  M-9   Setup safety: wizards edit files without preview or undo. Strelton-Py's wizard previews, verifies with a real test event and can undo.
+  M-10  Transparency: no built-in field-by-field inspector or dry run. Strelton-Py ships both and a generated data manifest.
+  M-11  Frontend to backend to host causality: tracing links services but not the machine. Strelton-Py links the Python request to the host's out-of-memory kills, disk pressure, restarts and deploys.
+  M-12  AI and GPU workloads: model calls are instrumented, but GPU health, VRAM leaks and serving latency are not part of the picture. Strelton-Py adds them.
+  M-13  Cold starts and import time are rarely measured: Strelton-Py profiles import cost and serverless cold starts and recommends concrete fixes.
+  M-14  Version churn: major rewrites force migrations. Strelton-Py promises a stable API and codemods.
+  M-15  Reliability evidence: users cannot see the SDK's own drops and overhead. Strelton-Py reports self-telemetry and overhead in the dashboard.
+  M-16  Packaging and supply chain: Strelton-Py uses trusted publishing, attestations, wheels only (no install-time code), reproducible builds and a zero-dependency core.
+  M-17  Offline and constrained environments (batch jobs on flaky networks, air-gapped hosts): Strelton-Py persists a bounded queue safely and can send through the local host agent.
+  M-18  Statistical honesty: dashboards compare averages and claim improvements without noise control. Strelton-Py uses mergeable histograms, percentiles and confidence-aware before and after verification.
 2.4 THE SURPASS SCORECARD (measurable; compute the Sentry baseline from the clone; store both columns in EVIDENCE/scorecard.json each wave)
   DIMENSION                           MEASURE                                                   TARGET
   Framework and library coverage      count of drilled first-class integrations                 at least 2x Sentry's integrations that apply to the same libraries
   Capability coverage                 count of drilled capabilities in section 5               at least 2x the distinct capabilities identified in the clone
-  Import cost                         time for "import brasier" and "import" plus init        lower than Sentry's on the same interpreter and machine (target under 5 ms cold, under 1 ms warm for the core)
+  Import cost                         time for "import strelton" and "import" plus init        lower than Sentry's on the same interpreter and machine (target under 5 ms cold, under 1 ms warm for the core)
   Per-request overhead                p99 added latency per request in a standard web drill      lower than Sentry's (target under 100 microseconds per request with tracing at the default rate)
   Per-span overhead                   p99 added time per span                                      lower than Sentry's (target under 20 microseconds)
   Error capture cost                  p99 per captured exception with stack                      lower than Sentry's (target under 0.3 ms)
@@ -182,32 +182,32 @@ PART 3. ARCHITECTURE, DISTRIBUTIONS AND THE PYTHON RUNTIME MODEL
   L5 tooling: CLI, wizard, codemods, local server, inspector, importers, build helpers.
   L6 cloud and host binding: connection string, remote config, login, onboarding verification, host agent link.
 3.3 DISTRIBUTIONS ON PYPI
-  brasier: the pure Python core wheel plus all integrations as lazily imported submodules (one wheel keeps versions aligned and installs fast); zero dependencies; extras for documentation and optional version constraints only.
-  brasier-cli: the command line and wizard (depends on a syntax-preserving Python parser for safe edits and a small HTTP stack); installable with pipx or uvx; not imported by applications.
-  brasier-local: the local ingest server and UI for development.
-  brasier-speedups: optional compiled helpers (only if justified; see Q-P6).
-  brasier-importers: helpers to migrate from other SDKs.
+  strelton: the pure Python core wheel plus all integrations as lazily imported submodules (one wheel keeps versions aligned and installs fast); zero dependencies; extras for documentation and optional version constraints only.
+  strelton-cli: the command line and wizard (depends on a syntax-preserving Python parser for safe edits and a small HTTP stack); installable with pipx or uvx; not imported by applications.
+  strelton-local: the local ingest server and UI for development.
+  strelton-speedups: optional compiled helpers (only if justified; see Q-P6).
+  strelton-importers: helpers to migrate from other SDKs.
   Reserved defensive names: common typo variants and the sdk-suffixed names, owned by the organization and pointing to the right package.
   All distributions: wheels only (no source distribution that runs code at install), trusted publishing without long-lived tokens, build provenance attestations, SBOM, license files, py.typed, classifiers, Requires-Python as decided.
-3.4 THE PACKAGE LAYOUT (inside the brasier import package)
-  brasier/__init__.py          public API facade with lazy attribute loading
-  brasier/_core/               client, scope, pipeline, queue, config, hooks, registry, selftelemetry
-  brasier/_contracts/          generated contract types, validators, vectors loader
-  brasier/_redaction/          rules table, validators, entropy, regional patterns
-  brasier/_serialize/          safe serialisation with hostile object handling
-  brasier/_stack/              frame extraction, in-app detection, module normalisation, exception groups
-  brasier/_fingerprint/        grouping inputs and message normalisation
-  brasier/_sampling/           deterministic, dynamic and tail sampling
-  brasier/_transport/          thread worker, inline, at-exit, host agent, relay, retry, breaker, compression
-  brasier/_persist/            crash-safe disk queue
-  brasier/_context/            contextvars scope stack, propagation helpers for threads and processes
-  brasier/_runtime/            process model detection, fork handlers, exit hooks, signal chaining, environment detection
-  brasier/_tracing/            spans, propagation, sampling hooks
-  brasier/_logs/, _metrics/, _profiling/, _health/, _sessions/, _jobs/, _flags/, _ai/, _deps/, _audit/, _perf/
-  brasier/integrations/        one module per library or framework
-  brasier/_inspector/          inspector, dry run, manifest generator
-  brasier/_remote/             remote config client, key bundle, Ed25519 verifier
-  brasier/_hostlink/           host agent client
+3.4 THE PACKAGE LAYOUT (inside the strelton import package)
+  strelton/__init__.py          public API facade with lazy attribute loading
+  strelton/_core/               client, scope, pipeline, queue, config, hooks, registry, selftelemetry
+  strelton/_contracts/          generated contract types, validators, vectors loader
+  strelton/_redaction/          rules table, validators, entropy, regional patterns
+  strelton/_serialize/          safe serialisation with hostile object handling
+  strelton/_stack/              frame extraction, in-app detection, module normalisation, exception groups
+  strelton/_fingerprint/        grouping inputs and message normalisation
+  strelton/_sampling/           deterministic, dynamic and tail sampling
+  strelton/_transport/          thread worker, inline, at-exit, host agent, relay, retry, breaker, compression
+  strelton/_persist/            crash-safe disk queue
+  strelton/_context/            contextvars scope stack, propagation helpers for threads and processes
+  strelton/_runtime/            process model detection, fork handlers, exit hooks, signal chaining, environment detection
+  strelton/_tracing/            spans, propagation, sampling hooks
+  strelton/_logs/, _metrics/, _profiling/, _health/, _sessions/, _jobs/, _flags/, _ai/, _deps/, _audit/, _perf/
+  strelton/integrations/        one module per library or framework
+  strelton/_inspector/          inspector, dry run, manifest generator
+  strelton/_remote/             remote config client, key bundle, Ed25519 verifier
+  strelton/_hostlink/           host agent client
   Private modules start with an underscore and are not part of the API; the public surface is explicit in __all__ and verified by a drill.
 3.5 THE PYTHON RUNTIME MODEL (the most important part of a Python SDK; every item is a drill)
   THREADS: the default transport is a daemon worker thread started lazily on first send; it is stopped and flushed at exit with a hard time budget; it never holds the GIL during compression of large batches (chunking); it uses a bounded queue.
@@ -228,7 +228,7 @@ PART 3. ARCHITECTURE, DISTRIBUTIONS AND THE PYTHON RUNTIME MODEL
 3.6 THE INTEGRATION MODEL
   An integration is a small class or factory with a name, optional setup and teardown, optional hooks, and declared metadata (supported library versions, collected fields, redacted fields, overhead budget, drill id).
   Patches use a registry that is reference counted and idempotent, mark wrappers, preserve function metadata (names, signatures, wrapped markers) and restore on teardown. A failing patch degrades silently and is counted. Generator, coroutine and async generator functions are wrapped with kind-preserving wrappers so tracebacks stay readable.
-  Integrations never import their library at module import time of brasier; they import inside setup when the library is present. They declare version ranges and check them; unsupported versions disable the integration with a one-time diagnostic.
+  Integrations never import their library at module import time of strelton; they import inside setup when the library is present. They declare version ranges and check them; unsupported versions disable the integration with a one-time diagnostic.
 3.7 THE PIPELINE
   capture -> scope enrichment -> beforeCapture hooks -> grouping inputs -> redaction (always) -> sampling (errors never sampled below one by default; deterministic; server-driven) -> beforeSend hooks (guarded) -> serialisation with size and depth caps -> queue (bounded, priority lanes) -> transport (batching, compression, retry, breaker, rate hints, idempotency) -> receipts -> self-telemetry.
   Priority lanes: errors and crashes, jobs, spans, performance findings, metrics, logs, profiles; on pressure lower lanes shed first with counted drops.
@@ -237,7 +237,7 @@ PART 3. ARCHITECTURE, DISTRIBUTIONS AND THE PYTHON RUNTIME MODEL
   Delivery modes: thread (default), inline (when threads cannot run), at-exit (batch jobs), host-agent (Unix socket), relay (a first-party endpoint), local (development server), dry-run (prints only).
   Persistence: optional crash-safe disk queue (append-only segments with checksums and recovery, permissions 0600, size and age caps), used by short-lived jobs and flaky networks.
 3.9 BUDGETS (hard gates; targets to confirm against the Sentry baseline and adjust only by ADR with evidence)
-  import brasier (core, nothing initialised): under 5 ms cold, under 1 ms warm; no network, no file reads beyond package metadata; no thread started at import.
+  import strelton (core, nothing initialised): under 5 ms cold, under 1 ms warm; no network, no file reads beyond package metadata; no thread started at import.
   init: under 3 ms; memory after init under 2 MB.
   per web request overhead with tracing at the default rate: under 100 microseconds p99; per span under 20 microseconds p99; per captured exception under 0.3 ms p99.
   per instrumented database or HTTP call overhead under 20 microseconds p99.
@@ -250,21 +250,21 @@ PART 3. ARCHITECTURE, DISTRIBUTIONS AND THE PYTHON RUNTIME MODEL
   The agent never publishes. It prepares artifacts and stops at the release gate for the owner.
 
 ================================================================================
-PART 4. BINDING TO THE BRASIER CLOUD
+PART 4. BINDING TO THE STRELTON CLOUD
 ================================================================================
 4.0 PRINCIPLE: ONE CLOUD, ONE CONTRACT, ONE CONNECTION MODEL
-  Everything in sections 4.1 to 4.8 of BRASIER_JS_ULTIMATE_SDK_WORKBOOK.txt applies to Python unchanged unless this Part says otherwise: key kinds (bra_pub_, bra_live_, bra_test_, bra_pat_, bra_sa_), the connection string, receipts and the error taxonomy, signed remote configuration, wire v1 and negotiated v2 items, self-telemetry, the host agent link, relays, regions, key rotation and revocation. Read those sections and implement the Python side. Where Python differs, this Part says how.
+  Everything in sections 4.1 to 4.8 of STRELTON_JS_ULTIMATE_SDK_WORKBOOK.txt applies to Python unchanged unless this Part says otherwise: key kinds (bra_pub_, bra_live_, bra_test_, bra_pat_, bra_sa_), the connection string, receipts and the error taxonomy, signed remote configuration, wire v1 and negotiated v2 items, self-telemetry, the host agent link, relays, regions, key rotation and revocation. Read those sections and implement the Python side. Where Python differs, this Part says how.
 4.1 KEYS AND CONNECTION STRING
   Python applications are server-side: they use SERVER keys (bra_live_ or bra_test_). A public key (bra_pub_) in a Python process triggers a development warning (it works, but it is the wrong kind for a server and is limited by origin rules that do not apply).
-  The connection string is read from BRASIER_DSN; the SDK parses key, ingest origin, project, environment and region; unknown hosts are refused unless allowlisted by explicit configuration.
+  The connection string is read from STRELTON_DSN; the SDK parses key, ingest origin, project, environment and region; unknown hosts are refused unless allowlisted by explicit configuration.
   Never print or log the key. The inspector and diagnostics show only the prefix and a fingerprint.
 4.2 ENVIRONMENT VARIABLES (names are stable API; same names as the JavaScript SDK where meaning is shared)
-  BRASIER_DSN, BRASIER_KEY, BRASIER_PROJECT, BRASIER_ENVIRONMENT, BRASIER_RELEASE, BRASIER_REGION, BRASIER_ENABLED, BRASIER_DEBUG, BRASIER_DRY_RUN, BRASIER_HOST_AGENT_SOCKET, BRASIER_SAMPLE_RATE, BRASIER_TUNNEL, BRASIER_ENDPOINT
-  PYTHON-SPECIFIC: BRASIER_INIT=auto (initialise at interpreter start through a sitecustomize-free mechanism such as a documented .pth-free launcher: the command wrapper brasier-run, see 8.6), BRASIER_PROCESS_MODEL (override detection: thread, inline, atexit, hostagent), BRASIER_QUEUE_DIR (disk queue location), BRASIER_PROFILING, BRASIER_PERF (performance product mode: off, observe, advise), BRASIER_SERVICE (logical service name), BRASIER_LOG_LEVEL.
-  Tooling and build variables follow the JavaScript SDK (BRASIER_AUTH_TOKEN, BRASIER_ORG, BRASIER_URL) and are never read by the runtime package.
-  FRAMEWORK CONVENTIONS: Django reads BRASIER settings from settings.py (a BRASIER dictionary) or from the environment; Flask from app.config["BRASIER"]; FastAPI and Starlette from explicit init; twelve-factor environments from the environment. Secrets are never written into settings files by the wizard; it writes references to environment variables.
+  STRELTON_DSN, STRELTON_KEY, STRELTON_PROJECT, STRELTON_ENVIRONMENT, STRELTON_RELEASE, STRELTON_REGION, STRELTON_ENABLED, STRELTON_DEBUG, STRELTON_DRY_RUN, STRELTON_HOST_AGENT_SOCKET, STRELTON_SAMPLE_RATE, STRELTON_TUNNEL, STRELTON_ENDPOINT
+  PYTHON-SPECIFIC: STRELTON_INIT=auto (initialise at interpreter start through a sitecustomize-free mechanism such as a documented .pth-free launcher: the command wrapper strelton-run, see 8.6), STRELTON_PROCESS_MODEL (override detection: thread, inline, atexit, hostagent), STRELTON_QUEUE_DIR (disk queue location), STRELTON_PROFILING, STRELTON_PERF (performance product mode: off, observe, advise), STRELTON_SERVICE (logical service name), STRELTON_LOG_LEVEL.
+  Tooling and build variables follow the JavaScript SDK (STRELTON_AUTH_TOKEN, STRELTON_ORG, STRELTON_URL) and are never read by the runtime package.
+  FRAMEWORK CONVENTIONS: Django reads STRELTON settings from settings.py (a STRELTON dictionary) or from the environment; Flask from app.config["STRELTON"]; FastAPI and Starlette from explicit init; twelve-factor environments from the environment. Secrets are never written into settings files by the wizard; it writes references to environment variables.
 4.3 LOGIN AND LINKING
-  The Python CLI (brasier-cli) implements the same device-code login as the JavaScript CLI against the cloud's delegated access API (cloud item N-04), stores tokens in the OS keyring when available and otherwise in a 0600 file, and supports service account tokens in CI. The CLI command set is the same as the JavaScript CLI (login, logout, whoami, init, doctor, inspect, dry-run, send-event, releases, deploys, sourcebundles, jobs wrap, keys, env, preflight, config, local, migrate, manifest, update-check) plus Python-specific commands in section 8.2.
+  The Python CLI (strelton-cli) implements the same device-code login as the JavaScript CLI against the cloud's delegated access API (cloud item N-04), stores tokens in the OS keyring when available and otherwise in a 0600 file, and supports service account tokens in CI. The CLI command set is the same as the JavaScript CLI (login, logout, whoami, init, doctor, inspect, dry-run, send-event, releases, deploys, sourcebundles, jobs wrap, keys, env, preflight, config, local, migrate, manifest, update-check) plus Python-specific commands in section 8.2.
 4.4 FIRST EVENT VERIFICATION AND THE CONNECT PAGE
   Same hello event, same first-event status endpoint and same SDK health counters as in the JavaScript SDK (sections 4.6, 4.7, 4.18 there). Hello adds Python fields: interpreter implementation and version, free-threaded flag, platform, process model, server or launcher detected, framework and versions, integrations enabled, capability flags.
 4.5 REMOTE CONFIGURATION (cloud item N-37)
@@ -293,7 +293,7 @@ PART 4. BINDING TO THE BRASIER CLOUD
   14 Job and pipeline freshness: check-in extensions for dataset or pipeline freshness (last successful run, expected cadence, rows processed counts, never content).
 
 ================================================================================
-PART 5. CAPABILITIES: EVERYTHING BRASIER-PY CAN CAPTURE, SCAN, EXPLAIN AND IMPROVE
+PART 5. CAPABILITIES: EVERYTHING STRELTON-PY CAN CAPTURE, SCAN, EXPLAIN AND IMPROVE
 ================================================================================
 5.0 HOW THE CATALOG WORKS
   One line per capability with id, statement and default posture. Tags [PW0] to [PW10] are the waves in Part 11. DEFAULT-ON means in the default integration set; OPT-IN means the user enables it; LAZY means loaded on demand.
@@ -425,8 +425,8 @@ PART 5. CAPABILITIES: EVERYTHING BRASIER-PY CAN CAPTURE, SCAN, EXPLAIN AND IMPRO
   PCAP-S05  Session sampling and consent gating.  [PW3]
 5.9 JOBS, SCHEDULERS, SCRIPTS AND DATA PIPELINES (Python's home turf)
   PCAP-J01  Check-in API for any job: in-progress, ok, error with duration, schedule expectations and environment.  [PW2]
-  PCAP-J02  Decorator and context manager for scripts and functions (brasier.monitor).  [PW2]
-  PCAP-J03  brasier-run: a launcher that runs any Python script or module with auto-init, check-ins, exit code and duration, crash capture, and flush on exit, with no code changes.  [PW2]
+  PCAP-J02  Decorator and context manager for scripts and functions (strelton.monitor).  [PW2]
+  PCAP-J03  strelton-run: a launcher that runs any Python script or module with auto-init, check-ins, exit code and duration, crash capture, and flush on exit, with no code changes.  [PW2]
   PCAP-J04  Schedulers: APScheduler, schedule, Celery beat, RQ scheduler, Huey periodic tasks, Dramatiq periodiq, ARQ cron, Django management commands and django-crontab or django-q, Flask extensions for cron.  [PW3]
   PCAP-J05  Workflow orchestrators: Airflow (operators and DAG runs as spans and check-ins), Dagster (assets, ops, runs, freshness), Prefect (flows and tasks), Luigi, Kedro, Snakemake, dbt run wrappers.  [PW5]
   PCAP-J06  Pipeline freshness: last successful run time versus expected cadence for datasets and assets (never data content), emitted as check-in extensions.  [PW5]
@@ -490,14 +490,14 @@ PART 5. CAPABILITIES: EVERYTHING BRASIER-PY CAN CAPTURE, SCAN, EXPLAIN AND IMPRO
   PCAP-X20  The inspector: shows every outgoing item field by field with the reason it exists and what was redacted; works in code, in the CLI and in the local server.  [PW2]
   PCAP-X21  Dry-run mode: prints outgoing items and sends nothing.  [PW1]
   PCAP-X22  The data manifest generated from the configured integrations.  [PW3]
-  PCAP-X23  brasier doctor: key, network, clock skew, proxy, TLS inspection, process model, thread availability, fork behavior, framework detection, missing integrations, duplicate SDK copies, outdated SDK, conflicting libraries, local variable and source context settings summary, queue directory permissions.  [PW3]
+  PCAP-X23  strelton doctor: key, network, clock skew, proxy, TLS inspection, process model, thread availability, fork behavior, framework detection, missing integrations, duplicate SDK copies, outdated SDK, conflicting libraries, local variable and source context settings summary, queue directory permissions.  [PW3]
   PCAP-X24  Debug logger with categories; never prints payload content unless the development payload flag is set.  [PW1]
   PCAP-X25  Typed configuration with explanations and warnings for risky options.  [PW1]
   PCAP-X26  Local mode with the local server.  [PW2]
   PCAP-X27  Duplicate initialisation and autoreloader detection (Django runserver, uvicorn reload, Flask debug) with defined behavior.  [PW2]
   PCAP-X28  Self-health summary command and dashboard data.  [PW3]
   PCAP-X29  Replay of a captured SDK event stream from disk into the inspector.  [PW5]
-  PCAP-X30  Interactive explain: "brasier explain <event id>" prints how an event was built, redacted, sampled and grouped.  [PW4]
+  PCAP-X30  Interactive explain: "strelton explain <event id>" prints how an event was built, redacted, sampled and grouped.  [PW4]
 5.15 TRANSPORT, DELIVERY AND PERSISTENCE
   PCAP-N01  Batched, compressed, idempotent delivery with bounded queues and priority lanes.  [PW1]
   PCAP-N02  Retry with jittered backoff, circuit breaker and server hints.  [PW1]
@@ -523,13 +523,13 @@ PART 5. CAPABILITIES: EVERYTHING BRASIER-PY CAN CAPTURE, SCAN, EXPLAIN AND IMPRO
 PART 6. THE PERFORMANCE PRODUCT: DETECT, EXPLAIN, CHANGE SAFELY, VERIFY
 ================================================================================
 6.0 WHY THIS IS THE DIFFERENTIATOR
-  Observability tools stop at showing where time goes. Brasier is the only system with all four pieces: an SDK inside the process (evidence), a cloud that correlates (explanation), a host agent that can change the machine safely with approvals, receipts and undo (action), and a verification method that proves the result (honesty). Brasier-Py turns that into measurable speedups.
+  Observability tools stop at showing where time goes. Strelton is the only system with all four pieces: an SDK inside the process (evidence), a cloud that correlates (explanation), a host agent that can change the machine safely with approvals, receipts and undo (action), and a verification method that proves the result (honesty). Strelton-Py turns that into measurable speedups.
   The promise is narrow and honest: find problems earlier, prove causes, apply safe changes with human approval, verify gains with statistics, and say "inconclusive" when the data cannot support a claim. It never rewrites application code on its own; code-level fixes are proposals (a suggested diff, a documented pattern) for a human to review and merge.
 6.1 THE LOOP
   1 DETECT: cheap always-on signals plus targeted deeper collection when a signal fires.
   2 EXPLAIN: the cloud combines SDK evidence with host facts and configuration to produce a ranked finding with an estimated impact and a confidence.
   3 PROPOSE: the finding carries a proposal (a configuration change, a safe host tuning, or a code-level suggestion) with its risk class and expected effect.
-  4 APPROVE AND APPLY: configuration and host tuning go through the host agent's transaction engine (preview, approval, snapshot, canary, apply, verify, receipt, undo). Code-level proposals are delivered as drafts (tickets, pull request text) and are never applied by Brasier.
+  4 APPROVE AND APPLY: configuration and host tuning go through the host agent's transaction engine (preview, approval, snapshot, canary, apply, verify, receipt, undo). Code-level proposals are delivered as drafts (tickets, pull request text) and are never applied by Strelton.
   5 VERIFY: the SDK and the cloud compare the distributions before and after (and against a control group where available) with a method that controls for traffic and noise, and record a verdict.
   6 LEARN: verified outcomes feed calibration of expected effects and the trust ladder for tuning playbooks.
 6.2 DETECTION SIGNALS (the SDK side; each has a budget and a drill)
@@ -551,7 +551,7 @@ PART 6. THE PERFORMANCE PRODUCT: DETECT, EXPLAIN, CHANGE SAFELY, VERIFY
 6.4 DATABASE ADVISOR (read-only, safe)
   N+1 detection: repeated near-identical statements per request with counts and the originating frames; suggestion text for the ORM in use (select_related and prefetch_related for Django, joinedload and selectinload for SQLAlchemy, and equivalents).
   Slow statement analysis: statement fingerprints with percentile durations and call counts; optional EXPLAIN runs performed ONLY on explicit user action or an approved policy, using a read-only connection role supplied by the user, with statement timeouts, never EXPLAIN ANALYZE on data-changing statements, never DDL; results summarised as plan facts (sequential scan on a large table, missing index hint) without row data.
-  Index and configuration suggestions are proposals only; no schema change is ever applied by Brasier.
+  Index and configuration suggestions are proposals only; no schema change is ever applied by Strelton.
   Connection pool analysis: pool size versus concurrency versus database limits, with a proposed value and the risk of exhausting server connections.
 6.5 WORKER AND CONCURRENCY TUNING ADVISOR (the host agent applies, with approval)
   Inputs: request arrival rate and shape, per-request wall and CPU time, queue wait, CPU quota and usage, memory per worker, process model facts, GIL and thread waiting estimates.
@@ -580,7 +580,7 @@ PART 6. THE PERFORMANCE PRODUCT: DETECT, EXPLAIN, CHANGE SAFELY, VERIFY
   Serving: queue depth, batch size, tokens per second, time to first token percentiles; GPU utilisation versus request load; data loader starvation; recompilation storms; out-of-memory risk from batch size growth; model load times. Proposals: batch size and concurrency settings, worker counts per GPU, quantisation or caching suggestions as human-reviewed drafts.
   Cost: tokens and calls per route and per tenant hash with estimated money; caching and prompt size suggestions as drafts.
 6.11 PERFORMANCE BUDGETS IN CI (the CLI)
-  brasier perf compare: compare a candidate build's drill-time histograms (from the user's own staging or load run) with the baseline release, with the statistical method of 6.12, producing a pass or fail with evidence; integrates with the deploy gate and the preflight feature; never blocks without a clear statistical reason and a user-set threshold.
+  strelton perf compare: compare a candidate build's drill-time histograms (from the user's own staging or load run) with the baseline release, with the statistical method of 6.12, producing a pass or fail with evidence; integrates with the deploy gate and the preflight feature; never blocks without a clear statistical reason and a user-set threshold.
 6.12 THE VERIFICATION METHOD (the honesty engine; implemented jointly with the cloud; every record is stored)
   DATA: mergeable exponential histograms per route and per process; request counts; resource usage; covariates (traffic rate, payload size class, time of day, release).
   DESIGNS, in order of preference: (1) CONCURRENT CONTROL: apply the change to a canary subset and compare with control instances at the same time (difference between groups, controlling for traffic mix); (2) BEFORE AND AFTER with covariate adjustment and matched windows (same hours and weekdays, similar traffic) when no control exists; (3) INTERRUPTED TIME SERIES with trend and seasonality terms for slow-moving metrics.
@@ -651,20 +651,20 @@ PART 8. TOOLING: CLI, WIZARD, CODEMODS, LOCAL SERVER, INSPECTOR, BUILD AND RELEA
 ================================================================================
 8.1 PRINCIPLES
   Tooling lives in separate distributions so the runtime package stays tiny and dependency-free. Tooling never imports into the application process except through documented entry points.
-8.2 THE CLI (brasier-cli; commands shared with the JavaScript CLI, plus Python-specific ones)
+8.2 THE CLI (strelton-cli; commands shared with the JavaScript CLI, plus Python-specific ones)
   SHARED: login, logout, whoami, init, doctor, inspect, dry-run, send-event, releases new and finalize, deploys mark, keys list and rotate, env write, preflight, config show and validate, local, migrate, manifest, update-check, completions, jobs wrap.
   PYTHON-SPECIFIC:
-    brasier run <script or -m module> [args]     run with auto-init, check-ins, crash capture and flush, with no code changes
-    brasier sourcebundle upload                  package and upload source bundles for code display (opt-in; tenant-secret class)
-    brasier deps inventory                       show the dependency inventory the SDK would report (loaded versus declared)
-    brasier audit                                run the configuration audit on a settings module or app factory import without sending data
-    brasier perf compare                         compare two sets of drill histograms with the verification method (6.11)
-    brasier perf explain <route>                 print the local analysis of a route (stall frames, DB share, pool waits) from a captured run
-    brasier importtime                           profile import time of the application with a ranked list (wraps the interpreter's import timing)
-    brasier coldstart                            measure serverless style cold start phases locally
-    brasier explain <event id>                   how an event was built, redacted, sampled and grouped
-    brasier env check                            verify environment variables, keys and framework prefixes
-    brasier typos                                check requirements files for suspicious package names that resemble known packages (supply chain hygiene)
+    strelton run <script or -m module> [args]     run with auto-init, check-ins, crash capture and flush, with no code changes
+    strelton sourcebundle upload                  package and upload source bundles for code display (opt-in; tenant-secret class)
+    strelton deps inventory                       show the dependency inventory the SDK would report (loaded versus declared)
+    strelton audit                                run the configuration audit on a settings module or app factory import without sending data
+    strelton perf compare                         compare two sets of drill histograms with the verification method (6.11)
+    strelton perf explain <route>                 print the local analysis of a route (stall frames, DB share, pool waits) from a captured run
+    strelton importtime                           profile import time of the application with a ranked list (wraps the interpreter's import timing)
+    strelton coldstart                            measure serverless style cold start phases locally
+    strelton explain <event id>                   how an event was built, redacted, sampled and grouped
+    strelton env check                            verify environment variables, keys and framework prefixes
+    strelton typos                                check requirements files for suspicious package names that resemble known packages (supply chain hygiene)
   Rules: --json everywhere; no prompts in CI; no secrets after creation; precise errors with what, why, next step and link; works offline for local commands.
 8.3 THE WIZARD
   Same doctrine as the JavaScript wizard (preview, snapshot, apply, verify with a real event, undo). Python specifics:
@@ -674,11 +674,11 @@ PART 8. TOOLING: CLI, WIZARD, CODEMODS, LOCAL SERVER, INSPECTOR, BUILD AND RELEA
   VERIFY: run the application's own start command in a sandboxed subprocess when safe or the dev server, trigger a real test event, wait for first-event confirmation, run the doctor on failure, print the dashboard link; offer undo (a saved patch restores every touched file).
   QUALITY BAR: under 90 seconds median to a confirmed first event on each framework scaffold, measured by drills.
 8.4 CODEMODS AND IMPORTERS
-  Codemods for every deprecation between Brasier-Py versions. Importers from other SDKs (Sentry-style initialisation and scope usage, Bugsnag, Rollbar, Honeybadger, Datadog APM decorators and tracers in a limited way, OpenTelemetry setups) that propose Brasier equivalents with a list of features without equivalents, never claiming compatibility. A dual-send migration mode (bounded time, visible banner, duplicate counting) is available only through the importers distribution.
-8.5 THE LOCAL DEVELOPMENT SERVER (brasier-local)
+  Codemods for every deprecation between Strelton-Py versions. Importers from other SDKs (Sentry-style initialisation and scope usage, Bugsnag, Rollbar, Honeybadger, Datadog APM decorators and tracers in a limited way, OpenTelemetry setups) that propose Strelton equivalents with a list of features without equivalents, never claiming compatibility. A dual-send migration mode (bounded time, visible banner, duplicate counting) is available only through the importers distribution.
+8.5 THE LOCAL DEVELOPMENT SERVER (strelton-local)
   A local ingest server implementing the same contract as the cloud (strict validation), a terminal and browser UI for events, traces, logs, metrics, jobs and performance findings, the inspector with redaction diffs, failure injection controls, replay of captured streams, optional link to a local host agent, loopback only with a random token. It is the same engine as the drill fault ingest simulator wrapped with a UI. It also provides a local performance analysis view for the loop stall sampler and database advisor so developers see Part 6 findings before production.
 8.6 AUTO-INITIALISATION WITHOUT IMPLICIT EXECUTION
-  Do NOT use .pth files or sitecustomize hooks for default initialisation: they execute arbitrary code at interpreter start for every Python process and are a supply chain risk. Offer instead: explicit init call; the brasier run launcher and the python -m brasier.run entry; framework-specific entry points; and for container images a documented wrapper command. An environment-driven auto-init is available only through the launcher and prints a visible startup line in debug mode.
+  Do NOT use .pth files or sitecustomize hooks for default initialisation: they execute arbitrary code at interpreter start for every Python process and are a supply chain risk. Offer instead: explicit init call; the strelton run launcher and the python -m strelton.run entry; framework-specific entry points; and for container images a documented wrapper command. An environment-driven auto-init is available only through the launcher and prints a visible startup line in debug mode.
 8.7 REPOSITORY TOOLING FOR THE SDK ITSELF
   Environment and workspace management with a fast tool (uv or equivalent); a modern build backend; ruff for lint and format with no suppression comments; a strict static type checker; a conformance tool in the repository written with the standard library tokenize module that fails the build on any comment token (other than a shebang line), any docstring, any test-named file or directory, any unlisted dependency, any import of a third-party module in the core path, any use of eval, exec, pickle loads or subprocess in the runtime package, and any public symbol missing from __all__ or not typed; generated documentation; a size and import-time gate; a license gate; a secrets scan.
   CI (declarative workflows): build wheels, run conformance, type check, size and import gates, smoke drills on every push, full drills nightly, release dry run.
@@ -736,7 +736,7 @@ PART 9. PRIVACY, SECURITY, RELIABILITY AND PERFORMANCE ENGINEERING (PYTHON SPECI
   VERSION SKEW: unknown wire fields ignored; unknown contract versions degrade to the common subset; nothing crashes on surprising responses.
 9.9 PERFORMANCE ENGINEERING OF THE SDK ITSELF
   Hot paths avoid attribute lookups in loops, use local variable binding, use __slots__, avoid regex where a scanner is faster, precompile patterns at module load, avoid creating exceptions for control flow, avoid string formatting until needed, batch work, and defer expensive steps to the worker thread.
-  Import-time discipline: no imports of heavy standard modules at package import (lazy import inside functions for json, ssl, http.client, zlib, logging integrations); the public facade uses lazy attribute loading so import brasier stays cheap; an import-time gate measures it.
+  Import-time discipline: no imports of heavy standard modules at package import (lazy import inside functions for json, ssl, http.client, zlib, logging integrations); the public facade uses lazy attribute loading so import strelton stays cheap; an import-time gate measures it.
   Benchmarks: a benchmark harness (not tests) with fixed inputs measuring import, init, capture, span creation, instrumented call overhead, redaction throughput and queue throughput on pinned hardware, comparing to stored baselines and the Sentry baseline; regressions fail the gate.
   Memory: measure heap and RSS after init and after one million events; verify no growth.
   Compile hints: the optional speedups distribution is considered only for functions where pure Python cannot meet budgets after optimisation (candidates: redaction scanner, histogram updates, serialiser).
@@ -787,7 +787,7 @@ PART 10. PRACTICAL TESTING: DRILLS, SAMPLE APPS, REAL INTERPRETERS AND SERVERS (
   SERVERS: gunicorn-sync, gunicorn-gthread, gunicorn-gevent, gunicorn-uvicorn, gunicorn-preload, uvicorn-workers, hypercorn, daphne, granian, uwsgi-threads, uwsgi-nothreads, uwsgi-lazy, waitress, mod-wsgi.
   SERVERLESS: lambda-apigw, lambda-sqs, lambda-container, lambda-mangum, gcp-function, cloud-run, azure-function, vercel-python, modal-like-runner.
   DATA AND ML: airflow-dag, dagster-assets, prefect-flow, jupyter-kernel, ray-tasks, dask-tasks, spark-driver, pytorch-training-loop, vllm-serving, fastapi-llm-proxy, langchain-agent, llamaindex-rag, openai-streaming, anthropic-tools, mcp-server.
-  SCRIPTS AND CLI: cron-script, brasier-run-script, click-cli, typer-cli, argparse-batch, scrapy-spider, discord-bot-like, pyinstaller-frozen.
+  SCRIPTS AND CLI: cron-script, strelton-run-script, click-cli, typer-cli, argparse-batch, scrapy-spider, discord-bot-like, pyinstaller-frozen.
   PERFORMANCE SCENARIOS (each web app variant above plus these): worker-starved (too few workers), memory-heavy (too many workers), pool-starved (small database pool), n-plus-one, blocking-in-async, cache-missing, serialization-heavy, leaky-worker, cold-start-heavy-imports.
   Every app follows the common story of 7.0 and ships a real load profile for the performance drills.
 10.4 GATES AND CADENCE
@@ -912,7 +912,7 @@ PART 10. PRACTICAL TESTING: DRILLS, SAMPLE APPS, REAL INTERPRETERS AND SERVERS (
   D-SEC-004  Hostile proxy and redirect server cannot capture keys.
   D-SEC-005  Reproducible build: rebuilding from the tag yields identical wheel hashes.
   D-SEC-006  Package contents audit: no secrets, no tests, no workflow files, correct licenses and attestations; install-time code absent (no setup.py execution, no .pth files).
-  D-SEC-007  Typosquat guard data and the brasier typos command correctness.
+  D-SEC-007  Typosquat guard data and the strelton typos command correctness.
   D-SEC-008  Queue and crash file permissions and ownership checks.
   D-SEC-009  Wizard and CLI command injection and traversal attempts fail safely.
   D-SEC-010  Source bundle exclusion rules prevent secret file upload.
@@ -977,7 +977,7 @@ PART 11. EXECUTION PLAN, WAVES, RELEASES, RISKS, DEFINITION OF DONE
   P-032  Django, Flask, FastAPI and Starlette integrations.
   P-033  Launcher drills and behaviors for gunicorn, uvicorn, uWSGI (threads and without), hypercorn, daphne.
   P-034  Celery integration with trace continuation (prefork first).
-  P-035  Check-ins, brasier.monitor, brasier run (PCAP-J01 to J03).
+  P-035  Check-ins, strelton.monitor, strelton run (PCAP-J01 to J03).
   P-036  AWS Lambda wrapper, layer and extension flush; cold start phase measurement basics.
   P-037  Relay handlers for browser SDKs in each framework (4.7).
   P-038  Storm collapse and deduplication (PCAP-E15); ignore lists; control-flow exception policy (PCAP-E16, E22, E23).
@@ -1052,8 +1052,8 @@ PART 12. APPENDICES
 ================================================================================
 12.1 THE CONFIGURATION CATALOG (target API names; existing names in the repository become aliases; the final reference is generated from the types). Format: name | type | default | meaning.
   CONNECTION AND IDENTITY
-   dsn | str | from BRASIER_DSN | connection string
-   key | str | from BRASIER_KEY | server key when no dsn
+   dsn | str | from STRELTON_DSN | connection string
+   key | str | from STRELTON_KEY | server key when no dsn
    endpoint | str | derived | alternate ingest origin (must be allowlisted)
    allowed_endpoints | list[str] | defaults | extra allowlisted origins for self-hosted setups
    project, environment, release, region, service | str | detected or from dsn | identity fields
@@ -1063,7 +1063,7 @@ PART 12. APPENDICES
    debug | bool or level | false | SDK diagnostics
    transport | "auto" or "thread" or "inline" or "atexit" or "host-agent" or "local" or callable | "auto" | delivery mode
    tunnel | str | none | first-party relay URL
-   host_agent_socket | str | from BRASIER_HOST_AGENT_SOCKET | local agent socket
+   host_agent_socket | str | from STRELTON_HOST_AGENT_SOCKET | local agent socket
    process_model | "auto" or explicit | "auto" | override detection
   DATA AND PRIVACY
    privacy.profile | "strict" or "balanced" or "custom" | "strict" | defaults bundle
@@ -1102,7 +1102,7 @@ PART 12. APPENDICES
    queue.max_items | int | 1000 | in-memory cap
    queue.max_bytes | int | 4194304 | in-memory byte cap
    queue.persist | bool | false | disk queue
-   queue.directory | str | from BRASIER_QUEUE_DIR | queue location (must be private)
+   queue.directory | str | from STRELTON_QUEUE_DIR | queue location (must be private)
    queue.persist_max_bytes | int | 5242880 | disk cap
    queue.persist_max_age_s | int | 86400 | age cap
    queue.encrypt | bool | false | encrypt persisted data
@@ -1159,21 +1159,21 @@ PART 12. APPENDICES
    host_link.health_snapshot | bool | true when offered | tiny health snapshot on errors
    local.endpoint | str | loopback default | local ingest server
 12.2 THE PUBLIC API (target; reconcile with existing names; generated reference is the truth)
-  brasier.init(**options) | brasier.close(timeout) | brasier.flush(timeout) | brasier.is_enabled() | brasier.get_client()
-  brasier.capture_exception(error=None, **hint) | brasier.capture_message(message, level) | brasier.capture_event(event) | brasier.capture_check_in(...)
-  brasier.start_span(...) context manager and decorator | brasier.start_transaction(...) | brasier.continue_trace(headers) | brasier.trace(...) decorator
-  brasier.scope(): context manager for a temporary scope | brasier.isolation_scope() | brasier.get_current_scope() | get_isolation_scope() | get_global_scope()
-  brasier.set_user(user) | set_tag(key, value) | set_tags(map) | set_extra(key, value) | set_context(name, data) | add_breadcrumb(...) | set_level(level) | set_flag(name, value)
-  brasier.set_consent(categories) | get_consent() | withdraw_consent(categories=None)
-  brasier.logger.trace|debug|info|warning|error|critical(template, **attributes)
-  brasier.metrics.count|gauge|distribution|set|timing(...)
-  brasier.monitor(name, schedule=None): decorator and context manager for jobs
-  brasier.inspector: on(), off(), pause(), resume(), snapshot()
-  brasier.manifest(): data manifest for the current configuration
-  brasier.propagate(): helpers to carry scope into threads, executors and subprocesses
-  brasier.integrations: factory classes for explicit integration lists
-  brasier.relay: ASGI and WSGI relay apps and framework helpers
-  brasier.perf: advanced hooks (route cost tags, custom stage timers, pool wait markers)
+  strelton.init(**options) | strelton.close(timeout) | strelton.flush(timeout) | strelton.is_enabled() | strelton.get_client()
+  strelton.capture_exception(error=None, **hint) | strelton.capture_message(message, level) | strelton.capture_event(event) | strelton.capture_check_in(...)
+  strelton.start_span(...) context manager and decorator | strelton.start_transaction(...) | strelton.continue_trace(headers) | strelton.trace(...) decorator
+  strelton.scope(): context manager for a temporary scope | strelton.isolation_scope() | strelton.get_current_scope() | get_isolation_scope() | get_global_scope()
+  strelton.set_user(user) | set_tag(key, value) | set_tags(map) | set_extra(key, value) | set_context(name, data) | add_breadcrumb(...) | set_level(level) | set_flag(name, value)
+  strelton.set_consent(categories) | get_consent() | withdraw_consent(categories=None)
+  strelton.logger.trace|debug|info|warning|error|critical(template, **attributes)
+  strelton.metrics.count|gauge|distribution|set|timing(...)
+  strelton.monitor(name, schedule=None): decorator and context manager for jobs
+  strelton.inspector: on(), off(), pause(), resume(), snapshot()
+  strelton.manifest(): data manifest for the current configuration
+  strelton.propagate(): helpers to carry scope into threads, executors and subprocesses
+  strelton.integrations: factory classes for explicit integration lists
+  strelton.relay: ASGI and WSGI relay apps and framework helpers
+  strelton.perf: advanced hooks (route cost tags, custom stage timers, pool wait markers)
   The surface is explicit in __all__, typed, stable across the major version, and verified by the API drill.
 12.3 INTEGRATION INDEX (each an optional integration with its own drill against oldest and newest supported library versions)
   WEB: django, drf, channels, ninja, flask, quart, fastapi, starlette, litestar, sanic, falcon, bottle, pyramid, tornado, aiohttp, cherrypy, strawberry, graphene, ariadne, streamlit, gradio, dash, panel, nicegui, reflex.
@@ -1213,7 +1213,7 @@ PART 12. APPENDICES
   0019 Runtime health and the stall sampler.
   0020 Mergeable histograms and percentile semantics shared with the cloud.
   0021 Disk queue format and crash safety.
-  0022 Jobs, check-ins, brasier run and the no-.pth auto-init decision.
+  0022 Jobs, check-ins, strelton run and the no-.pth auto-init decision.
   0023 Dependency inventory and vulnerability matching boundaries.
   0024 Configuration audit rules and the no-values policy.
   0025 AI monitoring: content defaults, price tables, OpenTelemetry GenAI naming alignment.
@@ -1233,7 +1233,7 @@ PART 12. APPENDICES
   0039 Comparison harness and what may be published.
   0040 Subinterpreter and free-threaded support policy.
 12.5 GLOSSARY
-  Brasier-Py: the Python SDK family. Drill: a repeatable practical run with invariants and evidence; replaces code-based tests. Process model: how the application's processes, threads and event loops are arranged (pre-fork, threaded, async, serverless, batch). Delivery mode: how the SDK sends data in a given process model. Safe value: a built-in type the SDK may format without risk. Canary secret: a unique fake secret injected to prove it never leaves the process. Inspector: shows exactly what would be sent, after redaction. Dry run: the pipeline runs and nothing is sent. Data manifest: generated list of what the configured SDK can collect. Lane: priority class in the queue. Self-telemetry: the SDK's own health counters. Connection string: key, ingest origin, project, environment and region in one value. Stall sampler: the watchdog that captures the stack blocking an event loop. Mergeable histogram: a histogram whose buckets combine across processes without losing percentile accuracy. Perf finding: a ranked, evidence-based performance problem record. Tuning proposal: a reviewed suggestion for a safe change. Tuning verification: the statistical before and after record with a verdict. Verdict: improved, no change, regressed or inconclusive. Guard metric: a metric that must not regress for a change to count as improved. A/A drill: a comparison with no real change used to measure false positives. Trust ladder: earned autonomy per tuning playbook. Source bundle: opt-in uploaded source for code display. Importer: a migration helper from another SDK. Dual-send: a bounded migration mode sending to two vendors. Scorecard: measured comparison against the Sentry baseline. Wave: a unit of the execution plan.
+  Strelton-Py: the Python SDK family. Drill: a repeatable practical run with invariants and evidence; replaces code-based tests. Process model: how the application's processes, threads and event loops are arranged (pre-fork, threaded, async, serverless, batch). Delivery mode: how the SDK sends data in a given process model. Safe value: a built-in type the SDK may format without risk. Canary secret: a unique fake secret injected to prove it never leaves the process. Inspector: shows exactly what would be sent, after redaction. Dry run: the pipeline runs and nothing is sent. Data manifest: generated list of what the configured SDK can collect. Lane: priority class in the queue. Self-telemetry: the SDK's own health counters. Connection string: key, ingest origin, project, environment and region in one value. Stall sampler: the watchdog that captures the stack blocking an event loop. Mergeable histogram: a histogram whose buckets combine across processes without losing percentile accuracy. Perf finding: a ranked, evidence-based performance problem record. Tuning proposal: a reviewed suggestion for a safe change. Tuning verification: the statistical before and after record with a verdict. Verdict: improved, no change, regressed or inconclusive. Guard metric: a metric that must not regress for a change to count as improved. A/A drill: a comparison with no real change used to measure false positives. Trust ladder: earned autonomy per tuning playbook. Source bundle: opt-in uploaded source for code display. Importer: a migration helper from another SDK. Dual-send: a bounded migration mode sending to two vendors. Scorecard: measured comparison against the Sentry baseline. Wave: a unit of the execution plan.
 12.6 THE PYTHON EDGE-CASE CATALOG (each case becomes a drill named D-EDG-nnn; mine the Sentry clone for more)
   EXCEPTIONS AND TRACEBACKS
   E-001  Exceptions whose __str__ raises, recurse or return non-strings; exceptions with huge args; exceptions with unpicklable members.
@@ -1286,7 +1286,7 @@ PART 12. APPENDICES
   F-007  httpx and aiohttp streaming bodies; cancellation during requests; HTTP/2 multiplexing.
   F-008  pytest-run user code in CI: the SDK's behavior when imported inside another tool's process (must not break their runs).
   F-009  Frozen applications with stripped metadata (importlib.metadata missing): dependency inventory degrades gracefully.
-  F-010  Namespace collisions: another package named brasier on sys.path; a local file named brasier.py shadowing the package; the doctor detects this.
+  F-010  Namespace collisions: another package named strelton on sys.path; a local file named strelton.py shadowing the package; the doctor detects this.
   DATA AND AI
   A-001  Streaming LLM responses abandoned mid-stream; retried calls; fallbacks to other models; very long prompts; multimodal inputs (content never read).
   A-002  Provider SDK versions changing response shapes; usage fields missing; cached token fields renamed.
@@ -1297,9 +1297,9 @@ PART 12. APPENDICES
 12.7 THE FIRST DAY CHECKLIST
   Read this workbook and the JavaScript SDK workbook sections 4, 8 and 11 to 13; read the cloud workbook items N-28 to N-49 and section 8.9. Create agent.md and the ledgers; commit. Run discovery (1.1) and store results. Build the Sentry Python comparison baseline if the clone exists. List the cloud requests (4.9) and the owner questions (1.4 and 11.9) with recommended answers. Build the conformance tool first. Never publish, tag publicly or push.
 12.8 BUDGET SUMMARY (targets to confirm against the Sentry baseline; changes require an ADR with evidence)
-  Core wheel under 400 KB; import brasier under 5 ms cold and 1 ms warm; init under 3 ms; memory after init under 2 MB; per request overhead under 100 microseconds p99 at the default tracing rate; per span under 20 microseconds p99; exception capture under 0.3 ms p99; per database or HTTP call under 20 microseconds p99; CPU overhead under 2 percent at 1,000 events per second; zero memory growth over 24 hours; delivery loss under 0.01 percent with persistence under injected faults; wizard under 90 seconds median to a confirmed first event; false improved rate of the verification method under 5 percent in A/A drills; seven-day soaks with zero host-affecting incidents.
+  Core wheel under 400 KB; import strelton under 5 ms cold and 1 ms warm; init under 3 ms; memory after init under 2 MB; per request overhead under 100 microseconds p99 at the default tracing rate; per span under 20 microseconds p99; exception capture under 0.3 ms p99; per database or HTTP call under 20 microseconds p99; CPU overhead under 2 percent at 1,000 events per second; zero memory growth over 24 hours; delivery loss under 0.01 percent with persistence under injected faults; wizard under 90 seconds median to a confirmed first event; false improved rate of the verification method under 5 percent in A/A drills; seven-day soaks with zero host-affecting incidents.
 12.9 THE VISION IN ONE PARAGRAPH
-  Brasier-Py is the Python platform that tells developers not only what their code raised but why their service is slow, what the machine beneath it was doing, what the safest fix is, and whether the fix really worked, with statistics instead of hope. It weighs less than any alternative, collects less than any alternative, never breaks the application, runs correctly under every server and process model Python is deployed with, covers twice as many frameworks and libraries as the incumbent with every claim backed by a drill anyone can run, and is the first SDK connected to a host agent that can apply approved, reversible tuning. It must win on every measure in the scorecard or say plainly where it does not.
+  Strelton-Py is the Python platform that tells developers not only what their code raised but why their service is slow, what the machine beneath it was doing, what the safest fix is, and whether the fix really worked, with statistics instead of hope. It weighs less than any alternative, collects less than any alternative, never breaks the application, runs correctly under every server and process model Python is deployed with, covers twice as many frameworks and libraries as the incumbent with every claim backed by a drill anyone can run, and is the first SDK connected to a host agent that can apply approved, reversible tuning. It must win on every measure in the scorecard or say plainly where it does not.
 ================================================================================
 END OF WORKBOOK
 ================================================================================

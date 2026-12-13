@@ -9,7 +9,7 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | ID | Decision | ADR | Status |
 |---|---|---|---|
 | DEC-P1 | One cloud, one contract shared with the JavaScript SDK | — | pending |
-| DEC-P2 | One pure-Python core wheel (`brasier`), companion distributions | — | pending |
+| DEC-P2 | One pure-Python core wheel (`strelton`), companion distributions | — | pending |
 | DEC-P3 | Support Python 3.9+ for the first stable line; 3.13/3.14 free-threaded first-class from Wave 3 | — | pending |
 | DEC-P4 | Transport uses the standard library in a worker thread | — | pending |
 | DEC-P5 | Pure-Python Ed25519 verifier, no hard dependency | — | pending |
@@ -17,10 +17,10 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | DEC-P7 | Performance product is a first-class deliverable | — | pending |
 | DEC-P8 | Source context off by default; locals never collected by default | — | pending |
 | DEC-P9 | No-docstring rule is deliberate; docs generated from type hints/schemas | — | pending |
-| DEC-P10 | Monorepo `brasier-py`, hatchling, uv, ruff (no suppressions), strict type checker, tokenize conformance tool | — | pending |
+| DEC-P10 | Monorepo `strelton-py`, hatchling, uv, ruff (no suppressions), strict type checker, tokenize conformance tool | — | pending |
 
 ## ADRs created
 
 | ADR | Title | Status | Date |
 |---|---|---|---|
-| — | none yet | — | — |
+| [0001](../adr/0001-rebrand-to-strelton.md) | Rebrand Brasier to Strelton | accepted | 2026-12-13 |

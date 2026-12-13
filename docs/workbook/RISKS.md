@@ -16,3 +16,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R10 | Dependence on cloud features not yet built | high | med | CLOUD-REQUESTS, capability negotiation, PARTIAL markers | open |
 | R11 | Statistical misuse by users reading dashboards | med | med | Verdict wording, required sample sizes, no claims without records | open |
 | R12 | Sandbox limits (no GPU, no real servers) | high | med | PARTIAL markers, never claim unproven results | open |
+| R13 | Cross-SDK naming divergence after the Strelton rebrand | high | med | Agree `STRELTON_*` adoption or a mapping with cloud/JS; keep key kinds unchanged | open |

@@ -4,9 +4,9 @@ Workbook item 1.1-4. Captured 2026-12-13.
 
 ## Environment variables
 
-`env | grep -iE 'BRASIER|SENTRY_DSN|OTEL|INGEST'` returned only `OTEL_ATTRIBUTE_COUNT_LIMIT=10000`.
+`env | grep -iE 'STRELTON|SENTRY_DSN|OTEL|INGEST'` returned only `OTEL_ATTRIBUTE_COUNT_LIMIT=10000`.
 
-No `BRASIER_DSN`, `BRASIER_KEY`, `BRASIER_ENDPOINT`, `BRASIER_URL` or staging credentials are set.
+No `STRELTON_DSN`, `STRELTON_KEY`, `STRELTON_ENDPOINT`, `STRELTON_URL` or staging credentials are set.
 
 ## Endpoint
 

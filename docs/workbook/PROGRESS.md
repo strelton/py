@@ -1,6 +1,6 @@
-# PROGRESS — BRASIER-PY
+# PROGRESS — STRELTON-PY
 
-Workbook: `BRASIER_PY_ULTIMATE_SDK_WORKBOOK.txt`
+Workbook: `STRELTON_PY_ULTIMATE_SDK_WORKBOOK.txt`
 Permanent rules: `agent.md` (overrides `AGENTS.md` where they conflict).
 
 Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
@@ -10,6 +10,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | Item | Description | Status | Evidence |
 |---|---|---|---|
 | B-001 | Local secret manager (`tools/secret_manager.py`), GitHub token injected | done | `.secrets/` (git-ignored, 0600) |
+| B-002 | Rebrand Brasier -> Strelton across repo and workbook filename | done | `docs/adr/0001-rebrand-to-strelton.md` |
 
 ## Wave PW0 — Discovery and foundations
 

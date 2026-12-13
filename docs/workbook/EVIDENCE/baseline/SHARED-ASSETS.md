@@ -4,13 +4,13 @@ Workbook item 1.1-5: the JavaScript SDK's shared assets that Python must match.
 
 ## Result: NONE PRESENT
 
-Searched `/workspace`, `/opt`, `$HOME` for `*BRASIER_JS*` and `*CLOUD_BACKEND*`. No matches.
+Searched `/workspace`, `/opt`, `$HOME` for `*STRELTON_JS*` and `*CLOUD_BACKEND*`. No matches.
 
 Missing shared assets:
 
 | Asset | Source | Impact |
 |---|---|---|
-| `BRASIER_JS_ULTIMATE_SDK_WORKBOOK.txt` | JS agent | Cannot read JS sections 4, 8, 11-13 for exact contract |
+| `STRELTON_JS_ULTIMATE_SDK_WORKBOOK.txt` | JS agent | Cannot read JS sections 4, 8, 11-13 for exact contract |
 | `CLOUD_BACKEND_ULTIMATE_WORKBOOK.txt` / `..._COMPLETE_STATE.txt` | Cloud agent | Cannot bind to the published contract |
 | Wire v1 artifacts + pinned hashes | Cloud (item N-30) | SDK cannot vendor/verify the schema |
 | Conformance vector pack (redaction, sampling, fingerprint, grouping) | Cloud/JS | Cannot prove cross-SDK parity |

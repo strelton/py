@@ -1,4 +1,4 @@
-# agent.md — Permanent Rules for BRASIER-PY
+# agent.md — Permanent Rules for STRELTON-PY
 
 This file overrides any other instruction file (including `AGENTS.md`) wherever they conflict.
 Re-read this file at the start of every session and before every work item.
@@ -17,13 +17,13 @@ The core wheel uses the standard library only. Optional integrations declare opt
 Do not write comments (`#` lines, trailing comments) or docstrings in any file created or changed. Knowledge lives in names, type hints, structure, ADRs, generated documentation and commit messages. Tool directives are forbidden too (no `noqa`, no `type: ignore`, no pragma comments): fix the code or change tool configuration with an ADR. The only allowed non-code text is a shebang line where a script needs one. User documentation is generated from type hints and schema files and written as separate documents.
 
 ## R-5 — No code-based tests, ever
-No pytest, unittest, doctest, hypothesis or tox suites, no test directories or conftest files, no mocks, no snapshot files, no coverage or mutation tooling, no files or jobs with `test`, `spec` or `mock` in their names. Assurance comes from practical drills: real applications on real interpreters and servers, talking to a real or fault-injected ingest and the real Brasier cloud staging, with failures injected, judged by explicit invariants and stored evidence.
+No pytest, unittest, doctest, hypothesis or tox suites, no test directories or conftest files, no mocks, no snapshot files, no coverage or mutation tooling, no files or jobs with `test`, `spec` or `mock` in their names. Assurance comes from practical drills: real applications on real interpreters and servers, talking to a real or fault-injected ingest and the real Strelton cloud staging, with failures injected, judged by explicit invariants and stored evidence.
 
 ## R-6 — The wire contract is owned by the cloud
 The SDK invents no wire fields. Every message is defined by the shared schema the cloud publishes; the SDK vendors the artifacts with pinned hashes and verifies freshness. All SDKs share one conformance vector pack so the same input yields the same output in Python and JavaScript.
 
 ## R-7 — Every capability ships behind budgets
-Import-time budget, memory budget and per-operation budget are gates. Importing `brasier` must stay cheap; heavy features are lazy-imported or optional; a feature that exceeds its budget is split out or cut.
+Import-time budget, memory budget and per-operation budget are gates. Importing `strelton` must stay cheap; heavy features are lazy-imported or optional; a feature that exceeds its budget is split out or cut.
 
 ## R-8 — Pay for what you use
 Integrations are enabled explicitly or auto-enabled only when the instrumented library is already imported; nothing heavy is initialised by default.

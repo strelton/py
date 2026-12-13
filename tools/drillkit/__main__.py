@@ -36,6 +36,7 @@ from .drills import (
     diskqueue,
     doctor_manifest,
     ed25519,
+    edge_catalog,
     endpoint_cost,
     exception_groups,
     exception_hooks,
@@ -392,6 +393,11 @@ REGISTRY = {
         "consent",
         "Category consent, request scopes, withdrawal, queue purge and identifier purge",
         consent,
+    ),
+    "edge-catalog": Drill(
+        "edge-catalog",
+        "Workbook edge-case catalog mapped to registered drills",
+        edge_catalog,
     ),
     "ed25519": Drill(
         "ed25519",

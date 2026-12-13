@@ -43,6 +43,7 @@ def curated_files() -> list[Path]:
         ROOT / "STRELTON_PY_ULTIMATE_SDK_WORKBOOK.txt",
         WORKBOOK / "COMPAT.md",
         WORKBOOK / "DECISIONS.md",
+        WORKBOOK / "EDGE-CASES.md",
         WORKBOOK / "FINAL-REPORT.md",
         WORKBOOK / "PROGRESS.md",
         WORKBOOK / "RISKS.md",

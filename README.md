@@ -184,6 +184,7 @@ See `docs/adr/0082-release-gate.md` and `docs/adr/0084-v1-release.md`.
 - `docs/reference/API.md` — generated public API reference
 - `docs/reference/CONFIG.md` — generated configuration catalog
 - `docs/reference/INTEGRATIONS.md` — generated integration index
+- `docs/workbook/EDGE-CASES.md` — workbook edge cases mapped to drills
 - `docs/workbook/FINAL-REPORT.md` — counts, gates and evidence index
 - `docs/workbook/COMPAT.md` — interpreter matrix
 - `docs/workbook/PROGRESS.md` — plan-item ledger

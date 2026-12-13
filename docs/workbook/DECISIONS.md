@@ -102,3 +102,4 @@ implementation record; no duplicate ADR files were created.
 | [0083](../adr/0083-python39-compat.md) | Python 3.9 compatibility and matrix refresh | accepted | 2026-12-13 |
 | [0085](../adr/0085-sdk-soak-harness.md) | SDK soak harness | accepted | 2026-12-13 |
 | [0086](../adr/0086-generated-reference.md) | Generated configuration, API and integration reference | accepted | 2026-12-13 |
+| [0087](../adr/0087-edge-case-catalog.md) | Edge-case catalog coverage ledger | accepted | 2026-12-13 |

@@ -183,6 +183,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-129 | Add an SDK soak harness with memory and thread bounds, plus the `sdk-soak` drill | done | `tools/soak.py`, `tools/drills/sdk_soak_drill.py`, `docs/adr/0085-sdk-soak-harness.md`, `EVIDENCE/baseline/SDK-SOAK.md` |
 
 | P-130 | Generate the configuration, public API and integration reference, with a drift-check drill | done | `tools/gen_reference.py`, `docs/reference/`, `tools/drills/reference_drill.py`, `docs/adr/0086-generated-reference.md`, `EVIDENCE/drills/reference/` |
+| P-131 | Map every workbook edge case to a registered drill and add the `edge-catalog` coverage gate | done | `docs/workbook/EDGE-CASES.md`, `tools/edge_catalog.py`, `tools/drills/edge_catalog_drill.py`, `docs/adr/0087-edge-case-catalog.md`, `EVIDENCE/drills/edge-catalog/` |
 
 ## Checkpoints
 

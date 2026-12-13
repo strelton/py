@@ -52,6 +52,8 @@ Locals and source context are opt-in in `strelton.source_context`; `strelton sou
 
 N+1 detection and slow span markers live in `strelton.n_plus_one`. Verify with the `n-plus-one` drill.
 
+Event explanation and import/dependency inventory live in `strelton.explain` and `strelton.inventory`. Verify with the `explain-inventory` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

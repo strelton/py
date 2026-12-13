@@ -257,6 +257,40 @@ def _manifest(_args: argparse.Namespace) -> dict[str, Any]:
     return {"ok": True, "manifest": data_manifest(env=_environment())}
 
 
+def _explain(args: argparse.Namespace) -> dict[str, Any]:
+    from .explain import explain_event, explain_text
+
+    if args.file:
+        raw = Path(args.file).read_text(encoding="utf-8")
+    elif not sys.stdin.isatty():
+        raw = sys.stdin.read()
+    else:
+        raise _CLIError(
+            "explain needs an event payload",
+            "pass --file or pipe JSON on stdin",
+        )
+    try:
+        event = json.loads(raw)
+    except ValueError as exc:
+        raise _CLIError("invalid event JSON", str(exc)) from exc
+    if not isinstance(event, dict):
+        raise _CLIError("event payload must be an object", "check the JSON")
+    explanation = explain_event(event)
+    if args.event_id:
+        explanation["event_id"] = args.event_id
+    return {
+        "ok": True,
+        "explanation": explanation,
+        "text": explain_text(explanation),
+    }
+
+
+def _deps_inventory(_args: argparse.Namespace) -> dict[str, Any]:
+    from .inventory import import_inventory
+
+    return {"ok": True, "inventory": import_inventory()}
+
+
 def _sourcebundle(args: argparse.Namespace) -> dict[str, Any]:
     from .source_context import create_source_bundle
 
@@ -326,6 +360,10 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _sourcebundle(args)
     if args.command == "manifest":
         return _manifest(args)
+    if args.command == "explain":
+        return _explain(args)
+    if args.command == "deps" and args.deps_command == "inventory":
+        return _deps_inventory(args)
     raise _CLIError("unknown command", "run strelton --help")
 
 
@@ -374,6 +412,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     config_sub = config_parser.add_subparsers(dest="config_command", required=True)
     config_sub.add_parser("show")
     subparsers.add_parser("manifest")
+    explain = subparsers.add_parser("explain")
+    explain.add_argument("event_id", nargs="?")
+    explain.add_argument("--file", default="")
+    deps = subparsers.add_parser("deps")
+    deps_sub = deps.add_subparsers(dest="deps_command", required=True)
+    deps_sub.add_parser("inventory")
     sourcebundle = subparsers.add_parser("sourcebundle")
     sourcebundle.add_argument("--path", action="append", required=True)
     sourcebundle.add_argument("--output", default="strelton-sourcebundle.zip")

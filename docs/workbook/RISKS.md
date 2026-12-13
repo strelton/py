@@ -84,3 +84,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R79 | Data manifest is static and may drift from runtime behaviour | med | low | Capability list reviewed with drills; regenerate on changes | open |
 | R80 | N+1 detection is count-based and not causal | med | low | Counts, durations and suggestions only; no improvement claim | open |
 | R81 | N+1 observation is not automatic for every database client | med | med | Adapters and callers feed the detector; later integration | open |
+| R82 | Explain cannot retrieve remote events by identifier | med | low | Operates on supplied payload; documented | open |
+| R83 | Import timing is opt-in and not an always-on startup hook | med | low | Explicit `ImportTimer`; no background overhead | open |

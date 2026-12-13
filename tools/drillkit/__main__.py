@@ -15,6 +15,7 @@ from .drills import (
     ed25519,
     exception_groups,
     exception_hooks,
+    explain_inventory,
     facade,
     filters,
     health,
@@ -133,6 +134,11 @@ REGISTRY = {
         "n-plus-one",
         "Repeated database statement detection and slow span enrichment",
         n_plus_one,
+    ),
+    "explain-inventory": Drill(
+        "explain-inventory",
+        "Interactive event explanation and import-time inventory",
+        explain_inventory,
     ),
     "concurrency": Drill(
         "concurrency",

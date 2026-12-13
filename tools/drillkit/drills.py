@@ -186,6 +186,8 @@ def doctor_manifest() -> DrillResult:
     return _json_drill("doctor-manifest", "doctor_manifest_drill.py")
 def n_plus_one() -> DrillResult:
     return _json_drill("n-plus-one", "n_plus_one_drill.py")
+def explain_inventory() -> DrillResult:
+    return _json_drill("explain-inventory", "explain_inventory_drill.py")
 def concurrency() -> DrillResult:
     return _json_drill("concurrency", "concurrency_drill.py")
 def queues() -> DrillResult:

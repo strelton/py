@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.ai.vector_stores import (
     VectorStoreCall,
     VectorStoreTelemetry,

@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.5.5"
+CORE_VERSION = "0.5.6"
 
 
 def _json_drill(
@@ -495,3 +495,7 @@ def constrained_runtime() -> DrillResult:
 
 def release_gate() -> DrillResult:
     return _json_drill("release-gate", "release_gate_drill.py")
+
+
+def py39_compat() -> DrillResult:
+    return _json_drill("py39-compat", "py39_compat_drill.py")

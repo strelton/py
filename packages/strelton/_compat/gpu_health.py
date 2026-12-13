@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.ai.gpu_health import (
     DeviceProvider,
     GpuHealth,

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import time
 import tracemalloc
 from collections.abc import Iterator
@@ -36,7 +38,7 @@ class RequestAccounting:
         self._tracing_started = False
         self.result: Optional[RequestAccount] = None
 
-    def start(self) -> "RequestAccounting":
+    def start(self) -> RequestAccounting:
         if self._started:
             raise AccountingError("request accounting is already running")
         self._started = True

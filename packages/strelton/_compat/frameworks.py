@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.integrations.frameworks import (
     ASGI_FRAMEWORKS,
     CORE_ASGI_FRAMEWORKS,

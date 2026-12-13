@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.ai.ai_budgets import (
     AIBudgetManager,
     AIStreamTracker,

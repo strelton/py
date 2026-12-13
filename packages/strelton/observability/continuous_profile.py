@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import time
 from collections import Counter, deque
 from collections.abc import Callable
@@ -138,11 +140,11 @@ class ContinuousProfiler:
             observer=self.profile.observe,
         )
 
-    def start(self, target: Optional[int] = None) -> "ContinuousProfiler":
+    def start(self, target: Optional[int] = None) -> ContinuousProfiler:
         self.sampler.start(target)
         return self
 
-    def stop(self) -> "ContinuousProfiler":
+    def stop(self) -> ContinuousProfiler:
         self.sampler.stop()
         self.profile.tick()
         return self

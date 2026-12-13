@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import functools
 import inspect
 import time
@@ -9,7 +11,7 @@ from typing import Any, Callable, Optional
 
 from strelton.observability.tracing import start_span
 
-_current_run: ContextVar[Optional["AgentRun"]] = ContextVar(
+_current_run: ContextVar[Optional[AgentRun]] = ContextVar(
     "strelton_agent_run", default=None
 )
 

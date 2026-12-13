@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.integrations.graphql import (
     GraphQLField,
     GraphQLOperation,

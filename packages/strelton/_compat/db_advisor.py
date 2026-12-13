@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.ops.db_advisor import (
     DatabaseAdvisor,
     DbProposal,

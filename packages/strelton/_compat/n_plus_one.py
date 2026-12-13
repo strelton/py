@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.observability.n_plus_one import (
     NPlusOneDetector,
     NPlusOneFinding,

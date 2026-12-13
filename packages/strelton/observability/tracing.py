@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import contextlib
 import functools
 import http.client
@@ -121,7 +123,7 @@ class Span:
             }
         self.links.append(link)
 
-    def __enter__(self) -> "Span":
+    def __enter__(self) -> Span:
         if _enabled:
             self._token = _current_span.set(self)
         return self

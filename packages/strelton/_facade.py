@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import contextlib
 import logging
 import os
@@ -34,7 +36,7 @@ from .runtime.process import process_identity
 from .runtime.reloader import detect_reloader
 
 _LOCK = threading.Lock()
-_state: Optional["_State"] = None
+_state: Optional[_State] = None
 _INIT_ATTEMPTS = 0
 _DUPLICATE_INITS = 0
 
@@ -444,7 +446,7 @@ def _record_init_attempt() -> int:
 
 
 def _deliver(
-    state: "_State",
+    state: _State,
     event: dict[str, Any],
     priority: Priority,
 ) -> dict[str, Any]:

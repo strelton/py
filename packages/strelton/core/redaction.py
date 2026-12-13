@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import ipaddress
 import math
 import re
@@ -194,7 +196,7 @@ class Redactor:
         self._patterns = tuple(patterns)
 
     @classmethod
-    def from_config(cls, config: Any) -> "Redactor":
+    def from_config(cls, config: Any) -> Redactor:
         keys = tuple(getattr(config, "redaction_keys_add", ()) or ())
         patterns = tuple(getattr(config, "redaction_patterns_add", ()) or ())
         policy = RedactionPolicy(

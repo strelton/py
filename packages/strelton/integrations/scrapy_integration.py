@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import functools
 import inspect
 import time
@@ -113,7 +115,7 @@ class ScrapyMiddleware:
         self.handler = handler
 
     @classmethod
-    def from_crawler(cls, crawler: Any) -> "ScrapyMiddleware":
+    def from_crawler(cls, crawler: Any) -> ScrapyMiddleware:
         return cls()
 
     def process_spider_output(self, response: Any, result: Iterable[Any], spider: Any) -> Any:

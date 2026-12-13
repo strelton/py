@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.ai.ai_agents import (
     AgentRun,
     agent_run,

@@ -174,6 +174,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-125 | PW10 release gate with aligned versions, artifact audit, provenance, SBOM and size table (PCAP-M16, PW10) | done | `tools/release_gate.py`, `tools/drills/release_gate_drill.py`, `docs/adr/0082-release-gate.md`, `docs/release/` |
 
+| P-126 | Python 3.9 floor proven: postponed annotations in all runtime modules, generated interpreter matrix and `py39-compat` drill | done | `packages/strelton`, `tools/compat_matrix.py`, `tools/drills/py39_compat_drill.py`, `docs/adr/0083-python39-compat.md`, `docs/workbook/COMPAT.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

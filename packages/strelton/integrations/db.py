@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import hashlib
 import importlib
 import re
@@ -40,7 +42,7 @@ class DBSpan:
         self.attributes = dict(attributes or {})
         self.span: Optional[Any] = None
 
-    def __enter__(self) -> "DBSpan":
+    def __enter__(self) -> DBSpan:
         name = f"{self.operation} {self.target}".strip()
         values: dict[str, Any] = {
             "db.system": self.system,
@@ -182,7 +184,7 @@ class CursorProxy:
     def __next__(self) -> Any:
         return next(self._cursor)
 
-    def __enter__(self) -> "CursorProxy":
+    def __enter__(self) -> CursorProxy:
         self._cursor.__enter__()
         return self
 
@@ -217,7 +219,7 @@ class ConnectionProxy:
     def __getattr__(self, name: str) -> Any:
         return getattr(self._connection, name)
 
-    def __enter__(self) -> "ConnectionProxy":
+    def __enter__(self) -> ConnectionProxy:
         self._connection.__enter__()
         return self
 
@@ -308,7 +310,7 @@ class AsyncConnectionProxy:
     def __getattr__(self, name: str) -> Any:
         return getattr(self._connection, name)
 
-    async def __aenter__(self) -> "AsyncConnectionProxy":
+    async def __aenter__(self) -> AsyncConnectionProxy:
         await self._connection.__aenter__()
         return self
 

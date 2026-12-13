@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.ai.model_serving import (
     ModelServing,
     ModelServingHealth,

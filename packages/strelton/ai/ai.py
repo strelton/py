@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import functools
 import inspect
 import time
@@ -167,7 +169,7 @@ class _AIStream:
         self._count = 0
         self._done = False
 
-    def __iter__(self) -> "_AIStream":
+    def __iter__(self) -> _AIStream:
         return self
 
     def __next__(self) -> Any:
@@ -179,7 +181,7 @@ class _AIStream:
         self._observe()
         return chunk
 
-    def __aiter__(self) -> "_AIStream":
+    def __aiter__(self) -> _AIStream:
         return self
 
     async def __anext__(self) -> Any:

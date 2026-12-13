@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import sys
 import threading
 from types import TracebackType
@@ -31,7 +33,7 @@ class PrintCapture:
         self._dropped = 0
         self._truncated = False
 
-    def __enter__(self) -> "PrintCapture":
+    def __enter__(self) -> PrintCapture:
         if not self.enabled:
             return self
         self._saved = (sys.stdout, sys.stderr)

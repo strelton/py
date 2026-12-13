@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.5.6] - 2026-12-13
+
+### Fixed
+
+- Python 3.9 imports for all runtime modules. PEP 604 union annotations now use
+  postponed evaluation, so importing `strelton`, domain packages and `_compat`
+  shims no longer raises `TypeError` on the 3.9 floor.
+
+### Added
+
+- `tools/compat_matrix.py` importing every runtime module on CPython 3.9–3.13
+  and free-threaded 3.13, and generating `docs/workbook/COMPAT.md`.
+- `py39-compat` drill guarding the 3.9 floor.
+
 ## [0.5.5] - 2026-12-13
 
 ### Added
@@ -296,6 +310,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.5.6]: https://github.com/strelton/py/releases/tag/v0.5.6
 [0.5.5]: https://github.com/strelton/py/releases/tag/v0.5.5
 [0.5.4]: https://github.com/strelton/py/releases/tag/v0.5.4
 [0.5.3]: https://github.com/strelton/py/releases/tag/v0.5.3

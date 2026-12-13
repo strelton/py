@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import sys
 import threading
@@ -50,14 +52,14 @@ class SamplingProfiler:
         repr=False,
     )
     _target: Optional[int] = field(default=None, init=False, repr=False)
-    linker: Optional["ProfileLinker"] = field(default=None, repr=False)
+    linker: Optional[ProfileLinker] = field(default=None, repr=False)
     observer: Optional[Callable[[StackSample], None]] = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if self.interval <= 0 or self.limit < 1 or self.depth < 1:
             raise ProfilingError("profiler settings must be positive")
 
-    def start(self, target: Optional[int] = None) -> "SamplingProfiler":
+    def start(self, target: Optional[int] = None) -> SamplingProfiler:
         if self._thread is not None and self._thread.is_alive():
             return self
         self._target = threading.get_ident() if target is None else int(target)
@@ -197,7 +199,7 @@ class AllocationProfiler:
         self.frames = max(1, int(frames))
         self._active = False
 
-    def start(self) -> "AllocationProfiler":
+    def start(self) -> AllocationProfiler:
         if not tracemalloc.is_tracing():
             tracemalloc.start(self.frames)
         self._active = True
@@ -260,7 +262,7 @@ class MonitoringProfiler:
         self._counts: Counter[tuple[str, str]] = Counter()
         self._monitoring: Any = None
 
-    def start(self) -> "MonitoringProfiler":
+    def start(self) -> MonitoringProfiler:
         if self._active or not hasattr(sys, "monitoring"):
             return self
         monitoring = getattr(sys, "monitoring", None)
@@ -316,7 +318,7 @@ class MonitoringCounter:
     def available(self) -> bool:
         return hasattr(sys, "monitoring")
 
-    def start(self) -> "MonitoringCounter":
+    def start(self) -> MonitoringCounter:
         if self._active:
             return self
         if not self.available:

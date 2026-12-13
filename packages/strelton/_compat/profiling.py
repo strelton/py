@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from strelton.observability.profiling import (
     AllocationProfiler,
     AsyncProfiler,

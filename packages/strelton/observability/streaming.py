@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import time
 from collections.abc import AsyncIterator, Iterator
 from types import TracebackType
@@ -24,7 +26,7 @@ class StreamTracker:
         self._started = time.perf_counter()
         self._span = start_span(f"{self.kind} {self.name}", op=f"{self.kind}.stream")
 
-    def __enter__(self) -> "StreamTracker":
+    def __enter__(self) -> StreamTracker:
         self._span.__enter__()
         return self
 
@@ -126,7 +128,7 @@ class WebSocketSession:
         self._started = time.perf_counter()
         self._span = start_span(f"websocket {self.name}", op="websocket")
 
-    def __enter__(self) -> "WebSocketSession":
+    def __enter__(self) -> WebSocketSession:
         self._span.__enter__()
         return self
 

@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/release_gate_drill.py"
+  },
+  "details": "",
+  "drill_id": "release-gate",
+  "duration_ms": 66.27837099949829,
+  "invariants": {
+    "bad": true,
+    "gate": true,
+    "sbom": true,
+    "sdist": true,
+    "wheel": true
+  },
+  "passed": true
+}

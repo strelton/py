@@ -79,6 +79,7 @@ from .drills import (
     privacy_process,
     process_model,
     profiling,
+    py39_compat,
     queues,
     redaction,
     relay,
@@ -639,6 +640,11 @@ REGISTRY = {
         "release-gate",
         "Version alignment, artifact audit, provenance, SBOM and size table",
         release_gate,
+    ),
+    "py39-compat": Drill(
+        "py39-compat",
+        "Import every runtime module on the Python 3.9 floor",
+        py39_compat,
     ),
     "batch": Drill(
         "batch",

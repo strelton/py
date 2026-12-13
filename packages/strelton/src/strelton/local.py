@@ -90,6 +90,16 @@ class LocalStore:
                     return dict(entry)
         return None
 
+    def filtered(self, types: tuple[str, ...], limit: int = 50) -> list[dict[str, Any]]:
+        with self._lock:
+            items = list(self._events)
+        found = [
+            entry
+            for entry in items
+            if entry["payload"].get("type") in types
+        ]
+        return found[: max(0, min(limit, 500))]
+
     def findings(self, limit: int = 50) -> list[dict[str, Any]]:
         with self._lock:
             items = list(self._events)
@@ -260,6 +270,18 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/findings":
             self._send_json(200, {"findings": self._server().store.findings()})
+            return
+        if path in ("/api/traces", "/api/logs", "/api/metrics"):
+            types = {
+                "/api/traces": ("span", "transaction"),
+                "/api/logs": ("log",),
+                "/api/metrics": ("metric",),
+            }[path]
+            key = path.rsplit("/", 1)[-1]
+            self._send_json(
+                200,
+                {key: self._server().store.filtered(types)},
+            )
             return
         self._send_json(404, {"error": "not found"})
 

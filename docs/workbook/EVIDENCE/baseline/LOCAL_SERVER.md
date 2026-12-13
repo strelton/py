@@ -6,7 +6,7 @@ Run 2026-12-13 on CPython 3.13.15.
 
 ```
 $ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit local-server
-PASS local-server (606.4 ms)
+PASS local-server (617.6 ms)
 ```
 
 Probe output:
@@ -16,17 +16,17 @@ Probe output:
  "fault_set": true, "finding_ingest": true, "findings": true,
  "forbidden": true, "health": true, "html": true,
  "html_forbidden": true, "ingest": true, "list": true,
- "loopback": true, "replay": true, "strict": true, "token": true,
- "validate": true}
+ "logs": true, "loopback": true, "metrics": true, "replay": true,
+ "strict": true, "token": true, "traces": true, "validate": true}
 ```
 
 Gate:
 
 ```
 $ bash tools/verify.sh
-conformance: 95 files, 0 problems
+conformance: 124 files, 0 problems
 All checks passed!
-Success: no issues found in 45 source files
+Success: no issues found in 58 source files
 ```
 
 ## Covered
@@ -38,11 +38,12 @@ Success: no issues found in 45 source files
 - Fault injection returns 500 and can be reset.
 - Replay accepts two captured events.
 - Finding ingestion and the findings endpoint.
+- Trace, log and metric endpoints filter raw events by type.
 - Clear and direct validation rules.
 - Inspector HTML is served only with a token.
 
 ## Not proven
 
-- No trace, log, metric, job or performance tabs.
+- No trace, log, metric, job or performance UI tabs; only JSON endpoints.
 - No redaction diff or host-agent link.
 - No persistence across restarts.

@@ -74,6 +74,27 @@ def main() -> int:
         checks["finding_ingest"] = status == 202
         status, body = _call(server, "GET", "/api/findings")
         checks["findings"] = status == 200 and len(json.loads(body)["findings"]) == 1
+        for kind in ("span", "log", "metric"):
+            _post(
+                server,
+                "/__ingest",
+                {"type": kind, "event_id": f"{kind}_1"},
+            )
+        status, body = _call(server, "GET", "/api/traces")
+        checks["traces"] = (
+            status == 200
+            and [item["id"] for item in json.loads(body)["traces"]] == ["span_1"]
+        )
+        status, body = _call(server, "GET", "/api/logs")
+        checks["logs"] = (
+            status == 200
+            and [item["id"] for item in json.loads(body)["logs"]] == ["log_1"]
+        )
+        status, body = _call(server, "GET", "/api/metrics")
+        checks["metrics"] = (
+            status == 200
+            and [item["id"] for item in json.loads(body)["metrics"]] == ["metric_1"]
+        )
 
         status, _ = _post(server, "/__clear", {})
         checks["clear"] = status == 200 and server.store.count() == 0

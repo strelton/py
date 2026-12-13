@@ -10,9 +10,9 @@ from .stack import capture_exception
 from .tracing import continue_trace, start_transaction, tracing_enabled
 from .web import ASGIMiddleware, WSGIMiddleware
 
-ASGI_FRAMEWORKS = ("litestar", "quart", "sanic")
+ASGI_FRAMEWORKS = ("litestar", "quart")
 WSGI_FRAMEWORKS = ("falcon", "bottle", "pyramid")
-NATIVE_FRAMEWORKS = ("aiohttp", "tornado")
+NATIVE_FRAMEWORKS = ("aiohttp", "sanic", "tornado")
 SUPPORTED_FRAMEWORKS = ASGI_FRAMEWORKS + WSGI_FRAMEWORKS + NATIVE_FRAMEWORKS
 
 
@@ -32,6 +32,8 @@ def instrument_framework(
     tracing: Optional[bool] = None,
 ) -> Any:
     name = framework.lower()
+    if name == "sanic":
+        return sanic_instrument(app, handler=handler, tracing=tracing)
     if name in ASGI_FRAMEWORKS:
         return ASGIMiddleware(
             app,
@@ -58,7 +60,12 @@ def aiohttp_middleware(
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     tracing: Optional[bool] = None,
 ) -> Callable[..., Awaitable[Any]]:
-    async def middleware(request: Any, next_handler: Callable[..., Awaitable[Any]]) -> Any:
+    on_event = handler
+
+    async def middleware(
+        request: Any,
+        handler: Callable[..., Awaitable[Any]],
+    ) -> Any:
         started = time.perf_counter()
         request_id = uuid.uuid4().hex
         method = str(getattr(request, "method", ""))
@@ -67,7 +74,7 @@ def aiohttp_middleware(
         span = _start_span(event, tracing, _headers(request))
         try:
             with isolation(request_id=request_id, http_method=method, http_path=path):
-                response = await next_handler(request)
+                response = await handler(request)
             event["status"] = int(getattr(response, "status", 0) or 0)
             return response
         except BaseException as exc:
@@ -76,9 +83,51 @@ def aiohttp_middleware(
                 span.set_status("error", type(exc).__name__)
             raise
         finally:
-            _finish(event, span, started, handler)
+            _finish(event, span, started, on_event)
 
     return middleware
+
+
+def sanic_middleware(
+    *,
+    handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    tracing: Optional[bool] = None,
+) -> tuple[Callable[..., Awaitable[Any]], Callable[..., Awaitable[Any]]]:
+    async def request_middleware(request: Any) -> None:
+        started = time.perf_counter()
+        request_id = uuid.uuid4().hex
+        method = str(getattr(request, "method", ""))
+        path = str(getattr(request, "path", ""))
+        event = _event("sanic", request_id, method, path)
+        span = _start_span(event, tracing, _headers(request))
+        request.ctx.strelton_request = (event, span, started)
+        return None
+
+    async def response_middleware(request: Any, response: Any) -> Any:
+        data = getattr(request.ctx, "strelton_request", None)
+        if data is None:
+            return response
+        event, span, started = data
+        event["status"] = int(getattr(response, "status", 0) or 0)
+        _finish(event, span, started, handler)
+        return response
+
+    return request_middleware, response_middleware
+
+
+def sanic_instrument(
+    app: Any,
+    *,
+    handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    tracing: Optional[bool] = None,
+) -> Any:
+    request_middleware, response_middleware = sanic_middleware(
+        handler=handler,
+        tracing=tracing,
+    )
+    app.register_middleware(request_middleware, "request")
+    app.register_middleware(response_middleware, "response")
+    return app
 
 
 def tornado_middleware(
@@ -182,5 +231,7 @@ __all__ = [
     "aiohttp_middleware",
     "detect_framework",
     "instrument_framework",
+    "sanic_instrument",
+    "sanic_middleware",
     "tornado_middleware",
 ]

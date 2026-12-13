@@ -23,10 +23,10 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-005 | Conformance tool (tokenize-based) as first gate | done | `tools/conformance.py`, `tools/verify.sh`, `EVIDENCE/baseline/TOOLING.md` |
 | P-006 | Drill-kit (runner, evidence writer, venv sandboxes, canary, probes) | done | `tools/drillkit/`, `EVIDENCE/drills/hello/` |
 | P-007 | Fault ingest simulator + Python adapter | done | `tools/ingest/`, `tools/drillkit/ingest.py`, `EVIDENCE/baseline/INGEST-SIM.md` |
-| P-008 | Build Sentry Python packages for baseline | blocked | Sentry clone absent |
+| P-008 | Build Sentry Python packages for baseline | done | `EVIDENCE/comparison/baseline/SENTRY.md`; wheel built from `getsentry/sentry-python` 5f9ef55 |
 | P-009 | Scorecard generator + capability counter | done | `tools/scorecard.py`, `docs/workbook/SCORECARD.md`, `EVIDENCE/scorecard/scorecard.json` |
-| P-010 | Cloud requests in `CLOUD-REQUESTS.md`; align key model | in_progress | `CLOUD-REQUESTS.md` |
-| P-011 | Shared conformance vector pack wired into a drill | blocked | vector pack absent |
+| P-010 | Cloud requests in `CLOUD-REQUESTS.md`; align key model | done | `CLOUD-REQUESTS.md`, `docs/adr/0053-cloud-contract-alignment.md` |
+| P-011 | Shared conformance vector pack wired into a drill | done | `vectors/conformance.json`, `tools/drills/vectors_drill.py`, `vectors` drill |
 | P-012 | Trusted publishing config + release dry run; PyPI name list | done | `.github/workflows/publish.yml`, `docs/release/TRUSTED-PUBLISHING.md`, `tools/release_dry_run.sh`, `EVIDENCE/baseline/RELEASE-DRY-RUN.md` |
 | P-013 | Safe value handling and serialisation with hostile object drills | done | `packages/strelton/src/strelton/safe_value.py`, `tools/drills/safe_values_drill.py`, `EVIDENCE/baseline/SAFE-VALUES.md` |
 | P-014 | Redaction engine with key rules, regional validators, entropy detection, structural caps and IP modes | done | `packages/strelton/src/strelton/redaction.py`, `tools/drills/redaction_drill.py`, `EVIDENCE/baseline/REDACTION.md` |
@@ -57,17 +57,17 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-047 | Sessions, process crash markers, sampling and release health inputs | done | `packages/strelton/src/strelton/sessions.py`, `tools/drills/sessions_drill.py`, `EVIDENCE/baseline/SESSIONS.md` |
 | P-052 | faulthandler crash files, watchdog dumps and exit classification | done | `packages/strelton/src/strelton/crashfiles.py`, `tools/drills/crashfiles_drill.py`, `EVIDENCE/baseline/CRASHFILES.md` |
 | P-048 | Database spans, sanitised statements and client adapters | done | `packages/strelton/src/strelton/db.py`, `tools/drills/db_drill.py`, `EVIDENCE/baseline/DB.md` |
-| P-051 | Free-threaded detection and concurrency stress | partial | `packages/strelton/src/strelton/concurrency.py`, `tools/drills/concurrency_drill.py`, `EVIDENCE/baseline/CONCURRENCY.md`; free-threaded build not available |
+| P-051 | Free-threaded detection and concurrency stress | done | `packages/strelton/src/strelton/concurrency.py`, `tools/drills/concurrency_drill.py`, `EVIDENCE/baseline/CONCURRENCY.md`; CPython 3.13.18 free-threaded |
 | P-049 | Queue spans, trace continuation and client adapters | done | `packages/strelton/src/strelton/queues.py`, `tools/drills/queues_drill.py`, `EVIDENCE/baseline/QUEUES.md` |
 | P-053 | Opt-in locals, source context and source bundles | partial | `packages/strelton/src/strelton/source_context.py`, `sourcebundle` CLI, `EVIDENCE/baseline/SOURCE_CONTEXT.md`; upload endpoint not exercised |
 | P-054 | Full doctor and data manifest | partial | `packages/strelton/src/strelton/doctor.py`, `manifest.py`, `EVIDENCE/baseline/DOCTOR_MANIFEST.md`; network/TLS/clock probes not measured |
 | P-056 | N+1 detection and slow span enrichment | done | `packages/strelton/src/strelton/n_plus_one.py`, `tools/drills/n_plus_one_drill.py`, `EVIDENCE/baseline/N_PLUS_ONE.md` |
 | P-057 | Interactive explain and import-time inventory | partial | `packages/strelton/src/strelton/explain.py`, `inventory.py`, `EVIDENCE/baseline/EXPLAIN_INVENTORY.md`; no remote event lookup or automatic startup hook |
 | P-055 | Scheduler adapters and catch-up policy | partial | `packages/strelton/src/strelton/schedulers.py`, `tools/drills/schedulers_drill.py`, `EVIDENCE/baseline/SCHEDULERS.md`; real libraries not installed |
-| P-050 | Additional frameworks | partial | `packages/strelton/src/strelton/frameworks.py`, `tools/drills/frameworks_drill.py`, `EVIDENCE/baseline/FRAMEWORKS.md`; real Falcon/Bottle/Pyramid tested, ASGI/aiohttp/Tornado fake |
+| P-050 | Additional frameworks | done | `packages/strelton/src/strelton/frameworks.py`, `tools/drills/frameworks_drill.py`, `EVIDENCE/baseline/FRAMEWORKS.md`; all eight tested with real packages |
 | P-040 | Local server v0 and inspector | done | `packages/strelton/src/strelton/local.py`, `tools/drills/local_server_drill.py`, `EVIDENCE/baseline/LOCAL_SERVER.md`; trace/log/metric/job/performance tabs |
-| P-039 | Wizard v1 for Django, Flask, FastAPI, Celery and Lambda | partial | `packages/strelton/src/strelton/wizard.py`, `tools/drills/wizard_drill.py`, `EVIDENCE/baseline/WIZARD.md`; append-only recipes, content verification |
-| P-043 | Framework and wizard drills | partial | `tools/drills/frameworks_drill.py`, `tools/drills/wizard_drill.py`; fake apps, no real scaffolds |
+| P-039 | Wizard v1 for Django, Flask, FastAPI, Celery and Lambda | done | `packages/strelton/src/strelton/wizard.py`, `tools/drills/wizard_drill.py`, `tools/drills/wizard_real_drill.py`, `EVIDENCE/baseline/WIZARD.md` |
+| P-043 | Framework and wizard drills | partial | `tools/drills/frameworks_drill.py`, `tools/drills/wizard_drill.py`, `tools/drills/wizard_real_drill.py`; real framework and wizard scaffolds done, D-CTR-014/015/016 blocked (wire v2, relay P-037, cloud dashboard) |
 | P-058 | Signed remote configuration and dynamic sampling | partial | `packages/strelton/src/strelton/remote_config.py`, `tools/drills/remote_config_drill.py`, `EVIDENCE/baseline/REMOTE_CONFIG.md`; not wired into init/tracing |
 | P-067 | User impact and tenant hashing | done | `packages/strelton/src/strelton/impact.py`, `tools/drills/impact_drill.py`, `EVIDENCE/baseline/IMPACT.md` |
 | P-064 | Dependency inventory, configuration audit and end-of-life detection | partial | `packages/strelton/src/strelton/dependency_audit.py`, `deps audit` CLI, `EVIDENCE/baseline/DEPENDENCY_AUDIT.md`; package EOL table caller-supplied |

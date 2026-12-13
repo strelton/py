@@ -1,5 +1,6 @@
 import difflib
 import json
+import re
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -9,12 +10,60 @@ from typing import Any, Optional
 FRAMEWORKS = ("django", "flask", "fastapi", "celery", "lambda")
 
 _MARKER = "# strelton:wizard"
+_GENERIC_SNIPPET = "import strelton\n\nstrelton.init()\n"
 _SNIPPETS = {
-    "django": "import strelton\n\nstrelton.init()\n",
-    "flask": "import strelton\n\nstrelton.init()\n",
-    "fastapi": "import strelton\n\nstrelton.init()\n",
-    "celery": "import strelton\n\nstrelton.init()\n",
-    "lambda": "import strelton\n\nstrelton.init()\n",
+    "django": (
+        "import strelton\n"
+        "from strelton.web import wsgi_middleware\n\n"
+        "strelton.init()\n"
+        "application = wsgi_middleware(\n"
+        "        application,\n"
+        "        handler=strelton.capture_event,\n"
+        "        framework=\"django\",\n"
+        "    )\n"
+    ),
+    "flask": (
+        "import strelton\n"
+        "from strelton.web import wsgi_middleware\n\n"
+        "strelton.init()\n"
+        "app.wsgi_app = wsgi_middleware(\n"
+        "        app.wsgi_app,\n"
+        "        handler=strelton.capture_event,\n"
+        "        framework=\"flask\",\n"
+        "    )\n"
+    ),
+    "fastapi": (
+        "import strelton\n"
+        "from strelton.web import asgi_middleware\n\n"
+        "strelton.init()\n"
+        "app = asgi_middleware(\n"
+        "        app,\n"
+        "        handler=strelton.capture_event,\n"
+        "        framework=\"fastapi\",\n"
+        "    )\n"
+    ),
+    "celery": (
+        "import strelton\n"
+        "from celery.signals import task_failure\n\n"
+        "strelton.init()\n\n"
+        "@task_failure.connect\n"
+        "def _strelton_task_failure(sender=None, exception=None, **kwargs):\n"
+        "    if exception is not None:\n"
+        "        strelton.capture_exception(exception)\n"
+    ),
+    "lambda": (
+        "import strelton\n"
+        "from strelton.serverless import lambda_handler as _strelton_lambda_handler\n\n"
+        "strelton.init()\n"
+        "lambda_handler = _strelton_lambda_handler(lambda_handler)\n"
+    ),
+}
+_TARGET_SYMBOLS = {
+    "django": ("application",),
+    "flask": ("app",),
+    "fastapi": ("app",),
+    "celery": (),
+    "lambda": ("lambda_handler",),
 }
 _CANDIDATES = {
     "django": ("wsgi.py", "asgi.py", "manage.py"),
@@ -193,9 +242,18 @@ def plan_wizard(framework: str, root: str = ".") -> WizardPlan:
         target = "strelton_bootstrap.py"
     path = base / target
     before = path.read_text(encoding="utf-8") if path.exists() else ""
+    symbols = _TARGET_SYMBOLS[name]
+    if target != "strelton_bootstrap.py" and any(
+        not re.search(rf"^\s*{re.escape(symbol)}\s*=", before, re.MULTILINE)
+        and f"def {symbol}" not in before
+        for symbol in symbols
+    ):
+        target = "strelton_bootstrap.py"
+        path = base / target
+        before = path.read_text(encoding="utf-8") if path.exists() else ""
     if _MARKER in before:
         raise WizardError(f"{target} already contains the wizard marker")
-    snippet = _SNIPPETS[name]
+    snippet = _SNIPPETS[name] if target != "strelton_bootstrap.py" else _GENERIC_SNIPPET
     separator = "" if not before or before.endswith("\n") else "\n"
     after = before + separator + _MARKER + "\n" + snippet
     return WizardPlan(

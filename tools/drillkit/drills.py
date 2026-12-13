@@ -1,4 +1,5 @@
 import json
+import sys
 import time
 
 from .evidence import DrillResult
@@ -8,9 +9,25 @@ from .sandbox import ROOT, base_env, interpreter_argv, run_command
 CORE_VERSION = "0.0.1"
 
 
-def _json_drill(name: str, script_name: str) -> DrillResult:
+def _json_drill(
+    name: str,
+    script_name: str,
+    python: str = "3.13",
+    system: bool = False,
+) -> DrillResult:
     script = ROOT / "tools" / "drills" / script_name
-    argv = ["uv", "run", "--no-project", "--python", "3.13", "python", str(script)]
+    if system:
+        argv = [sys.executable, str(script)]
+    else:
+        argv = [
+            "uv",
+            "run",
+            "--no-project",
+            "--python",
+            python,
+            "python",
+            str(script),
+        ]
     result = run_command(argv, env=base_env())
     try:
         checks = json.loads(result.stdout.strip() or "{}")
@@ -190,6 +207,10 @@ def filters() -> DrillResult:
     return _json_drill("filters", "filters_drill.py")
 def frameworks() -> DrillResult:
     return _json_drill("frameworks", "frameworks_drill.py")
+def wizard_real() -> DrillResult:
+    return _json_drill("wizard-real", "wizard_real_drill.py", system=True)
+
+
 def wizard() -> DrillResult:
     return _json_drill("wizard", "wizard_drill.py")
 def health() -> DrillResult:
@@ -230,6 +251,18 @@ def explain_inventory() -> DrillResult:
     return _json_drill("explain-inventory", "explain_inventory_drill.py")
 def concurrency() -> DrillResult:
     return _json_drill("concurrency", "concurrency_drill.py")
+
+
+def concurrency_free_threaded() -> DrillResult:
+    return _json_drill(
+        "concurrency-free-threaded",
+        "concurrency_drill.py",
+        python="3.13t",
+    )
+def vectors() -> DrillResult:
+    return _json_drill("vectors", "vectors_drill.py")
+
+
 def queues() -> DrillResult:
     return _json_drill("queues", "queues_drill.py")
 def schedulers() -> DrillResult:

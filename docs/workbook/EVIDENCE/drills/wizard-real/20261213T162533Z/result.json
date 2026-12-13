@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/wizard_real_drill.py"
+  },
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/wizard_real_drill.py\", line 201, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"/workspace/project/tools/drills/wizard_real_drill.py\", line 21, in main\n    checks[\"django\"] = _django(server)\n                       ~~~~~~~^^^^^^^^\n  File \"/workspace/project/tools/drills/wizard_real_drill.py\", line 66, in _django\n    return _scenario(server, \"django\", files, \"wsgi.py\", invoke, \"request\", \"django\")\n  File \"/workspace/project/tools/drills/wizard_real_drill.py\", line 176, in _scenario\n    spec.loader.exec_module(module)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 1023, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/tmp/tmpb1m3wlpf/wsgi.py\", line 2, in <module>\nModuleNotFoundError: No module named 'django'",
+  "drill_id": "wizard-real",
+  "duration_ms": 617.150448000757,
+  "invariants": {},
+  "passed": false
+}

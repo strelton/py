@@ -17,8 +17,27 @@ The cloud contract is owned by the cloud (R-6). The SDK invents no wire fields.
 | CR-PY-09 | Cost-per-endpoint aggregates (CPU seconds per 1k requests joined with instance price) | PW7 | requested | |
 | CR-PY-10 | Profile format for sampled Python stacks (function, module, line, thread, task) with span linking and flame aggregation | PW5 | requested | |
 | CR-PY-11 | Python-specific advisors: configuration audit, dependency risk, performance findings, cold start, memory growth | PW5+ | requested | |
-| CR-PY-12 | Shared conformance vector pack (redaction, fingerprints, sampling, grouping) published with contract artifacts | PW1 | blocked | pack not present locally |
+| CR-PY-12 | Shared conformance vector pack (redaction, fingerprints, sampling, grouping) published with contract artifacts | PW1 | requested | local copy in `vectors/conformance.json`, wired into the `vectors` drill; upstream pack still requested |
 | CR-PY-13 | `ai_call` items (shared) plus `gpu_health` items and serving metrics | PW5 | requested | |
 | CR-PY-14 | Job/pipeline freshness check-in extensions (last success, expected cadence, row counts; never content) | PW5 | requested | |
 | CR-PY-15 | Staging ingest reachability, server key, contract artifacts, freshness hashes | PW0 | blocked | no credentials/endpoint; local contract-agnostic simulator built (`tools/ingest`) |
 | CR-PY-16 | Key bundle envelope, signature domain separation, root trust-anchor distribution, rotation and revocation feed | PW4 | requested | local loader uses exact signed bytes plus a detached signature; schema provisional |
+
+## Contract alignment (P-010)
+
+The Python SDK mirrors the JavaScript SDK contract for runtime keys, connection strings and ingest hostnames. These are the values the Python implementation enforces and sends; no Python-only wire fields are added.
+
+| Item | Canonical value | Enforcement |
+|---|---|---|
+| Public key | `bra_pub_<secret>` | accepted for runtime ingest |
+| Live key | `bra_live_<secret>` | accepted for runtime ingest |
+| Test key | `bra_test_<secret>` | accepted for runtime ingest |
+| Personal token | `bra_pat_<secret>` | rejected as a runtime ingest key |
+| Service account token | `bra_sa_<secret>` | rejected as a runtime ingest key |
+| Connection string | `strelton://<key>@<host>[:port]/<project>?environment=&region=&release=` | `parse_connection` |
+| HTTP connection string | `http[s]://<key>@<host>[:port]/<project>` | `parse_connection` |
+| Envelope path | `/api/<project>/envelope` | `Connection.envelope_url` |
+| Default hosts | `strelton.io`, `*.strelton.io`, `localhost`, `127.0.0.1`, `::1` | `DEFAULT_ALLOWED_HOSTS` |
+| Unknown hosts | refused before a key is sent | `parse_connection` |
+
+The key model, query parameters, envelope path and host allowlist are the same contract points the JavaScript SDK ADRs define. The JavaScript repository is not present in this workspace, so this table is the local canonical copy for review; any JavaScript ADR change must update this table and the Python constants together.

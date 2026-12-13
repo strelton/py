@@ -35,7 +35,10 @@ def main() -> int:
             project = root / framework
             project.mkdir()
             if framework == "flask":
-                (project / "app.py").write_text("print('app')\n", encoding="utf-8")
+                (project / "app.py").write_text(
+                    "from flask import Flask\n\napp = Flask(__name__)\n",
+                    encoding="utf-8",
+                )
             plan = plan_wizard(framework, str(project))
             checks[f"preview_{framework}"] = (
                 "strelton:wizard" in plan.preview()
@@ -52,7 +55,7 @@ def main() -> int:
             if framework == "flask":
                 undone = target.exists() and target.read_text(
                     encoding="utf-8"
-                ) == "print('app')\n"
+                ) == "from flask import Flask\n\napp = Flask(__name__)\n"
             else:
                 undone = not target.exists()
             checks[f"undo_{framework}"] = (
@@ -61,7 +64,10 @@ def main() -> int:
 
         existing = root / "existing"
         existing.mkdir()
-        (existing / "app.py").write_text("print('app')\n", encoding="utf-8")
+        (existing / "app.py").write_text(
+            "from flask import Flask\n\napp = Flask(__name__)\n",
+            encoding="utf-8",
+        )
         plan = plan_wizard("flask", str(existing))
         plan.apply()
         checks["existing"] = "strelton:wizard" in (
@@ -71,14 +77,20 @@ def main() -> int:
         checks["undo_last"] = (
             restored == ["app.py"]
             and (existing / "app.py").read_text(encoding="utf-8")
-            == "print('app')\n"
+            == "from flask import Flask\n\napp = Flask(__name__)\n"
         )
 
         changed = root / "changed"
         changed.mkdir()
-        (changed / "main.py").write_text("print('one')\n", encoding="utf-8")
+        (changed / "main.py").write_text(
+            "from fastapi import FastAPI\n\napp = FastAPI()\n",
+            encoding="utf-8",
+        )
         plan = plan_wizard("fastapi", str(changed))
-        (changed / "main.py").write_text("print('two')\n", encoding="utf-8")
+        (changed / "main.py").write_text(
+            "from fastapi import FastAPI\n\napp = FastAPI()\n# changed\n",
+            encoding="utf-8",
+        )
         checks["conflict"] = _raises(plan.apply)
 
         cli_project = root / "cli"

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "source": "local copy of the shared JavaScript SDK contract vectors, adapted for Python",
+  "redaction": [
+    {
+      "name": "denied-key-password",
+      "input": {"password": "hunter2", "nested": {"token": "abc"}},
+      "expected": {"password": "[Filtered]", "nested": {"token": "[Filtered]"}}
+    },
+    {
+      "name": "url-userinfo",
+      "input": {"url": "https://user:secret@example.com/path"},
+      "expected": {"url": "https://[Filtered]@example.com/path"}
+    }
+  ],
+  "fingerprint": [
+    {
+      "name": "exception-message",
+      "event": {"type": "exception", "message": "boom", "exception": {"values": [{"type": "ValueError", "value": "boom"}]}},
+      "expected": "633acf08f193cc1a0bbea36f1891a7843f460424b5dbf772789e3da455d8da04"
+    }
+  ],
+  "grouping": [
+    {
+      "name": "same-exception-groups",
+      "event": {"type": "exception", "message": "boom", "exception": {"values": [{"type": "ValueError", "value": "boom"}]}},
+      "expected": "633acf08f193cc1a0bbea36f1891a7843f460424b5dbf772789e3da455d8da04"
+    }
+  ],
+  "sampling": [
+    {"name": "half-low-trace", "rate": 0.5, "trace_id": "00000000000000000000000000000001", "expected": true},
+    {"name": "half-high-trace", "rate": 0.5, "trace_id": "80000000000000000000000000000000", "expected": false}
+  ]
+}

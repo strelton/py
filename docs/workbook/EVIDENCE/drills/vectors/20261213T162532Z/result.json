@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/vectors_drill.py"
+  },
+  "details": "",
+  "drill_id": "vectors",
+  "duration_ms": 84.06307700352045,
+  "invariants": {
+    "fingerprint_exception-message": true,
+    "grouping_same-exception-groups": true,
+    "redaction_denied-key-password": true,
+    "redaction_url-userinfo": true,
+    "sampling_half-high-trace": true,
+    "sampling_half-low-trace": true,
+    "source": true,
+    "version": true
+  },
+  "passed": true
+}

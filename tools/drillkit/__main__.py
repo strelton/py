@@ -8,6 +8,7 @@ from .drills import (
     cli,
     coldstart,
     concurrency,
+    concurrency_free_threaded,
     config,
     connection,
     consent,
@@ -56,8 +57,10 @@ from .drills import (
     stack_capture,
     tracing,
     transport,
+    vectors,
     web,
     wizard,
+    wizard_real,
 )
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
@@ -224,10 +227,20 @@ REGISTRY = {
         "Interactive event explanation and import-time inventory",
         explain_inventory,
     ),
+    "concurrency-free-threaded": Drill(
+        "concurrency-free-threaded",
+        "Free-threaded interpreter detection and concurrency stress",
+        concurrency_free_threaded,
+    ),
     "concurrency": Drill(
         "concurrency",
         "Free-threaded facts and concurrent event, metric and log stress",
         concurrency,
+    ),
+    "vectors": Drill(
+        "vectors",
+        "Shared conformance vectors for redaction, fingerprints, grouping and sampling",
+        vectors,
     ),
     "queues": Drill(
         "queues",
@@ -328,6 +341,11 @@ REGISTRY = {
         "frameworks",
         "Litestar, Quart, Sanic, Falcon, Bottle, Pyramid, Tornado and aiohttp adapters",
         frameworks,
+    ),
+    "wizard-real": Drill(
+        "wizard-real",
+        "Real Django, Flask, FastAPI, Celery and Lambda scaffolds through the wizard",
+        wizard_real,
     ),
     "wizard": Drill(
         "wizard",

@@ -75,3 +75,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0050](../adr/0050-memory.md) | Memory growth and OOM prediction | accepted | 2026-12-13 |
 | [0051](../adr/0051-otel-bridge.md) | OpenTelemetry bridge | accepted | 2026-12-13 |
 | [0052](../adr/0052-hostagent.md) | Host agent link | accepted | 2026-12-13 |
+| [0053](../adr/0053-cloud-contract-alignment.md) | Cloud contract alignment with the JavaScript SDK | accepted | 2026-12-13 |

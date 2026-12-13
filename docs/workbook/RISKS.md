@@ -88,22 +88,24 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R83 | Import timing is opt-in and not an always-on startup hook | med | low | Explicit `ImportTimer`; no background overhead | open |
 | R84 | Scheduler adapters drilled against fakes, not real libraries | med | med | Fake scheduler and wrapped callables; staging run required | open |
 | R85 | Scheduler timeout cannot interrupt a blocking callable | med | med | Detected after return; documented, not a kill switch | open |
-| R86 | Additional framework adapters drilled against fakes | med | med | WSGI/ASGI/aiohttp/Tornado fake objects; staging run required | open |
-| R87 | Falcon ASGI and full Tornado lifecycle are not covered | med | low | WSGI Falcon and handler wrapper documented | open |
+| R86 | Additional framework adapters drilled against fakes | med | low | All eight adapters now exercised with real packages | closed |
+| R87 | Falcon ASGI and full Tornado lifecycle are not covered | med | low | Real Tornado application lifecycle covered; Falcon ASGI still out of scope | open |
 | R88 | Local inspector lacks trace, log, metric and job views | med | low | Raw payload and explain endpoint only; v0 | open |
 | R89 | Local server store is in memory and lost on stop | low | low | Development tool; documented | open |
-| R90 | Wizard recipes only append an init block | med | med | Framework-specific settings edits not implemented | open |
-| R91 | Wizard verification does not run the app or confirm an event | med | med | Content check only; sandbox verification pending | open |
+| R90 | Wizard recipes only append an init block | med | low | Framework-specific wrappers and signal recipes implemented | closed |
+| R91 | Wizard verification does not run the app or confirm an event | med | low | `wizard-real` starts all five scaffolds and confirms a delivered event | closed |
 | R92 | Remote config client is not wired into init or tracing | med | med | Standalone client; integration pending | open |
 | R93 | Remote config cache is not encrypted | low | low | Signed public configuration; no secrets | open |
 | R94 | Impact hash salt rotation changes every identifier | med | med | Rotation must be coordinated with the cloud side | open |
 | R95 | Package EOL data is not bundled | med | low | Callers supply a table; missing data is unknown | open |
-| R96 | Cold-start analysis does not capture importtime automatically | low | low | Caller runs python -X importtime | open |
+| R96 | Cold-start analysis does not capture importtime automatically | low | low | `capture_importtime` runs `python -X importtime` with a validated module name | closed |
 | R97 | Disk queue uses one file per event | low | low | Bounded by count and bytes; monitor inode use | open |
 | R98 | Feature flags have no remote provider or exposure events | med | low | Definitions are local; add a provider later | open |
 | R99 | Pool sampling is caller-driven | med | low | Integrate with pool events before relying on it | open |
 | R100 | Thread loop sampler measures its own heartbeat | med | low | Call beat from the real loop for accurate data | open |
 | R101 | Request CPU is process-wide | med | low | Do not attribute CPU to one request under concurrency | open |
-| R102 | Memory OOM prediction ignores cgroup limits | med | med | Pass the container limit to the monitor | open |
+| R102 | Memory OOM prediction ignores cgroup limits | med | low | cgroup v1/v2 limit detection implemented; explicit limit still wins | closed |
 | R103 | OTel bridge has no exporter SDK or retries | low | low | Callers adapt mappings and retry failures | open |
 | R104 | Host agent transport has no socket, auth or acknowledgement | med | med | Supply a sender that handles transport security and retries | open |
+| R105 | P-043 wire v2, relay and cloud dashboard drills are not implemented | med | med | D-CTR-014/015/016 remain blocked by missing wire v2, relay handlers (P-037) and cloud API | open |
+| R106 | Sentry baseline compares non-equivalent init and capture configurations | low | low | Import and memory are comparable; init/capture numbers are lower bounds, documented | open |

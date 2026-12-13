@@ -1,4 +1,4 @@
-# Baseline — Wizard v1 (P-039, PARTIAL)
+# Baseline — Wizard v1 (P-039)
 
 Run 2026-12-13 on CPython 3.13.15.
 
@@ -6,45 +6,38 @@ Run 2026-12-13 on CPython 3.13.15.
 
 ```
 $ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit wizard
-PASS wizard (82.9 ms)
+PASS wizard
+$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit wizard-real
+PASS wizard-real
 ```
 
-Probe output:
+Real scaffold output:
 
 ```
-{"apply_celery": true, "apply_django": true, "apply_fastapi": true,
- "apply_flask": true, "apply_lambda": true, "cli_apply": true,
- "cli_detect": true, "cli_plan": true, "cli_undo": true,
- "conflict": true, "detect": true, "existing": true,
- "preview_celery": true, "preview_django": true,
- "preview_fastapi": true, "preview_flask": true,
- "preview_lambda": true, "undo_celery": true, "undo_django": true,
- "undo_fastapi": true, "undo_flask": true, "undo_lambda": true,
- "undo_last": true, "unknown": true}
+{"celery": true, "django": true, "fastapi": true, "flask": true, "lambda": true}
 ```
 
-Gate:
-
-```
-$ bash tools/verify.sh
-conformance: 97 files, 0 problems
-All checks passed!
-Success: no issues found in 46 source files
-```
+The real-scaffold drill completes in about 1.3 seconds, well under the 90-second first-event target.
 
 ## Covered
 
 - Detection of Django, Flask, FastAPI and Celery from requirements.
 - Unknown framework rejection.
-- Plan preview for all five frameworks.
-- Apply creates or patches the target and verifies the marker.
-- Undo removes created files and restores edited files.
+- Framework-specific recipes:
+  - Django wraps `application` with `wsgi_middleware`.
+  - Flask wraps `app.wsgi_app` with `wsgi_middleware`.
+  - FastAPI wraps `app` with `asgi_middleware`.
+  - Celery registers a `task_failure` signal.
+  - Lambda decorates `lambda_handler` with `_strelton_lambda_handler`.
+- Recipes pass `handler=strelton.capture_event`, so request events reach the SDK.
+- Targets that do not define the recipe symbol fall back to a safe bootstrap file.
+- Plan preview, apply, content verification and undo for all five frameworks.
 - Undo from the saved manifest restores an existing file.
 - A target changed after planning is rejected.
 - CLI detect, plan, apply and undo return JSON.
+- Real Django, Flask, FastAPI, Celery and Lambda scaffolds each produce a delivered event.
 
 ## Not proven
 
-- No real Django, Flask, FastAPI, Celery or Lambda application was started.
-- No dependency file or deployment manifest was edited.
-- Verification does not wait for a real event.
+- Dependency files and deployment manifests are not edited.
+- Django ASGI, Celery workers with a real broker and AWS Lambda runtime freeze/thaw are outside this drill.

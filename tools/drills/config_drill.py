@@ -25,6 +25,7 @@ def main() -> int:
         "STRELTON_REDACTION_PATTERNS_ADD": r"secret-[0-9]{4}",
         "STRELTON_REDACTION_ENTROPY": "false",
         "STRELTON_REDACTION_IP": "remove",
+        "STRELTON_CONSENT_DEFAULT": "errors,logs",
     }
     config = Config.from_environment(env)
     connection = config.connection
@@ -50,6 +51,7 @@ def main() -> int:
         == (r"secret-[0-9]{4}",),
         "redaction_entropy": config.redaction_entropy is False,
         "redaction_ip": config.redaction_ip == "remove",
+        "consent_default": config.consent_default == ("errors", "logs"),
         "connection": connection is not None and connection.project == "demo",
         "logger": logger.name == "strelton" and logger.level == logging.DEBUG,
         "inspect": connection is not None

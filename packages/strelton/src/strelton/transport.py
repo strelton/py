@@ -51,6 +51,7 @@ class Transport:
         self._sent = 0
         self._failed = 0
         self._dropped = 0
+        self._purged = 0
         self._retries = 0
         self._failures = 0
         self._open_until = 0.0
@@ -125,9 +126,28 @@ class Transport:
                 "sent": self._sent,
                 "failed": self._failed,
                 "dropped": self._dropped,
+                "purged": self._purged,
                 "retries": self._retries,
                 "queued": self._queue.qsize(),
             }
+
+    def purge(self) -> int:
+        purged = 0
+        while True:
+            try:
+                self._queue.get_nowait()
+            except queue.Empty:
+                break
+            else:
+                self._queue.task_done()
+                purged += 1
+        with self._lock:
+            purged += len(self._at_exit)
+            self._at_exit.clear()
+            self._purged += purged
+            if self._queue.empty():
+                self._idle.set()
+        return purged
 
     def _worker(self) -> None:
         while not self._stop.is_set():

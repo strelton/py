@@ -3,17 +3,21 @@ import os
 import threading
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any, Optional
 
 from . import __version__
 from .config import Config, debug_logger
+from .consent import allows, default_for_region, set_default_consent
+from .consent import get_consent as consent_snapshot
+from .consent import set_consent as consent_set
+from .consent import withdraw_consent as consent_withdraw
 from .hooks import Hooks, install_hooks
 from .hooks import capture_message as message_snapshot
 from .process import process_identity
 from .redaction import Redactor
 from .safe_value import sanitize
-from .scopes import configure_global, merged
+from .scopes import clear_identifiers, configure_global, merged
 from .stack import capture_exception as exception_snapshot
 from .transport import Priority, Transport, TransportConfig
 
@@ -70,6 +74,9 @@ def init(
     config = Config.from_environment(env)
     if not config.enabled or config.connection is None:
         return False
+    set_default_consent(
+        config.consent_default or default_for_region(config.region)
+    )
     connection = config.connection
     selected = mode or config.process_model
     if config.dry_run:
@@ -135,6 +142,22 @@ def configure_scope(**values: Any) -> None:
     configure_global(values)
 
 
+def set_consent(categories: Iterable[str]) -> None:
+    consent_set(categories)
+
+
+def get_consent() -> tuple[str, ...]:
+    return consent_snapshot()
+
+
+def withdraw_consent(categories: Optional[Iterable[str]] = None) -> None:
+    consent_withdraw(categories)
+    clear_identifiers()
+    state = _state
+    if state is not None:
+        state.transport.purge()
+
+
 def flush(timeout: Optional[float] = None) -> bool:
     state = _state
     if state is None:
@@ -166,6 +189,8 @@ def _deliver(
     priority: Priority,
 ) -> dict[str, Any]:
     enriched = _enrich(event)
+    if not allows(_category(enriched)):
+        return enriched
     redacted = state.redactor.redact(enriched)
     enriched = redacted if isinstance(redacted, dict) else {"type": "redaction_error"}
     if state.handler is not None:
@@ -200,6 +225,27 @@ def _enrich(event: dict[str, Any]) -> dict[str, Any]:
     return enriched
 
 
+def _category(event: dict[str, Any]) -> str:
+    event_type = event.get("event_type")
+    if event_type in {"exception", "message", "asyncio"}:
+        return "errors"
+    if event_type == "request":
+        return "sessions"
+    if event_type == "span":
+        return "tracing"
+    if event_type == "log":
+        return "logs"
+    if event_type == "metric":
+        return "metrics"
+    if event_type == "job":
+        return "jobs"
+    if event_type in {"profile", "profiling"}:
+        return "profiling"
+    if event_type in {"performance", "ai"}:
+        return str(event_type)
+    return "errors"
+
+
 def _priority(event: dict[str, Any]) -> Priority:
     if event.get("event_type") == "exception" or (
         "frames" in event and "suppressed_context" in event
@@ -217,6 +263,9 @@ __all__ = [
     "close",
     "configure_scope",
     "flush",
+    "get_consent",
     "init",
     "is_initialized",
+    "set_consent",
+    "withdraw_consent",
 ]

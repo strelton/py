@@ -6,6 +6,7 @@ from .drills import (
     cli,
     config,
     connection,
+    consent,
     exception_hooks,
     facade,
     hello,
@@ -99,6 +100,11 @@ REGISTRY = {
         "redaction",
         "Always-on key, pattern, regional and entropy redaction before delivery",
         redaction,
+    ),
+    "consent": Drill(
+        "consent",
+        "Category consent, request scopes, withdrawal, queue purge and identifier purge",
+        consent,
     ),
 }
 

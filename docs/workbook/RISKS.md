@@ -39,3 +39,6 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R33 | Redaction misses arbitrary low-entropy secrets outside a denied key or configured pattern | med | high | Denied-key rules, explicit `patterns_add`, entropy detection, canary drill, fail-closed delivery | open |
 | R34 | Local redaction rules may diverge from the shared JavaScript vector pack | high | med | Local vector drill, versioned rule table, run the shared pack when P-011 unblocks | open |
 | R35 | Custom redaction patterns can be expensive or bypass the safe matcher | med | med | Length cap, unsafe-pattern filter, 32 KB scan cap and 50 ms per-event deadline | open |
+| R36 | Regional consent defaults may not match the owner's legal policy | med | high | Explicit `STRELTON_CONSENT_DEFAULT`, documented categories, owner sign-off | open |
+| R37 | Withdrawal purges only in-memory queues and known identifiers; in-flight or persisted data is not recalled | med | high | Purge queue and at-exit buffer, clear known identifiers, add persistent purge when P-060 lands | open |
+| R38 | Web wrappers do not create request consent scopes automatically | med | med | `consent_scope` is available; wire adapters in the framework wave | open |

@@ -1,4 +1,4 @@
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, Optional
 
 __version__ = "0.0.1"
@@ -8,6 +8,7 @@ _LAZY = {
     "Connection": ("connection", "Connection"),
     "RedactionPolicy": ("redaction", "RedactionPolicy"),
     "Redactor": ("redaction", "Redactor"),
+    "consent_scope": ("consent", "consent_scope"),
     "Span": ("tracing", "Span"),
     "TraceContext": ("tracing", "TraceContext"),
     "Transport": ("transport", "Transport"),
@@ -67,6 +68,24 @@ def configure_scope(**values: Any) -> None:
     from ._facade import configure_scope as _configure_scope
 
     _configure_scope(**values)
+
+
+def set_consent(categories: Iterable[str]) -> None:
+    from ._facade import set_consent as _set_consent
+
+    _set_consent(categories)
+
+
+def get_consent() -> tuple[str, ...]:
+    from ._facade import get_consent as _get_consent
+
+    return _get_consent()
+
+
+def withdraw_consent(categories: Optional[Iterable[str]] = None) -> None:
+    from ._facade import withdraw_consent as _withdraw_consent
+
+    _withdraw_consent(categories)
 
 
 def flush(timeout: Optional[float] = None) -> bool:
@@ -178,8 +197,10 @@ __all__ = [
     "capture_message",
     "close",
     "configure_scope",
+    "consent_scope",
     "continue_trace",
     "flush",
+    "get_consent",
     "init",
     "instrument_http",
     "is_initialized",
@@ -187,7 +208,9 @@ __all__ = [
     "merged",
     "redact",
     "scope",
+    "set_consent",
     "start_span",
     "start_transaction",
     "trace",
+    "withdraw_consent",
 ]

@@ -36,6 +36,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-020 | Contextvars scopes (global, isolation, current) and propagation helpers | done | `packages/strelton/src/strelton/scopes.py`, `tools/drills/scopes_drill.py`, `EVIDENCE/baseline/SCOPES.md` |
 | P-022 | Connection string, environment variables, allowlist and key safety | done | `packages/strelton/src/strelton/connection.py`, `tools/drills/connection_drill.py`, `EVIDENCE/baseline/CONNECTION.md` |
 | P-023 | Typed configuration, dry run, debug logger and basic inspector | done | `packages/strelton/src/strelton/config.py`, `tools/drills/config_drill.py`, `EVIDENCE/baseline/CONFIG.md` |
+| P-025 | Consent basics; purge API (PCAP-Q03, Q07) | done | `packages/strelton/src/strelton/consent.py`, `tools/drills/consent_drill.py`, `EVIDENCE/baseline/CONSENT.md` |
 | P-026 | Generic WSGI and ASGI wrappers; bodies never read; isolation scope and status capture | done | `packages/strelton/src/strelton/web.py`, `tools/drills/web_drill.py`, `EVIDENCE/baseline/WEB.md` |
 | P-027 | Public API facade, lazy loading and import-time gate | done | `packages/strelton/src/strelton/__init__.py`, `packages/strelton/src/strelton/_facade.py`, `tools/drills/facade_drill.py`, `EVIDENCE/baseline/FACADE.md` |
 | P-028 | CLI skeleton: login, whoami, init, doctor (basic), send-event, config show | done | `packages/strelton/src/strelton/cli.py`, `packages/strelton/src/strelton/__main__.py`, `tools/drills/cli_drill.py`, `EVIDENCE/baseline/CLI.md` |

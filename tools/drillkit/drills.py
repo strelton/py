@@ -138,3 +138,7 @@ def tracing() -> DrillResult:
 
 def redaction() -> DrillResult:
     return _json_drill("redaction", "redaction_drill.py")
+
+
+def consent() -> DrillResult:
+    return _json_drill("consent", "consent_drill.py")

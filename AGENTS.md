@@ -14,6 +14,8 @@ Drill: `PYTHONPATH=packages/strelton/src:tools python3 -m drillkit <name>`.
 
 Redaction is always-on in `_facade._deliver`; configure it with `STRELTON_REDACTION_*` and verify it with the `redaction` drill.
 
+Consent is checked before redaction in `_facade._deliver`; use `STRELTON_CONSENT_DEFAULT`, `set_consent`, `consent_scope` and `withdraw_consent`; verify with the `consent` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

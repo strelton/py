@@ -1,0 +1,37 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/facade_drill.py"
+  },
+  "details": "",
+  "drill_id": "facade",
+  "duration_ms": 699.4670540007064,
+  "invariants": {
+    "closed": true,
+    "dry_run": true,
+    "early": true,
+    "environment": true,
+    "exception": true,
+    "exception_id": true,
+    "flush": true,
+    "handler": true,
+    "init": true,
+    "json": true,
+    "late": true,
+    "lazy_after": true,
+    "lazy_class": true,
+    "lazy_config": true,
+    "lazy_hooks": true,
+    "lazy_transport": true,
+    "lazy_urllib": true,
+    "message": true,
+    "message_id": true,
+    "no_dsn": true,
+    "process": true,
+    "release": true,
+    "scope": true,
+    "scope_export": true,
+    "sdk": true,
+    "version": true
+  },
+  "passed": true
+}

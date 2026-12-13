@@ -43,6 +43,7 @@ class Config:
     redaction_patterns_add: tuple[str, ...] = ()
     redaction_entropy: bool = True
     redaction_ip: str = "truncate"
+    consent_default: tuple[str, ...] = ()
     connection: Optional[Connection] = None
 
     @classmethod
@@ -98,6 +99,7 @@ class Config:
                 {"keep", "truncate", "remove"},
                 "truncate",
             ),
+            consent_default=_csv(values.get("STRELTON_CONSENT_DEFAULT")),
             connection=connection,
         )
 
@@ -125,6 +127,7 @@ class Config:
             "redaction_patterns_add": list(self.redaction_patterns_add),
             "redaction_entropy": self.redaction_entropy,
             "redaction_ip": self.redaction_ip,
+            "consent_default": list(self.consent_default),
             "connection": self.connection.redacted() if self.connection else None,
         }
 

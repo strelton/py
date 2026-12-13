@@ -14,6 +14,20 @@ _isolation: contextvars.ContextVar[tuple[dict[str, Any], ...]] = contextvars.Con
     "strelton_isolation",
     default=(),
 )
+_IDENTIFIER_KEYS = frozenset(
+    {
+        "anonymousid",
+        "deviceid",
+        "distinctid",
+        "email",
+        "ip",
+        "ipaddress",
+        "requestid",
+        "sessionid",
+        "user",
+        "userid",
+    }
+)
 
 
 def configure_global(values: Mapping[str, Any]) -> None:
@@ -68,6 +82,30 @@ def snapshot() -> contextvars.Context:
     return contextvars.copy_context()
 
 
+def clear_identifiers() -> None:
+    with _global_lock:
+        for key in list(_global):
+            if _normalize_key(key) in _IDENTIFIER_KEYS:
+                _global.pop(key, None)
+    for variable in (_current, _isolation):
+        frames = variable.get()
+        variable.set(tuple(_clean_frame(frame) for frame in frames))
+
+
+def _clean_frame(frame: dict[str, Any]) -> dict[str, Any]:
+    return {
+        key: value
+        for key, value in frame.items()
+        if _normalize_key(key) not in _IDENTIFIER_KEYS
+    }
+
+
+def _normalize_key(key: Any) -> str:
+    if not isinstance(key, str):
+        return ""
+    return "".join(character for character in key.lower() if character.isalnum())
+
+
 def run_in_context(
     context: contextvars.Context,
     func: Callable[..., Any],
@@ -79,6 +117,7 @@ def run_in_context(
 
 __all__ = [
     "clear_global",
+    "clear_identifiers",
     "configure_global",
     "global_values",
     "isolation",

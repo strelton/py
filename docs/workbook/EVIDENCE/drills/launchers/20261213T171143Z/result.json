@@ -1,0 +1,25 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.12 --with=gunicorn --with=uvicorn --with=hypercorn --with=daphne --with=uwsgi python /workspace/project/tools/drills/launchers_drill.py"
+  },
+  "details": "",
+  "drill_id": "launchers",
+  "duration_ms": 4402.390512004786,
+  "invariants": {
+    "daphne_facts": true,
+    "env_detection": true,
+    "gunicorn_facts": true,
+    "hypercorn_facts": true,
+    "real_daphne": true,
+    "real_gunicorn": true,
+    "real_hypercorn": true,
+    "real_uvicorn": true,
+    "real_uwsgi_no_threads": true,
+    "real_uwsgi_threads": true,
+    "uvicorn_facts": true,
+    "uwsgi_available": true,
+    "uwsgi_facts": true,
+    "uwsgi_no_threads": true
+  },
+  "passed": true
+}

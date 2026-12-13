@@ -6,6 +6,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Optional
 
+from .stack import normalize_message
+
 DEFAULT_WINDOW_SECONDS = 60.0
 DEFAULT_MAX_ENTRIES = 1000
 
@@ -82,18 +84,15 @@ class Deduplicator:
             self._records.popitem(last=False)
 
 
-def event_fingerprint(event: dict[str, Any]) -> str:
-    explicit = event.get("fingerprint")
-    if isinstance(explicit, str) and explicit:
-        return explicit
-    digest = hashlib.sha256()
-    digest.update(str(event.get("type", "")).encode("utf-8", "replace"))
-    digest.update(b"\0")
-    message = event.get("message")
-    if isinstance(message, str):
-        digest.update(message.encode("utf-8", "replace")[:2048])
-    digest.update(b"\0")
+def grouping_inputs(event: dict[str, Any]) -> dict[str, Any]:
+    exception_type = ""
+    exception = event.get("exception")
+    if isinstance(exception, dict):
+        values = exception.get("values")
+        if isinstance(values, list) and values and isinstance(values[0], dict):
+            exception_type = str(values[0].get("type", ""))
     frames = event.get("frames")
+    selected: list[dict[str, Any]] = []
     if isinstance(frames, list):
         selected = [
             frame
@@ -102,12 +101,35 @@ def event_fingerprint(event: dict[str, Any]) -> str:
         ][:3]
         if not selected:
             selected = [frame for frame in frames if isinstance(frame, dict)][:3]
-        for frame in selected:
-            digest.update(str(frame.get("module", "")).encode("utf-8", "replace"))
-            digest.update(b".")
-            digest.update(str(frame.get("function", "")).encode("utf-8", "replace"))
-            digest.update(b"\0")
-    return digest.hexdigest()
+    message = event.get("message")
+    return {
+        "type": str(event.get("type", "")),
+        "exception_type": exception_type,
+        "message": normalize_message(message, 2048) if isinstance(message, str) else "",
+        "mechanism": str(event.get("mechanism", "")),
+        "frames": [
+            {
+                "module": str(frame.get("module", "")),
+                "function": str(frame.get("function", "")),
+            }
+            for frame in selected
+        ],
+    }
+
+
+def event_fingerprint(event: dict[str, Any]) -> str:
+    explicit = event.get("fingerprint")
+    if isinstance(explicit, str) and explicit:
+        return explicit
+    inputs = grouping_inputs(event)
+    parts = [
+        str(inputs["type"]),
+        str(inputs["message"]),
+        str(inputs["mechanism"]),
+    ]
+    for frame in inputs["frames"]:
+        parts.append(f"{frame['module']}.{frame['function']}")
+    return hashlib.sha256("\0".join(parts).encode("utf-8", "replace")).hexdigest()
 
 
 __all__ = [
@@ -116,4 +138,5 @@ __all__ = [
     "DedupeResult",
     "Deduplicator",
     "event_fingerprint",
+    "grouping_inputs",
 ]

@@ -10,10 +10,18 @@ from .stack import capture_exception
 from .tracing import continue_trace, start_transaction, tracing_enabled
 from .web import ASGIMiddleware, WSGIMiddleware
 
+CORE_WSGI_FRAMEWORKS = ("django", "flask")
+CORE_ASGI_FRAMEWORKS = ("fastapi", "starlette")
+CORE_FRAMEWORKS = CORE_WSGI_FRAMEWORKS + CORE_ASGI_FRAMEWORKS
 ASGI_FRAMEWORKS = ("litestar", "quart")
 WSGI_FRAMEWORKS = ("falcon", "bottle", "pyramid")
 NATIVE_FRAMEWORKS = ("aiohttp", "sanic", "tornado")
-SUPPORTED_FRAMEWORKS = ASGI_FRAMEWORKS + WSGI_FRAMEWORKS + NATIVE_FRAMEWORKS
+SUPPORTED_FRAMEWORKS = (
+    CORE_FRAMEWORKS
+    + ASGI_FRAMEWORKS
+    + WSGI_FRAMEWORKS
+    + NATIVE_FRAMEWORKS
+)
 
 
 def detect_framework(modules: Optional[list[str]] = None) -> Optional[str]:
@@ -34,6 +42,20 @@ def instrument_framework(
     name = framework.lower()
     if name == "sanic":
         return sanic_instrument(app, handler=handler, tracing=tracing)
+    if name in CORE_WSGI_FRAMEWORKS:
+        return WSGIMiddleware(
+            app,
+            handler=handler,
+            framework=name,
+            tracing=tracing,
+        )
+    if name in CORE_ASGI_FRAMEWORKS:
+        return ASGIMiddleware(
+            app,
+            handler=handler,
+            framework=name,
+            tracing=tracing,
+        )
     if name in ASGI_FRAMEWORKS:
         return ASGIMiddleware(
             app,
@@ -53,6 +75,42 @@ def instrument_framework(
     if name == "tornado":
         return tornado_middleware(app, handler=handler, tracing=tracing)
     raise ValueError(f"unsupported framework: {framework}")
+
+
+def django_instrument(
+    app: Any,
+    *,
+    handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    tracing: Optional[bool] = None,
+) -> Any:
+    return WSGIMiddleware(app, handler=handler, framework="django", tracing=tracing)
+
+
+def flask_instrument(
+    app: Any,
+    *,
+    handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    tracing: Optional[bool] = None,
+) -> Any:
+    return WSGIMiddleware(app, handler=handler, framework="flask", tracing=tracing)
+
+
+def fastapi_instrument(
+    app: Any,
+    *,
+    handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    tracing: Optional[bool] = None,
+) -> Any:
+    return ASGIMiddleware(app, handler=handler, framework="fastapi", tracing=tracing)
+
+
+def starlette_instrument(
+    app: Any,
+    *,
+    handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    tracing: Optional[bool] = None,
+) -> Any:
+    return ASGIMiddleware(app, handler=handler, framework="starlette", tracing=tracing)
 
 
 def aiohttp_middleware(
@@ -225,13 +283,20 @@ def _headers(request: Any) -> dict[str, str]:
 
 __all__ = [
     "ASGI_FRAMEWORKS",
+    "CORE_ASGI_FRAMEWORKS",
+    "CORE_FRAMEWORKS",
+    "CORE_WSGI_FRAMEWORKS",
     "NATIVE_FRAMEWORKS",
     "SUPPORTED_FRAMEWORKS",
     "WSGI_FRAMEWORKS",
     "aiohttp_middleware",
     "detect_framework",
+    "django_instrument",
+    "fastapi_instrument",
+    "flask_instrument",
     "instrument_framework",
     "sanic_instrument",
     "sanic_middleware",
+    "starlette_instrument",
     "tornado_middleware",
 ]

@@ -4,31 +4,146 @@
   "redaction": [
     {
       "name": "denied-key-password",
-      "input": {"password": "hunter2", "nested": {"token": "abc"}},
-      "expected": {"password": "[Filtered]", "nested": {"token": "[Filtered]"}}
+      "input": {
+        "password": "hunter2",
+        "nested": {
+          "token": "abc"
+        }
+      },
+      "expected": {
+        "password": "[Filtered]",
+        "nested": {
+          "token": "[Filtered]"
+        }
+      }
     },
     {
       "name": "url-userinfo",
-      "input": {"url": "https://user:secret@example.com/path"},
-      "expected": {"url": "https://[Filtered]@example.com/path"}
+      "input": {
+        "url": "https://user:secret@example.com/path"
+      },
+      "expected": {
+        "url": "https://[Filtered]@example.com/path"
+      }
     }
   ],
   "fingerprint": [
     {
       "name": "exception-message",
-      "event": {"type": "exception", "message": "boom", "exception": {"values": [{"type": "ValueError", "value": "boom"}]}},
+      "event": {
+        "type": "exception",
+        "message": "boom",
+        "exception": {
+          "values": [
+            {
+              "type": "ValueError",
+              "value": "boom"
+            }
+          ]
+        }
+      },
       "expected": "633acf08f193cc1a0bbea36f1891a7843f460424b5dbf772789e3da455d8da04"
+    },
+    {
+      "name": "normalised-message",
+      "event": {
+        "type": "exception",
+        "message": "  failed id 550e8400-e29b-41d4-a716-446655440000 at 0xdeadbeef   "
+      },
+      "expected": "a24b2d0808099313f3305b6f9a6b6e654e70d7e903985812946140618c9c5ce6"
+    },
+    {
+      "name": "mechanism-differs",
+      "event": {
+        "type": "exception",
+        "message": "boom",
+        "mechanism": "threading"
+      },
+      "expected": "0de40342ca4cf4b87477475eb69449b5ab9a1d20362610474c84f45f6bf6267b"
+    },
+    {
+      "name": "in-app-frames",
+      "event": {
+        "type": "exception",
+        "message": "boom",
+        "frames": [
+          {
+            "module": "app",
+            "function": "view",
+            "in_app": true
+          },
+          {
+            "module": "lib",
+            "function": "x",
+            "in_app": false
+          }
+        ]
+      },
+      "expected": "40372a6f7801d56cef34a3aabffb83fcecaeea18027fd292235d912c419c2fdc"
     }
   ],
   "grouping": [
     {
       "name": "same-exception-groups",
-      "event": {"type": "exception", "message": "boom", "exception": {"values": [{"type": "ValueError", "value": "boom"}]}},
+      "event": {
+        "type": "exception",
+        "message": "boom",
+        "exception": {
+          "values": [
+            {
+              "type": "ValueError",
+              "value": "boom"
+            }
+          ]
+        }
+      },
       "expected": "633acf08f193cc1a0bbea36f1891a7843f460424b5dbf772789e3da455d8da04"
+    },
+    {
+      "name": "normalised-message",
+      "event": {
+        "type": "exception",
+        "message": "  failed id 550e8400-e29b-41d4-a716-446655440000 at 0xdeadbeef   "
+      },
+      "expected": "a24b2d0808099313f3305b6f9a6b6e654e70d7e903985812946140618c9c5ce6"
     }
   ],
   "sampling": [
-    {"name": "half-low-trace", "rate": 0.5, "trace_id": "00000000000000000000000000000001", "expected": true},
-    {"name": "half-high-trace", "rate": 0.5, "trace_id": "80000000000000000000000000000000", "expected": false}
+    {
+      "name": "half-low-trace",
+      "rate": 0.5,
+      "trace_id": "00000000000000000000000000000001",
+      "expected": true
+    },
+    {
+      "name": "half-high-trace",
+      "rate": 0.5,
+      "trace_id": "80000000000000000000000000000000",
+      "expected": false
+    },
+    {
+      "name": "zero-rate",
+      "rate": 0.0,
+      "trace_id": "00000000000000000000000000000001",
+      "expected": false
+    },
+    {
+      "name": "full-rate",
+      "rate": 1.0,
+      "trace_id": "ffffffffffffffffffffffffffffffff",
+      "expected": true
+    },
+    {
+      "name": "quarter-low",
+      "rate": 0.25,
+      "trace_id": "00000000000000000000000000000001",
+      "expected": true
+    },
+    {
+      "name": "quarter-high",
+      "rate": 0.25,
+      "trace_id": "0000000000000bb80000000000000000",
+      "expected": false
+    }
   ]
 }

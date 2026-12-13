@@ -291,3 +291,28 @@ def schedulers() -> DrillResult:
     )
 def source_context() -> DrillResult:
     return _json_drill("source-context", "source_context_drill.py")
+
+
+def framework_integrations() -> DrillResult:
+    return _json_drill(
+        "framework-integrations",
+        "framework_integrations_drill.py",
+        deps=("django", "flask", "fastapi", "starlette", "httpx"),
+    )
+
+
+def celery() -> DrillResult:
+    return _json_drill("celery", "celery_drill.py", deps=("celery",))
+
+
+def launchers() -> DrillResult:
+    return _json_drill(
+        "launchers",
+        "launchers_drill.py",
+        python="3.12",
+        deps=("gunicorn", "uvicorn", "hypercorn", "daphne", "uwsgi"),
+    )
+
+
+def performance_loop() -> DrillResult:
+    return _json_drill("performance-loop", "performance_loop_drill.py")

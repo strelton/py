@@ -170,6 +170,11 @@ def main() -> int:
             _raises(lambda: HostAgentLink(identity, max_queue=0)),
         )
     )
+    checks["D-HST-001"] = checks["correlation"] and checks["generated"]
+    checks["D-HST-002"] = checks["envelope"] and checks["flush"]
+    checks["D-HST-003"] = checks["socket_flush"] and checks["socket_payload"]
+    checks["D-HST-004"] = checks["socket_permissions"] and checks["socket_type"]
+    checks["D-HST-005"] = not hasattr(link, "command") and not hasattr(link, "execute")
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
 

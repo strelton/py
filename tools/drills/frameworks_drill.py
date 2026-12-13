@@ -6,6 +6,7 @@ from wsgiref.util import setup_testing_defaults
 
 from strelton.frameworks import (
     ASGI_FRAMEWORKS,
+    CORE_FRAMEWORKS,
     SUPPORTED_FRAMEWORKS,
     WSGI_FRAMEWORKS,
     aiohttp_middleware,
@@ -32,7 +33,10 @@ def main() -> int:
         detect_framework(["quart"]) == "quart"
         and detect_framework([]) is None
         and set(SUPPORTED_FRAMEWORKS)
-        == set(ASGI_FRAMEWORKS) | set(WSGI_FRAMEWORKS) | {"aiohttp", "sanic", "tornado"}
+        == set(CORE_FRAMEWORKS)
+        | set(ASGI_FRAMEWORKS)
+        | set(WSGI_FRAMEWORKS)
+        | {"aiohttp", "sanic", "tornado"}
     )
 
     events: list[dict[str, Any]] = []

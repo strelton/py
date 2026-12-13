@@ -11,6 +11,7 @@ import strelton
 from strelton import telemetry
 from strelton._remote import KeyBundle, KeyRecord
 from strelton.crashfiles import classify_exit
+from strelton.dependency_audit import dependency_report
 from strelton.health import cgroup_facts
 from strelton.transport import Transport, TransportConfig
 
@@ -23,6 +24,7 @@ def main() -> int:
     checks["D-CTR-011"] = _first_event()
     checks["D-CTR-012"] = _key_rotation()
     checks["D-CTR-013"] = _subprocess("remote_config")
+    checks["D-CTR-018"] = _dependency_inventory()
     checks["D-CTR-014"] = _wire_negotiation()
     checks["D-CTR-015"] = _subprocess("relay")
     checks["D-CTR-016"] = _self_telemetry()
@@ -34,6 +36,42 @@ def main() -> int:
     checks["D-PRM-019"] = _subprocess("hooks")
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
+
+
+def _dependency_inventory() -> bool:
+    report = dependency_report(
+        distributions=[
+            {"name": "django", "version": "4.2.1"},
+            {"name": "mystery", "version": "1.0"},
+        ],
+        eol={"django": {"4.2": "2026-04-01"}},
+        env={
+            "STRELTON_ENVIRONMENT": "production",
+            "STRELTON_DEBUG": "true",
+            "STRELTON_SAMPLE_RATE": "2",
+        },
+        now=__import__("datetime").date(2026, 12, 13),
+    )
+    return (
+        set(report) == {"python", "packages", "config_findings", "eol_packages", "ok"}
+        and report["eol_packages"] == ["django"]
+        and all(
+            set(package) == {"name", "version", "eol", "status", "days_remaining"}
+            for package in report["packages"]
+        )
+        and all(
+            set(finding) == {"key", "severity", "message"}
+            for finding in report["config_findings"]
+        )
+        and all(
+            isinstance(finding["key"], str) and isinstance(finding["message"], str)
+            for finding in report["config_findings"]
+        )
+        and all(
+            "hunter2" not in str(finding)
+            for finding in report["config_findings"]
+        )
+    )
 
 
 def _first_event() -> bool:

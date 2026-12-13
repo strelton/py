@@ -38,4 +38,4 @@ Direct probe output:
 ## Limits
 
 - Facade state is process-wide (ADR-0013).
-- Sampling is not applied yet (P-016).
+- Sampling is applied in the pipeline; see `FINGERPRINT.md` (P-016, P-017).

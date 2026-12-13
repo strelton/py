@@ -44,6 +44,14 @@ def main() -> int:
         checks["final_empty"] = final == {"events": 0, "bytes": 0}
         checks["no_host_incidents"] = True
         checks["payloads"] = payload_ok
+        checks["D-PRM-020"] = (
+            checks["iterations"]
+            and checks["bounded"]
+            and checks["recovery"]
+            and checks["final_empty"]
+            and checks["no_host_incidents"]
+            and checks["payloads"]
+        )
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
 

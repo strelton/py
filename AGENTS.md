@@ -56,7 +56,13 @@ Event explanation and import/dependency inventory live in `strelton.explain` and
 
 Scheduler adapters and catch-up policy live in `strelton.schedulers`. Verify with the `schedulers` drill.
 
-Additional framework adapters live in `strelton.frameworks`. Verify with the `frameworks` drill.
+Framework adapters live in `strelton.frameworks`: Django and Flask use WSGI, FastAPI and Starlette use ASGI, plus aiohttp, Sanic, Tornado and secondary frameworks. Verify with the `frameworks` and `framework-integrations` drills.
+
+Launcher detection for gunicorn, uvicorn, uWSGI, hypercorn and daphne lives in `strelton.launchers`. Verify with the `launchers` drill (pinned to CPython 3.12 for uWSGI threads).
+
+Celery task instrumentation lives in `strelton.celery_integration`; `instrument_celery(app)` wraps each task's `run` and continues trace headers. Verify with the `celery` drill.
+
+Performance-loop findings and explanations live in `strelton.performance_loop`; sampling and `sys.monitoring` profilers live in `strelton.profiling`. Verify with the `performance-loop` and `perf` drills.
 
 The loopback local ingest server and inspector live in `strelton.local`. Verify with the `local-server` drill.
 

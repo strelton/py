@@ -1,8 +1,15 @@
+import email.utils
 import os
 import platform
+import socket
+import ssl
 import sys
 import sysconfig
 import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Optional
@@ -102,6 +109,10 @@ def run_doctor(
                 "writable": os.access(queue, os.W_OK),
                 "mode": oct(queue.stat().st_mode & 0o777),
             }
+        if active.connection is not None:
+            checks["network"] = probe_network(active.connection)
+            checks["tls_inspection"] = probe_tls(active.connection)
+            checks["clock_skew"] = probe_clock(active.connection)
     except Exception as exc:
         checks["config_error"] = type(exc).__name__
 
@@ -116,11 +127,76 @@ def run_doctor(
         issues.append("multiple strelton package copies")
     if checks["queue_dir"] and not checks["queue_dir"].get("writable"):
         issues.append("queue directory is not writable")
+    tls = checks.get("tls_inspection")
+    if isinstance(tls, dict) and tls.get("status") == "invalid":
+        issues.append("TLS certificate is invalid")
     return {
         "ok": not issues,
         "issues": issues,
         "checks": checks,
     }
+
+
+def probe_network(connection: Any, timeout: float = 1.0) -> dict[str, Any]:
+    parsed = urllib.parse.urlsplit(connection.origin)
+    host = parsed.hostname or ""
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    if not host:
+        return {"reachable": False, "error": "no host"}
+    started = time.monotonic()
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            latency = (time.monotonic() - started) * 1000.0
+        return {"reachable": True, "latency_ms": round(latency, 1)}
+    except OSError as exc:
+        return {"reachable": False, "error": type(exc).__name__}
+
+
+def probe_tls(connection: Any, timeout: float = 1.0) -> dict[str, Any]:
+    parsed = urllib.parse.urlsplit(connection.origin)
+    if parsed.scheme != "https":
+        return {"status": "not_applicable", "scheme": parsed.scheme or "http"}
+    host = parsed.hostname or ""
+    port = parsed.port or 443
+    context = ssl.create_default_context()
+    try:
+        with (
+            socket.create_connection((host, port), timeout=timeout) as raw,
+            context.wrap_socket(raw, server_hostname=host) as tls,
+        ):
+            certificate = tls.getpeercert()
+        not_after = certificate.get("notAfter") if certificate else None
+        if not isinstance(not_after, str):
+            return {"status": "invalid", "error": "no certificate expiry"}
+        expires = ssl.cert_time_to_seconds(not_after)
+        return {
+            "status": "valid",
+            "expires_in_days": int((expires - time.time()) // 86400),
+        }
+    except ssl.SSLError as exc:
+        return {"status": "invalid", "error": type(exc).__name__}
+    except OSError as exc:
+        return {"status": "unreachable", "error": type(exc).__name__}
+
+
+def probe_clock(connection: Any, timeout: float = 1.0) -> dict[str, Any]:
+    parsed = urllib.parse.urlsplit(connection.origin)
+    url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, "/", "", ""))
+    request = urllib.request.Request(url, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            header = response.headers.get("Date")
+    except urllib.error.HTTPError as exc:
+        header = exc.headers.get("Date")
+    except Exception as exc:
+        return {"status": "not_measured", "error": type(exc).__name__}
+    if not header:
+        return {"status": "not_measured", "error": "no Date header"}
+    try:
+        remote = email.utils.parsedate_to_datetime(header).timestamp()
+    except (TypeError, ValueError):
+        return {"status": "not_measured", "error": "bad Date header"}
+    return {"status": "measured", "skew_seconds": round(time.time() - remote, 1)}
 
 
 def _duplicate_sdk() -> list[str]:
@@ -168,4 +244,4 @@ def _truthy(value: Optional[str]) -> bool:
     return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
-__all__ = ["run_doctor"]
+__all__ = ["probe_clock", "probe_network", "probe_tls", "run_doctor"]

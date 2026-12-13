@@ -2,13 +2,21 @@ import contextlib
 import io
 import json
 import os
+import ssl
+import subprocess
 import sys
 import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+from ingest.simulator import IngestServer
 
 from strelton import cli
 from strelton.config import Config
-from strelton.doctor import run_doctor
+from strelton.doctor import probe_tls, run_doctor
 from strelton.manifest import data_manifest
 
 KEY = "bra_test_" + "d" * 24
@@ -45,6 +53,82 @@ def main() -> int:
     )
     outdated = run_doctor(env={**env, "STRELTON_LATEST_VERSION": "99.0.0"})
     checks["outdated"] = outdated["checks"]["outdated_sdk"] == "outdated"
+    checks["network_down"] = report["checks"]["network"]["reachable"] is False
+
+    local = IngestServer().start()
+    try:
+        live = run_doctor(
+            env={
+                "STRELTON_DSN": (
+                    f"http://bra_test_{'d' * 24}@127.0.0.1:{local.port}/demo"
+                ),
+                "STRELTON_ENVIRONMENT": "staging",
+            }
+        )
+        checks["network_up"] = (
+            live["checks"]["network"]["reachable"] is True
+            and live["checks"]["network"]["latency_ms"] >= 0
+        )
+        checks["clock"] = (
+            live["checks"]["clock_skew"]["status"] == "measured"
+            and abs(live["checks"]["clock_skew"]["skew_seconds"]) < 30
+        )
+        checks["tls_http"] = (
+            live["checks"]["tls_inspection"]["status"] == "not_applicable"
+        )
+    finally:
+        local.stop()
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        key = root / "key.pem"
+        cert = root / "cert.pem"
+        subprocess.run(
+            [
+                "openssl",
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-keyout",
+                str(key),
+                "-out",
+                str(cert),
+                "-days",
+                "1",
+                "-subj",
+                "/CN=localhost",
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+        class QuietHandler(BaseHTTPRequestHandler):
+            def do_HEAD(self) -> None:
+                self.send_response(200)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            def log_message(self, fmt: str, *args: Any) -> None:
+                return
+
+        tls_server = ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key)
+        tls_server.socket = context.wrap_socket(tls_server.socket, server_side=True)
+        thread = threading.Thread(target=tls_server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            result = probe_tls(
+                SimpleNamespace(
+                    origin=f"https://127.0.0.1:{tls_server.server_port}"
+                )
+            )
+        finally:
+            tls_server.shutdown()
+            tls_server.server_close()
+        checks["tls_invalid"] = result["status"] == "invalid"
 
     with tempfile.TemporaryDirectory() as directory:
         fake = Path(directory) / "strelton"

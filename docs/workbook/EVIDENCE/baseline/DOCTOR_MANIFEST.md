@@ -36,9 +36,12 @@ Success: no issues found in 39 source files
 - Manifest lists capabilities, enabled state, collection and non-collection statements, and privacy defaults.
 - Tracing, profiling and performance enablement follows configuration.
 - The CLI `manifest` and `doctor` commands return JSON without the key.
+- Network reachability is measured against an unreachable port and a live local ingest server.
+- Clock skew is measured from the ingest `Date` header and stays within 30 seconds.
+- TLS inspection reports `not_applicable` for HTTP and `invalid` for a self-signed certificate.
 
 ## Not proven
 
-- Network reachability, TLS inspection and clock skew are reported as `not_measured`; no live probe ran.
 - Real framework detection was only exercised with the modules loaded in the drill process.
 - Outdated detection depends on an externally supplied latest version.
+- Production TLS chain and expiry were not contacted; the invalid path is covered locally.

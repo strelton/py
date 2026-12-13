@@ -18,6 +18,7 @@ from .drills import (
     explain_inventory,
     facade,
     filters,
+    frameworks,
     health,
     hello,
     ingest_fault_500,
@@ -225,6 +226,11 @@ REGISTRY = {
         "filters",
         "Ignore lists, control-flow policy, bounded dedupe and counted suppression",
         filters,
+    ),
+    "frameworks": Drill(
+        "frameworks",
+        "Litestar, Quart, Sanic, Falcon, Bottle, Pyramid, Tornado and aiohttp adapters",
+        frameworks,
     ),
 }
 

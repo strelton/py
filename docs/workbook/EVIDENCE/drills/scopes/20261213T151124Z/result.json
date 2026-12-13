@@ -1,0 +1,22 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/scopes_drill.py"
+  },
+  "details": "",
+  "drill_id": "scopes",
+  "duration_ms": 133.86814599653007,
+  "invariants": {
+    "async": true,
+    "current": true,
+    "global": true,
+    "global_copy": true,
+    "isolation": true,
+    "isolation_current": true,
+    "nested": true,
+    "removed": true,
+    "restored": true,
+    "thread_isolated": true,
+    "thread_propagated": true
+  },
+  "passed": true
+}

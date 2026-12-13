@@ -56,6 +56,8 @@ Event explanation and import/dependency inventory live in `strelton.explain` and
 
 Scheduler adapters and catch-up policy live in `strelton.schedulers`. Verify with the `schedulers` drill.
 
+Additional framework adapters live in `strelton.frameworks`. Verify with the `frameworks` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

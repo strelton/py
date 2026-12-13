@@ -180,7 +180,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | Wave | Report | Status |
 |---|---|---|
-| PW0 | `docs/workbook/CHECKPOINT-PW0.md` | pending wave exit |
+| PW0–PW10 | `docs/workbook/FINAL-REPORT.md` | complete; release activities listed in the final report |
 
 ## Open owner questions
 

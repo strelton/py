@@ -182,3 +182,5 @@ def crashfiles() -> DrillResult:
     return _json_drill("crashfiles", "crashfiles_drill.py")
 def db() -> DrillResult:
     return _json_drill("db", "db_drill.py")
+def concurrency() -> DrillResult:
+    return _json_drill("concurrency", "concurrency_drill.py")

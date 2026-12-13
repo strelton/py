@@ -53,3 +53,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0028](../adr/0028-sessions.md) | Sessions and release health inputs | accepted | 2026-12-13 |
 | [0029](../adr/0029-crash-files.md) | faulthandler crash files | accepted | 2026-12-13 |
 | [0030](../adr/0030-database-spans.md) | Database spans and statement sanitisation | accepted | 2026-12-13 |
+| [0031](../adr/0031-concurrency-free-threaded.md) | Concurrency and free-threaded interpreter support | accepted | 2026-12-13 |

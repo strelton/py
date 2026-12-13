@@ -42,6 +42,8 @@ Crash files live in `strelton.crashfiles`: faulthandler enablement, bounded cras
 
 Database spans live in `strelton.db`: sanitised statements, fingerprints, DB-API/asyncpg/SQLAlchemy/Django/pymongo/redis adapters. Verify with the `db` drill.
 
+Concurrency facts and stress helpers live in `strelton.concurrency`. The `concurrency` drill passes on the GIL build; free-threaded execution is still unproven in this sandbox.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

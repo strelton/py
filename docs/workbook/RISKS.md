@@ -74,3 +74,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R69 | Crash files contain local frame paths | med | low | Raw text is bounded and redacted in delivery; no locals are written | open |
 | R70 | SQL sanitiser is heuristic and can miss unusual dialect literals | high | med | Parameters are never captured; bounded output; dedicated sanitisation drill | open |
 | R71 | SQLAlchemy and Django integrations are opt-in and need framework hooks | med | low | Explicit adapters and documented installation; sqlite and generic DB-API paths drilled | open |
+| R72 | Free-threaded build is unavailable in the sandbox | high | high | Detection and explicit locks implemented; concurrency drill passes on GIL build; owner must run on a free-threaded build | open |
+| R73 | Bounded thread stress cannot prove absence of every race | med | med | Exact-count and timeout checks; long soak and race detector still required | open |

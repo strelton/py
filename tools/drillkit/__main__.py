@@ -5,6 +5,7 @@ from pathlib import Path
 from .drills import (
     breadcrumbs,
     cli,
+    concurrency,
     config,
     connection,
     consent,
@@ -118,6 +119,11 @@ REGISTRY = {
         "db",
         "Database spans, sanitised statements and client adapters",
         db,
+    ),
+    "concurrency": Drill(
+        "concurrency",
+        "Free-threaded facts and concurrent event, metric and log stress",
+        concurrency,
     ),
     "reloader": Drill(
         "reloader",

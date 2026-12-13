@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/loopwatch_drill.py"
+  },
+  "details": "",
+  "drill_id": "loopwatch",
+  "duration_ms": 126.65372099581873,
+  "invariants": {
+    "invalid": true,
+    "limit": true,
+    "no_stall": true,
+    "reset": true,
+    "stall": true,
+    "summary": true,
+    "thread": true
+  },
+  "passed": true
+}

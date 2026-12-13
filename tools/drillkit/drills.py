@@ -206,6 +206,8 @@ def memory() -> DrillResult:
     return _json_drill("memory", "memory_drill.py")
 def sessions() -> DrillResult:
     return _json_drill("sessions", "sessions_drill.py")
+def soak() -> DrillResult:
+    return _json_drill("soak", "soak_drill.py")
 def crashfiles() -> DrillResult:
     return _json_drill("crashfiles", "crashfiles_drill.py")
 def db() -> DrillResult:

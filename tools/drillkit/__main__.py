@@ -50,6 +50,7 @@ from .drills import (
     scopes,
     serverless,
     sessions,
+    soak,
     source_context,
     stack_capture,
     tracing,
@@ -166,6 +167,11 @@ REGISTRY = {
         "sessions",
         "Request and process sessions, crash markers, sampling and consent",
         sessions,
+    ),
+    "soak": Drill(
+        "soak",
+        "Bounded randomized soak of the durable queue with fault recovery",
+        soak,
     ),
     "crashfiles": Drill(
         "crashfiles",

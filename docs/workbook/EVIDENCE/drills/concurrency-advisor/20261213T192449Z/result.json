@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/concurrency_advisor_drill.py"
+  },
+  "details": "",
+  "drill_id": "concurrency-advisor",
+  "duration_ms": 58.280949997424614,
+  "invariants": {
+    "advisory": true,
+    "confidence": true,
+    "healthy": true,
+    "over_provisioned": true,
+    "pool": true,
+    "pool_suggested": true,
+    "worker_suggested": true,
+    "workers": true
+  },
+  "passed": true
+}

@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/ai_signals_drill.py"
+  },
+  "details": "",
+  "drill_id": "ai-signals",
+  "duration_ms": 116.85969099926297,
+  "invariants": {
+    "evaluation": true,
+    "evaluation_event": true,
+    "invalid": true,
+    "prompt": true,
+    "prompt_privacy": true,
+    "reset": true,
+    "resilience": true,
+    "resilience_event": true
+  },
+  "passed": true
+}

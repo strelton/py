@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.5.3] - 2026-12-13
+
+### Added
+
+- Databricks, SageMaker, Vertex AI and Azure ML job detection and wrappers.
+  Summaries cover driver flag, task, worker, stage and record counts, failures,
+  status and duration. Environment values, hyperparameters and data are never
+  included.
+- `ml-jobs` drill covering detection, wrappers, failure paths and privacy.
+
 ## [0.5.2] - 2026-12-13
 
 ### Added
@@ -264,6 +274,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.5.3]: https://github.com/strelton/py/releases/tag/v0.5.3
 [0.5.2]: https://github.com/strelton/py/releases/tag/v0.5.2
 [0.5.1]: https://github.com/strelton/py/releases/tag/v0.5.1
 [0.5.0]: https://github.com/strelton/py/releases/tag/v0.5.0

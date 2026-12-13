@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/perf_drill.py"
+  },
+  "details": "",
+  "drill_id": "perf",
+  "duration_ms": 8017.148114995507,
+  "invariants": {
+    "D-PRF-007": true,
+    "D-PRF-008": true,
+    "D-PRF-009": true,
+    "D-PRF-010": true,
+    "D-PRF-011": true,
+    "cold_start": true,
+    "cpu_bound": true,
+    "queue_1000": true,
+    "stall_detection": true
+  },
+  "passed": true
+}

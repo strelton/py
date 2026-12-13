@@ -168,6 +168,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-121 | PW8 GUI framework exception hooks with metadata-only privacy (PW8 GUI scope) | done | `integrations/gui.py`, `tools/drills/gui_frameworks_drill.py`, `docs/adr/0079-gui-and-remote-profile.md` |
 | P-122 | PW8 host-agent out-of-process profiling with approval and stack-only results (PCAP-P10) | done | `observability/remote_profile.py`, `tools/drills/remote_profile_drill.py`, `docs/adr/0079-gui-and-remote-profile.md` |
 
+| P-123 | PW8 Databricks, SageMaker, Vertex AI and Azure ML job wrappers with counts only (PCAP-J12, PW8) | done | `runtime/ml_jobs.py`, `tools/drills/ml_jobs_drill.py`, `docs/adr/0080-cloud-ml-jobs.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

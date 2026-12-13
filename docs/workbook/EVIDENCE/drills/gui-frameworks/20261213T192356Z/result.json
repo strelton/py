@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/gui_frameworks_drill.py"
+  },
+  "details": "",
+  "drill_id": "gui-frameworks",
+  "duration_ms": 57.65799000073457,
+  "invariants": {
+    "detect": true,
+    "invalid": true,
+    "privacy": true,
+    "qt": true,
+    "stack": true,
+    "tkinter": true
+  },
+  "passed": true
+}

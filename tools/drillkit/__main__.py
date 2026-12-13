@@ -63,6 +63,7 @@ from .drills import (
     mcp,
     memory,
     metrics,
+    ml_jobs,
     ml_runtime,
     model_serving,
     n_plus_one,
@@ -621,6 +622,11 @@ REGISTRY = {
         "remote-profile",
         "Host-agent out-of-process sampling with approval and stack-only results",
         remote_profile,
+    ),
+    "ml-jobs": Drill(
+        "ml-jobs",
+        "Databricks, SageMaker, Vertex and Azure ML job counts and durations",
+        ml_jobs,
     ),
     "batch": Drill(
         "batch",

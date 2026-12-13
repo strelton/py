@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/performance_loop_drill.py"
+  },
+  "details": "",
+  "drill_id": "performance-loop",
+  "duration_ms": 188.051812001504,
+  "invariants": {
+    "D-LOOP-001": true,
+    "D-LOOP-002": true,
+    "D-LOOP-003": true,
+    "D-LOOP-004": true,
+    "D-LOOP-005": true,
+    "D-LOOP-006": true,
+    "D-LOOP-007": true,
+    "D-LOOP-008": true,
+    "explain": true,
+    "invalid": true,
+    "none": true,
+    "ranking": true,
+    "shape": true
+  },
+  "passed": true
+}

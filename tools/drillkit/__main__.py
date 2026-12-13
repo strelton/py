@@ -25,6 +25,7 @@ from .drills import (
     contract,
     crashfiles,
     data_apps,
+    data_jobs,
     db,
     db_advisor,
     dependency_audit,
@@ -585,6 +586,11 @@ REGISTRY = {
         "ml-runtime",
         "PyTorch, TensorFlow and JAX runtime facts without importing them",
         ml_runtime,
+    ),
+    "data-jobs": Drill(
+        "data-jobs",
+        "pandas, polars, Dask, Ray and Spark counts without data contents",
+        data_jobs,
     ),
     "batch": Drill(
         "batch",

@@ -130,3 +130,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R125 | Prompt signal counting retains prompt text or evaluation data grows unbounded | high | low | Local phrase matching only, count-only events, bounded evaluation deque and resilience attempts, leak check in drill | open |
 | R126 | Vector payloads or ML tensors leak through telemetry | high | low | Count-only vector spans, content-free events, import-free runtime detection, byte summaries for OOM, leak checks in drills | open |
 | R127 | Supply-chain checks read package files or trust unsigned names | med | low | Metadata-only scan, injected trusted list, no file contents, bounded findings, heuristic warnings | open |
+| R128 | Data operation or job telemetry retains rows, schemas or payloads | high | low | Count-only events, opt-in sampling, row counts from result size, bounded retention, privacy checks in drill | open |

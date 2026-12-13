@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.5.0] - 2026-12-13
+
+### Added
+
+- Data-operation timing summaries for pandas and polars with opt-in sampling.
+  Records library, operation, duration, row count and status only.
+- `instrument_data_operation` decorator with synchronous and asynchronous
+  support and bounded retention.
+- Spark, Ray and Dask job summaries for tasks, stages, partitions, records,
+  failures, status and duration. Counts only; no data contents.
+- `data-jobs` drill covering sampling, row counts, asynchronous calls, job
+  counters, exception accounting, privacy and bounds.
+- Compatibility re-export for `strelton.data_jobs`.
+
 ## [0.4.9] - 2026-12-13
 
 ### Added
@@ -220,6 +234,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.5.0]: https://github.com/strelton/py/releases/tag/v0.5.0
 [0.4.9]: https://github.com/strelton/py/releases/tag/v0.4.9
 [0.4.8]: https://github.com/strelton/py/releases/tag/v0.4.8
 [0.4.7]: https://github.com/strelton/py/releases/tag/v0.4.7

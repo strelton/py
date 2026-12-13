@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/data_apps_drill.py"
+  },
+  "details": "",
+  "drill_id": "data-apps",
+  "duration_ms": 157.0497670036275,
+  "invariants": {
+    "callback": true,
+    "callback_event": true,
+    "data_span": true,
+    "gradio": true,
+    "middleware": true,
+    "nicegui": true,
+    "panel": true,
+    "reflex": true,
+    "scrapy": true,
+    "scrapy_error": true,
+    "shiny": true,
+    "streamlit": true
+  },
+  "passed": true
+}

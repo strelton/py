@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/worker_health_drill.py"
+  },
+  "details": "",
+  "drill_id": "worker-health",
+  "duration_ms": 48.926611998467706,
+  "invariants": {
+    "counts": true,
+    "degraded": true,
+    "initial": true,
+    "no_payload": true,
+    "unhealthy": true
+  },
+  "passed": true
+}

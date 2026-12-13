@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 --with=django --with=flask --with=fastapi --with=starlette --with=httpx python /workspace/project/tools/drills/framework_integrations_drill.py"
+  },
+  "details": "[2026-12-13 19:03:11,297] ERROR in app: Exception on /flask-fail [GET]\nTraceback (most recent call last):\n  File \"/home/openhands/.cache/uv/archive-v0/iChBodyQ8VU9-7dn/lib/python3.13/site-packages/flask/app.py\", line 1511, in wsgi_app\n    response = self.full_dispatch_request()\n  File \"/home/openhands/.cache/uv/archive-v0/iChBodyQ8VU9-7dn/lib/python3.13/site-packages/flask/app.py\", line 919, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n  File \"/home/openhands/.cache/uv/archive-v0/iChBodyQ8VU9-7dn/lib/python3.13/site-packages/flask/app.py\", line 917, in full_dispatch_request\n    rv = self.dispatch_request()\n  File \"/home/openhands/.cache/uv/archive-v0/iChBodyQ8VU9-7dn/lib/python3.13/site-packages/flask/app.py\", line 902, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/workspace/project/tools/drills/framework_integrations_drill.py\", line 188, in fail\n    raise RuntimeError(\"flask boom\")\nRuntimeError: flask boom",
+  "drill_id": "framework-integrations",
+  "duration_ms": 735.7221510028467,
+  "invariants": {
+    "asgi_fastapi": true,
+    "asgi_starlette": true,
+    "error": true,
+    "events": true,
+    "helpers": true,
+    "real_django": true,
+    "real_events": true,
+    "real_fastapi": true,
+    "real_flask": true,
+    "real_starlette": true,
+    "registry": true,
+    "wsgi_django": true,
+    "wsgi_flask": true
+  },
+  "passed": true
+}

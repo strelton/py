@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.4.9"
+CORE_VERSION = "0.5.0"
 
 
 def _json_drill(
@@ -459,3 +459,7 @@ def ml_runtime() -> DrillResult:
 
 def supply_chain() -> DrillResult:
     return _json_drill("supply-chain", "supply_chain_drill.py")
+
+
+def data_jobs() -> DrillResult:
+    return _json_drill("data-jobs", "data_jobs_drill.py")

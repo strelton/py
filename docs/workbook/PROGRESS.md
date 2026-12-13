@@ -157,6 +157,9 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-114 | PW7 supply-chain metadata checks for duplicates, typosquats and unowned entries (PCAP-X08) | done | `ops/supply_chain.py`, `tools/drills/supply_chain_drill.py`, `docs/adr/0075-supply-chain-checks.md` |
 
+| P-115 | PW7 pandas and polars operation timing with sampling and no data contents (PCAP-D11) | done | `runtime/data_jobs.py`, `tools/drills/data_jobs_drill.py`, `docs/adr/0076-data-jobs.md` |
+| P-116 | PW7 Spark and Ray job wrappers with driver and task counts only (PCAP-J12) | done | `runtime/data_jobs.py`, `tools/drills/data_jobs_drill.py`, `docs/adr/0076-data-jobs.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

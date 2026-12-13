@@ -49,6 +49,7 @@ def curated_files() -> list[Path]:
         WORKBOOK / "SCORECARD.md",
     ]
     paths.extend(sorted((ROOT / "docs" / "adr").glob("*.md")))
+    paths.extend(sorted((ROOT / "docs" / "reference").glob("*.md")))
     paths.extend(sorted((ROOT / "docs" / "release").glob("*")))
     paths.extend(sorted((WORKBOOK / "EVIDENCE" / "baseline").rglob("*.md")))
     paths.extend(sorted((WORKBOOK / "EVIDENCE" / "comparison").rglob("*.md")))

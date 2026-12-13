@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/process_drill.py"
+  },
+  "details": "",
+  "drill_id": "process-model",
+  "duration_ms": 66.92087100236677,
+  "invariants": {
+    "fork_callback": true,
+    "fork_pid": true,
+    "fork_process_id": true,
+    "fork_sequence": true,
+    "model": true,
+    "pid": true,
+    "process_id": true,
+    "refreshed": true,
+    "sequence": true
+  },
+  "passed": true
+}

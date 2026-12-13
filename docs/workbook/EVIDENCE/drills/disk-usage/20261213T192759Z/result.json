@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/disk_usage_drill.py"
+  },
+  "details": "",
+  "drill_id": "disk-usage",
+  "duration_ms": 58.14479100081371,
+  "invariants": {
+    "bounded": true,
+    "bytes": true,
+    "directories": true,
+    "disk": true,
+    "files": true,
+    "many": true,
+    "missing": true,
+    "no_content": true,
+    "symlink": true
+  },
+  "passed": true
+}

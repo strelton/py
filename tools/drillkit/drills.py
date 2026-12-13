@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.5.3"
+CORE_VERSION = "0.5.4"
 
 
 def _json_drill(
@@ -487,3 +487,7 @@ def remote_profile() -> DrillResult:
 
 def ml_jobs() -> DrillResult:
     return _json_drill("ml-jobs", "ml_jobs_drill.py")
+
+
+def constrained_runtime() -> DrillResult:
+    return _json_drill("constrained-runtime", "constrained_runtime_drill.py")

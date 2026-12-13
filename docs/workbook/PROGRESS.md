@@ -170,6 +170,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-123 | PW8 Databricks, SageMaker, Vertex AI and Azure ML job wrappers with counts only (PCAP-J12, PW8) | done | `runtime/ml_jobs.py`, `tools/drills/ml_jobs_drill.py`, `docs/adr/0080-cloud-ml-jobs.md` |
 
+| P-124 | PW9 Pyodide and Cloudflare Workers constrained runtime with fetch delivery (PCAP-D12, PW9) | done | `runtime/constrained.py`, `tools/drills/constrained_runtime_drill.py`, `docs/adr/0081-constrained-runtimes.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

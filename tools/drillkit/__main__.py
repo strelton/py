@@ -21,6 +21,7 @@ from .drills import (
     config,
     connection,
     consent,
+    constrained_runtime,
     continuous_profile,
     contract,
     crashfiles,
@@ -627,6 +628,11 @@ REGISTRY = {
         "ml-jobs",
         "Databricks, SageMaker, Vertex and Azure ML job counts and durations",
         ml_jobs,
+    ),
+    "constrained-runtime": Drill(
+        "constrained-runtime",
+        "Pyodide and Cloudflare Workers detection with fetch delivery",
+        constrained_runtime,
     ),
     "batch": Drill(
         "batch",

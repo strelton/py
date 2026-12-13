@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.5.4] - 2026-12-13
+
+### Added
+
+- Pyodide and Cloudflare Python Workers detection as constrained runtimes with
+  no threads, sockets, subprocesses or filesystem access.
+- `FetchTransport` for host-runtime `fetch` delivery with bounded bodies,
+  optional retries and sent/failed/dropped counters.
+- `constrained-runtime` drill covering detection, delivery, failures, body caps
+  and capability reporting.
+
 ## [0.5.3] - 2026-12-13
 
 ### Added
@@ -274,6 +285,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.5.4]: https://github.com/strelton/py/releases/tag/v0.5.4
 [0.5.3]: https://github.com/strelton/py/releases/tag/v0.5.3
 [0.5.2]: https://github.com/strelton/py/releases/tag/v0.5.2
 [0.5.1]: https://github.com/strelton/py/releases/tag/v0.5.1

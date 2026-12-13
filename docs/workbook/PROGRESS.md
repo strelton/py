@@ -1,0 +1,39 @@
+# PROGRESS — BRASIER-PY
+
+Workbook: `BRASIER_PY_ULTIMATE_SDK_WORKBOOK.txt`
+Permanent rules: `agent.md` (overrides `AGENTS.md` where they conflict).
+
+Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
+
+## Bootstrap (outside workbook waves)
+
+| Item | Description | Status | Evidence |
+|---|---|---|---|
+| B-001 | Local secret manager (`tools/secret_manager.py`), GitHub token injected | done | `.secrets/` (git-ignored, 0600) |
+
+## Wave PW0 — Discovery and foundations
+
+| Item | Description | Status | Evidence |
+|---|---|---|---|
+| P-001 | `agent.md` with R-1..R-15; pointer in `AGENTS.md`; commit first | done | `agent.md`, `AGENTS.md` |
+| P-002 | Ledgers and `docs/workbook` structure | done | `docs/workbook/` |
+| P-003 | Discovery of section 1.1 recorded in `EVIDENCE/baseline/` | done | `docs/workbook/EVIDENCE/baseline/` |
+| P-004 | ADRs for repository layout and tooling | todo | `docs/adr/` |
+| P-005 | Conformance tool (tokenize-based) as first gate | todo | |
+| P-006 | Drill-kit (runner, evidence writer, venv sandboxes, canary, probes) | todo | |
+| P-007 | Fault ingest simulator + Python adapter | todo | |
+| P-008 | Build Sentry Python packages for baseline | blocked | Sentry clone absent |
+| P-009 | Scorecard generator + capability counter | todo | |
+| P-010 | Cloud requests in `CLOUD-REQUESTS.md`; align key model | in_progress | `CLOUD-REQUESTS.md` |
+| P-011 | Shared conformance vector pack wired into a drill | blocked | vector pack absent |
+| P-012 | Trusted publishing config + release dry run; PyPI name list | todo | |
+
+## Checkpoints
+
+| Wave | Report | Status |
+|---|---|---|
+| PW0 | `docs/workbook/CHECKPOINT-PW0.md` | pending wave exit |
+
+## Open owner questions
+
+See `docs/workbook/DECISIONS.md` and workbook section 1.4 (Q-P1..Q-P11).

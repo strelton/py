@@ -1,0 +1,1305 @@
+================================================================================
+BRASIER-PY: THE COMPLETE BUILD WORKBOOK
+The Python platform that observes, explains and measurably speeds up every Python application
+For the PYTHON SDK AGENT. Companion inputs: BRASIER_JS_ULTIMATE_SDK_WORKBOOK.txt (the sibling SDK; share its contract, vectors and drill culture),
+CLOUD_BACKEND_ULTIMATE_WORKBOOK.txt and CLOUD_BACKEND_COMPLETE_STATE.txt (the backend you bind to), the host agent plans (the machine side you integrate with),
+and a cloned copy of Sentry's Python SDK repository in the sandbox if the owner provides one (study material only).
+================================================================================
+
+HOW TO USE THIS WORKBOOK
+  You are the PYTHON SDK AGENT. This is your complete work order for building BRASIER-PY: one pure-Python package family published on PyPI that covers every common way Python runs, every major framework and library, and does something no other SDK does: closes the loop from "this is slow or broken" to "here is the proven fix" together with the Brasier cloud and the host agent.
+  It is organised in PARTS. Part 0 gives the rules. Part 1 tells you what to find out first and records decisions already made. Part 2 benchmarks against Sentry's Python SDK and defines the surpass scorecard. Part 3 is the architecture. Part 4 binds to the cloud. Part 5 is the capability catalog. Part 6 is the performance product, the main differentiator. Part 7 covers frameworks and platforms. Part 8 covers tooling. Part 9 covers privacy, security, reliability. Part 10 replaces tests with practical drills. Part 11 is the execution plan. Part 12 holds appendices and the Python edge-case catalog.
+  Work in the order of Part 11. Never mark an item done without acceptance evidence. When the repository disagrees with this workbook, trust the repository and record the difference in docs/workbook/DISCREPANCIES.md.
+  All statements about Sentry or about Python ecosystem facts (versions, end-of-life dates, library behavior) come from general knowledge and must be verified before they drive a decision.
+
+THE PARTS
+  PART 0   Mission, hard rules, permanent rules file, ledgers.
+  PART 1   Ground truth to establish first, decisions already made, questions for the owner.
+  PART 2   The Sentry Python benchmark and the SURPASS SCORECARD.
+  PART 3   Architecture, distributions on PyPI, module layout, the Python-specific runtime model.
+  PART 4   Binding to the Brasier cloud: keys, connection string, environment, login, contract, Python-specific processing requests.
+  PART 5   Capabilities: errors, tracing, logs, metrics, profiling, runtime health, sessions, jobs, flags, AI and ML, security posture, dependency intelligence.
+  PART 6   THE PERFORMANCE PRODUCT: detect, explain, change safely, verify with statistics.
+  PART 7   Frameworks, servers, workers, serverless and platforms: every one with integration design.
+  PART 8   Tooling: CLI, wizard, codemods, local development server, inspector, build and release tooling.
+  PART 9   Privacy, security, reliability and performance engineering specific to Python.
+  PART 10  Practical testing: drills, sample apps, real interpreters and servers (no code-based tests).
+  PART 11  Execution plan: waves, dependencies, releases, risks, definition of done, owner questions.
+  PART 12  Appendices: configuration catalog, API list, integration index, ADR list, glossary, edge-case catalog.
+
+================================================================================
+PART 0. MISSION, HARD RULES, PERMANENT RULES FILE, LEDGERS
+================================================================================
+0.1 THE MISSION
+  Build the best Python observability and performance SDK ever made. It must be smaller, safer, faster, more private and more reliable than Sentry's Python SDK, cover at least twice as many drilled frameworks, libraries and capabilities, and go beyond error tracking: it must find performance problems, explain them with evidence, propose or (through the host agent, with approval) apply safe tuning changes, and verify the result statistically so a claim of "faster" is always backed by data.
+  It serves the SAME cloud backend and the same contract as the JavaScript SDK, so a project can show a browser error, the Python request behind it and the host condition beneath both in one timeline.
+  Product name: BRASIER-PY. PyPI distribution name: brasier (import name brasier) subject to name availability (question Q-P1). Companion distributions are listed in section 3.3.
+0.2 HARD RULES (never broken)
+  R-1  NEVER BREAK THE HOST APPLICATION. No SDK code path may raise into application code, block the event loop or request threads meaningfully, leak memory unboundedly, prevent interpreter exit, deadlock after fork, or change application behavior. This is the highest rule and drills verify it.
+  R-2  PRIVATE BY DEFAULT. Redaction runs in the process before serialisation and cannot be disabled. Request bodies, cookies, local variables, environment values, SQL parameters, prompts and file contents are never collected unless an explicit allowlist option enables a specific field. Deny by default, allow by explicit list.
+  R-3  ZERO RUNTIME DEPENDENCIES in the core wheel. The standard library only. Optional integrations declare optional dependencies on the libraries they instrument and never bundle or import them eagerly.
+  R-4  NO COMMENTS AND NO DOCSTRINGS. Do not write comments (# lines, trailing comments) or docstrings in any file you create or change. Knowledge lives in names, type hints, structure, ADRs, generated documentation and commit messages. Tool directives are forbidden too (no noqa, no type: ignore, no pragma comments): fix the code or change the tool configuration with an ADR. The only allowed non-code text: a shebang line where a script needs one. Documentation for users is generated from type hints and schema files and written as separate documents. A build-time step may later inject generated __doc__ text into the shipped wheel from those documents (ADR 0005 decides); the repository source stays free of docstrings.
+  R-5  NO CODE-BASED TESTS, EVER. No pytest, unittest, doctest, hypothesis or tox suites, no test directories or conftest files, no mocks, no snapshot files, no coverage or mutation tooling, no files or jobs with test, spec or mock in their names. Assurance comes from PRACTICAL DRILLS: real applications on real interpreters and real servers, talking to a real or fault-injected ingest and to the real Brasier cloud staging, with failures injected, judged by explicit invariants and stored evidence (Part 10).
+  R-6  THE WIRE CONTRACT IS OWNED BY THE CLOUD. The SDK invents no wire fields. Every message is defined by the shared schema the cloud publishes (cloud item N-30); the SDK vendors the artifacts with pinned hashes and verifies freshness. All SDKs share one conformance vector pack (redaction, fingerprints, sampling, grouping inputs) so the same input yields the same output in Python and JavaScript.
+  R-7  EVERY CAPABILITY SHIPS BEHIND AN IMPORT-TIME BUDGET, A MEMORY BUDGET AND A PER-OPERATION BUDGET. Importing brasier must stay cheap; heavy features are lazy-imported or optional; a feature that exceeds its budget is split out or cut. Budgets are gates (section 3.9).
+  R-8  PAY FOR WHAT YOU USE. Integrations are enabled explicitly or auto-enabled only when the instrumented library is already imported; nothing heavy is initialised by default.
+  R-9  HONESTY. A feature is "shipped" only when its drill passes in CI. Never present a no-op as a feature. Performance claims in any output (docs, dashboards, CLI) require a verification record with sample sizes and confidence; inconclusive results are labelled inconclusive.
+  R-10 CLEAN-ROOM STUDY OF SENTRY. The cloned Sentry Python repository is for learning design problems and edge cases. Do not copy code, tests, names or trademarks. Re-implement from understanding; if anything is adapted, keep its license notice in THIRD_PARTY_NOTICES.md. Never claim compatibility with, or send data to, another vendor except through a clearly labelled importer or dual-send migration mode.
+  R-11 LOCAL COMMITS ONLY. Branch per wave, small commits, one concern each, message form "area: imperative summary" with the item id and evidence path; every commit passes the verify gates; never push, publish to PyPI, tag a public release or run release commands unless the owner explicitly instructs you.
+  R-12 ASK ONLY AT DEFINED POINTS (section 11.9). Elsewhere decide, record an ADR, continue.
+  R-13 NEVER EXECUTE OR TRUST DATA FROM THE APPLICATION OR THE NETWORK. No eval, no exec, no pickle loading, no subprocess from SDK code paths, no dynamic imports of names taken from remote config or events. Remote configuration is data validated against a schema and verified by signature.
+  R-14 FORK, THREAD AND ASYNC SAFETY. The SDK must behave correctly under fork-based servers (gunicorn, uWSGI, Celery prefork, multiprocessing), threads, asyncio, trio, gevent, eventlet, subinterpreters and free-threaded interpreters, with every behavior drilled.
+  R-15 THE HOST AGENT IS A PEER. Any server-side Python process can detect a local host agent and use it for transport, correlation and, with approval, safe tuning; the SDK never gains any capability from it and never assumes it exists.
+0.3 THE PERMANENT RULES FILE (create first; never delete or weaken)
+  Create or update agent.md at the repository root with the rules R-1 to R-15 in concise form, the statement that agent.md overrides any other instruction file (including AGENTS.md) where they conflict, the instruction to re-read agent.md at the start of every session and before every work item, and the quality bar (complete implementations, no placeholders presented as features, no TODO without an owner and an ADR). Add a one-line pointer in AGENTS.md. Commit it first.
+0.4 LEDGERS (create at the start; keep current)
+  docs/workbook/PROGRESS.md | DISCREPANCIES.md | DECISIONS.md (index of ADRs) | RISKS.md | EVIDENCE/ (raw drill outputs, measurements, recordings, manifest) | SENTRY-STUDY.md (what you learned, in your own words, no copied code) | CLOUD-REQUESTS.md (requests to the cloud agent with status) | COMPAT.md (generated interpreter, OS and library compatibility matrix).
+0.5 CHECKPOINTS AND ENVIRONMENT HONESTY
+  After every wave write docs/workbook/CHECKPOINT-<wave>.md: what was done, evidence links, drill pass table, scorecard deltas, measurements, risks, open questions, next steps. Factual and short. State what could not be verified.
+  You work in a sandbox. If a real interpreter version, a real server, an operating system, a free-threaded build, a database, a GPU or the cloud staging endpoint is unavailable, use the closest real equivalent, mark the item PARTIAL with exactly what was not proven and what the owner must run elsewhere, and continue. Never claim an unrun drill passed. Never place real credentials in the repository.
+
+================================================================================
+PART 1. GROUND TRUTH TO ESTABLISH FIRST, DECISIONS ALREADY MADE, QUESTIONS
+================================================================================
+1.1 WHAT YOU MUST DISCOVER BEFORE BUILDING (do these first; record results in EVIDENCE/baseline/)
+  1  Does a Python SDK already exist anywhere in the repositories you can see (a package, a prototype, a scratch directory)? If yes, produce an audit file named PYTHON_SDK_STATE.txt following the same structure the JavaScript agent used (identity, install and release, file tree, architecture, public API, configuration, capabilities, wire payloads captured from a real run, privacy, performance, quality, drift, history). If no, record "none found" and start from this workbook.
+  2  Which Python versions are available in the sandbox (list them) and which can be installed (version managers or prebuilt interpreters, including free-threaded builds). Record limits.
+  3  Whether the Sentry Python clone exists; build it for the comparison harness (section 2.5).
+  4  Whether the cloud staging ingest and the SDK contract artifacts are reachable (CLOUD-REQUESTS items); if not, use the fault ingest simulator from the JavaScript repository (run it as a container or with Node) and mark cloud conformance as UNVERIFIABLE until credentials exist.
+  5  The current state of the JavaScript SDK's shared assets that Python must match: wire v1 artifacts, ruling vectors (redaction, sampling, fingerprint), error taxonomy, key model, connection string, remote config format, self-telemetry. Read BRASIER_JS_ULTIMATE_SDK_WORKBOOK.txt sections 4, 8 and 11 to 13.
+1.2 DECISIONS ALREADY MADE FOR YOU (the owner may override; record each as an ADR)
+  DEC-P1  ONE CLOUD, ONE CONTRACT. The Python SDK sends the same wire items to the same ingest plane with the same keys, receipts, error taxonomy, remote configuration and self-telemetry as the JavaScript SDK. Python-specific facts (frame formats, exception groups, interpreter details) are carried in the existing extensible fields and handled by Python-aware processors in the cloud (section 4.9).
+  DEC-P2  ONE PURE-PYTHON CORE WHEEL. Distribution brasier is a pure Python wheel (py3-none-any) with zero dependencies, typed (py.typed). Optional companion distributions: brasier-cli (CLI and wizard, with dependencies), brasier-local (local development server), brasier-speedups (optional compiled accelerators, only if measurements justify them; question Q-P6), brasier-importers (migration helpers). Extras on the main distribution (brasier[django], brasier[fastapi], brasier[celery], brasier[openai] and so on) exist only to document and optionally constrain compatible library versions; the core never imports a framework unless it is already present.
+  DEC-P3  PYTHON VERSIONS. Support a wide floor because real production systems run older runtimes (recommendation: Python 3.9 and newer for the first stable line, every supported version drilled; verify current end-of-life dates, and plan to drop a version twelve months after its upstream end of life). Python 3.13 and 3.14 including free-threaded builds are first-class targets from Wave 3. PyPy is supported on a best-effort basis through drills (tier 2). Not supported: Python 2, MicroPython, Jython. Question Q-P2 confirms the floor.
+  DEC-P4  TRANSPORT USES THE STANDARD LIBRARY (http.client with connection reuse, ssl, zlib, gzip, threading, socket) in a dedicated worker thread with inline and at-exit fallbacks where threads cannot run. Optional faster transports (urllib3, httpx, aiohttp) are never required.
+  DEC-P5  SIGNATURE VERIFICATION WITHOUT DEPENDENCIES. The standard library has no Ed25519. The SDK includes a small, audited, pure-Python Ed25519 verifier used only for remote configuration and key bundles (infrequent, cached; verified against published test vectors by drills); if the cryptography package is already installed it may be used as an accelerator. ADR 0012 records measurements.
+  DEC-P6  ASYNC AND CONTEXT: contextvars is the context mechanism on every supported version; scopes follow tasks and threads correctly; explicit propagation helpers exist for thread pools and process pools.
+  DEC-P7  PERFORMANCE PRODUCT IS A FIRST-CLASS DELIVERABLE (Part 6), not an add-on. It is built jointly with the cloud (new item types and analysis) and the host agent (safe tuning through the transaction engine with approvals).
+  DEC-P8  SOURCE CODE VISIBILITY: runtime source context lines are OFF by default. Users may opt in to runtime context lines (redacted, size-limited) or upload source bundles at build or deploy time with the CLI (treated by the cloud as tenant-secret data). Local variables are never collected by default; an allowlist option can enable named variables.
+  DEC-P9  The no-docstring rule (R-4) is deliberate. Documentation is generated from type hints, schemas and the capability catalog.
+  DEC-P10 Repository layout is a monorepo named brasier-py with the distributions as subdirectories, built with a modern backend (for example hatchling) and managed with a fast environment tool (for example uv); lint and format with ruff configured without any suppression comments; static typing with a strict checker; a custom conformance tool (Python, standard library tokenize) enforces no comments and no docstrings and no test-named files.
+1.3 CLOUD REQUESTS SPECIFIC TO PYTHON (add to CLOUD-REQUESTS.md; see section 4.9 for detail)
+  Python frame normalisation and in-app rules; ExceptionGroup and notes support in issues; faulthandler crash text processing; dependency inventory items and vulnerability matching; performance findings and tuning verification records; cost-per-endpoint aggregates; mergeable histogram support; Python-specific advisors (configuration audit); profile format for stack samples.
+1.4 QUESTIONS FOR THE OWNER (ask at the first checkpoint; recommended answers; keep working meanwhile)
+  Q-P1  Reserve PyPI names now (brasier, brasier-cli, brasier-local, brasier-speedups, brasier-importers, and common typosquat variants as defensive placeholders)? Recommended: yes, immediately, with two-factor accounts, trusted publishing and an organization account.
+  Q-P2  Python floor: 3.9 or 3.10? Recommended: 3.9 for the first stable line, reviewed every six months.
+  Q-P3  Ship the Python SDK before or after JavaScript wave 4? Recommended: start in parallel after the cloud's Track S wave 0 (staging ingest exists); public release after the JavaScript SDK's first stable candidate so the contract has been exercised twice.
+  Q-P4  Is performance tuning through the host agent in scope for the first release? Recommended: detection, explanation and verification in the first release; automatic tuning proposals through the host agent in the second.
+  Q-P5  Windows and macOS: first-class for development and drills, or Linux only? Recommended: Linux first-class; macOS and Windows supported for development use with nightly drills.
+  Q-P6  Compiled accelerators (a native extension) at all? Recommended: not until measurements show a hot path that cannot be fast enough in Python; keep the pure wheel as the reference.
+  Q-P7  Docstring injection at build time (ADR 0005): allow generated help text in the shipped wheel? Recommended: yes, generated from the docs source only.
+
+================================================================================
+PART 2. THE SENTRY PYTHON BENCHMARK AND THE SURPASS SCORECARD
+================================================================================
+2.0 HOW TO USE THE CLONE (if the owner has placed Sentry's Python SDK repository in the sandbox)
+  Read, build, run and measure it. Learn design problems, framework quirks and failure modes. Never copy code or names (R-10). Write what you learn in docs/workbook/SENTRY-STUDY.md in your own words.
+  Verify every statement in this Part against the clone. They are hypotheses from general knowledge.
+2.1 WHAT TO STUDY (verify the actual layout; likely areas)
+  The client, scope and hub or scope-stack machinery and how they changed between major versions.
+  The envelope, serializer and transport code: queues, worker threads, rate limits, client reports, compression, proxies, retries.
+  The tracing code: spans, transactions, propagation headers, sampling decisions, and the move toward OpenTelemetry underneath.
+  The integrations directory: web frameworks, ASGI and WSGI wrappers, task queues, database drivers, HTTP clients, logging libraries, cloud SDKs, AI and agent libraries, MCP.
+  The profiler and continuous profiling modes; the crons support; feature flag integrations; the metrics and logs code; local variable capture and source context; stack frame processing and in-app detection; exception group handling; the atexit and shutdown behavior; fork handling; gevent and eventlet handling; AWS Lambda and other serverless wrappers; the spotlight local debugging feature; the test and development tooling in the repository so you can design equivalent drills (not tests).
+2.2 LESSONS TO EXTRACT (write each up; decide adopt, adapt or reject, with a reason)
+  1  How context is carried across threads, asyncio tasks, gevent greenlets and subprocesses, and which cases lose it.
+  2  How framework integrations choose between middleware, signals, ASGI wrappers and monkeypatching, and what breaks when libraries change.
+  3  How the transport thread behaves under gunicorn preload, uWSGI without threads, Celery prefork, multiprocessing spawn and fork, and during interpreter shutdown.
+  4  How event serialisation handles arbitrary objects safely, and where repr calls can run user code.
+  5  How in-app frames are decided (site-packages detection, project roots, namespace packages, zipped apps, Lambda paths) and where it is wrong.
+  6  How local variables and source context are collected, trimmed and scrubbed, and the privacy exposure they create.
+  7  How sampling decisions propagate across services and how tracing headers interact with proxies and caches.
+  8  How database spans are produced for each driver and ORM and what query text is kept.
+  9  How task queues propagate traces and how retries are represented.
+  10 How profiling is started, sampled and attributed to transactions, and its overhead.
+  11 How AI and agent library integrations capture calls and what content is collected by default.
+  12 How releases and environments are detected.
+  13 How the SDK avoids instrumenting itself and avoids infinite logging loops.
+  14 How it supports old and new Python versions at once (compatibility shims) and what they cost in complexity.
+  15 How it handles being initialised twice or inside a reloader (Django autoreload, uvicorn reload, Flask debug reloader).
+  16 How package metadata, extras and optional dependency versions are handled and where conflicts arise.
+2.3 WHAT THE PYTHON SDK LIKELY MISSES OR DOES WEAKLY (hypotheses; each is a chance to surpass)
+  M-1   Performance is observed but rarely IMPROVED: findings stop at a dashboard; there is no safe path to apply tuning or to prove a gain. Brasier-Py closes the loop (Part 6).
+  M-2   Privacy: local variables and source context are collected broadly and depend on scrubbing; repr of unknown objects can leak or even execute code. Brasier-Py collects nothing risky by default and never calls repr on unknown objects.
+  M-3   Process-model fragility: background thread assumptions break in pre-fork servers, uWSGI without threads and short-lived processes. Brasier-Py detects the process model and chooses a delivery mode that works, with drills for each server.
+  M-4   Event loop and GIL visibility: stalled event loops and thread starvation are hard to diagnose. Brasier-Py includes a loop stall sampler that captures the blocking stack.
+  M-5   Runtime health is thin: garbage collection behavior, memory growth, descriptor counts and cgroup limits are not first-class. Brasier-Py makes them first-class and predicts out-of-memory kills.
+  M-6   Dependency and configuration risk is not connected to the running process: Brasier-Py inventories what is actually loaded and audits framework configuration safely.
+  M-7   Cost is invisible: there is no per-endpoint view of CPU seconds or money. Brasier-Py computes cost per thousand requests per endpoint.
+  M-8   Scripts and pipelines: Python is the cron and data language, yet jobs outside web frameworks get little help. Brasier-Py has a script runner, schedulers and data-orchestrator integrations with freshness and duration tracking.
+  M-9   Setup safety: wizards edit files without preview or undo. Brasier-Py's wizard previews, verifies with a real test event and can undo.
+  M-10  Transparency: no built-in field-by-field inspector or dry run. Brasier-Py ships both and a generated data manifest.
+  M-11  Frontend to backend to host causality: tracing links services but not the machine. Brasier-Py links the Python request to the host's out-of-memory kills, disk pressure, restarts and deploys.
+  M-12  AI and GPU workloads: model calls are instrumented, but GPU health, VRAM leaks and serving latency are not part of the picture. Brasier-Py adds them.
+  M-13  Cold starts and import time are rarely measured: Brasier-Py profiles import cost and serverless cold starts and recommends concrete fixes.
+  M-14  Version churn: major rewrites force migrations. Brasier-Py promises a stable API and codemods.
+  M-15  Reliability evidence: users cannot see the SDK's own drops and overhead. Brasier-Py reports self-telemetry and overhead in the dashboard.
+  M-16  Packaging and supply chain: Brasier-Py uses trusted publishing, attestations, wheels only (no install-time code), reproducible builds and a zero-dependency core.
+  M-17  Offline and constrained environments (batch jobs on flaky networks, air-gapped hosts): Brasier-Py persists a bounded queue safely and can send through the local host agent.
+  M-18  Statistical honesty: dashboards compare averages and claim improvements without noise control. Brasier-Py uses mergeable histograms, percentiles and confidence-aware before and after verification.
+2.4 THE SURPASS SCORECARD (measurable; compute the Sentry baseline from the clone; store both columns in EVIDENCE/scorecard.json each wave)
+  DIMENSION                           MEASURE                                                   TARGET
+  Framework and library coverage      count of drilled first-class integrations                 at least 2x Sentry's integrations that apply to the same libraries
+  Capability coverage                 count of drilled capabilities in section 5               at least 2x the distinct capabilities identified in the clone
+  Import cost                         time for "import brasier" and "import" plus init        lower than Sentry's on the same interpreter and machine (target under 5 ms cold, under 1 ms warm for the core)
+  Per-request overhead                p99 added latency per request in a standard web drill      lower than Sentry's (target under 100 microseconds per request with tracing at the default rate)
+  Per-span overhead                   p99 added time per span                                      lower than Sentry's (target under 20 microseconds)
+  Error capture cost                  p99 per captured exception with stack                      lower than Sentry's (target under 0.3 ms)
+  Memory                              RSS delta after init and under load                         lower than Sentry's (target under 2 MB after init)
+  Privacy                             canary secrets in outgoing bytes across the drill matrix    zero; and strictly less default collection than Sentry in a field-by-field comparison
+  Delivery reliability                events lost under fork, signal, shutdown and network faults  under 0.01 percent with persistence on
+  Process-model coverage              servers and launchers drilled without loss                  every one in section 7.2
+  Performance product                 verified, statistically supported improvements produced by the loop on sample apps   at least five distinct classes proven end to end (worker count, pool size, N+1 fix proposal, cache hint, blocking call removal proposal)
+  Setup time                          wizard from scaffold to confirmed first event              under 90 seconds median per framework
+  Documentation truth                 examples that run in drills                                  100 percent
+  Stability                           breaking API changes within a major version                  zero without a codemod and twelve months deprecation
+  2X INTERPRETATION: counts are of drilled, shipping items, not lists on a page. If a target cannot be met honestly, record the gap and why; never change a target silently.
+2.5 COMPARATIVE DRILLS
+  Install Sentry's Python SDK from the clone into the same sample apps and point both SDKs at the same fault ingest simulator with fake credentials. Drive identical scenarios (errors, slow endpoints, database access, outgoing calls, background jobs, shutdown, fork).
+  Compare import time, memory, CPU, latency overhead, bytes sent, fields collected by default (including a canary leak check), behavior under faults and under pre-fork servers, and setup effort.
+  Store raw captures and a generated report in EVIDENCE/comparison/. Use internally; do not publish comparisons without a licensing and fairness review.
+
+================================================================================
+PART 3. ARCHITECTURE, DISTRIBUTIONS AND THE PYTHON RUNTIME MODEL
+================================================================================
+3.1 DESIGN PRINCIPLES
+  P-1   One small, interpreter-agnostic core; everything platform or library specific is an integration; everything heavy is lazy.
+  P-2   Explicit over magical: a user can read their init call and know what the SDK will do. Auto-enable only what is safe and cheap.
+  P-3   The same public API and behavior on every interpreter and OS, with differences documented as capability flags.
+  P-4   One pipeline: capture, enrich, redact, sample, serialise, queue, transport; every stage bounded and observable.
+  P-5   The SDK reports on itself: captured, sent, dropped by reason, retried, queue depth, overhead.
+  P-6   Every user callback and every integration hook runs under a guard with a time budget and error isolation.
+  P-7   Deterministic: the same input and seed give the same fingerprint, sampling decision and redaction output on every interpreter, matching the JavaScript SDK on the shared vectors.
+  P-8   Fully typed public API, strict type checking in CI, generated reference.
+  P-9   Never import what the application has not imported: integrations activate when their target library is already in sys.modules or when it is imported later through a lightweight import hook.
+  P-10  Prefer official extension points (middleware, signals, ASGI and WSGI wrappers, logging handlers, diagnostics hooks, OpenTelemetry instrumentation hooks) over monkeypatching; monkeypatch only when no other way exists, reversibly.
+3.2 THE LAYERS
+  L0 contracts: generated types and validators from the cloud schemas, error taxonomy, vectors.
+  L1 core: client, scopes (contextvars), pipeline, queue, transport interface, retry and breaker, redaction, sampling, fingerprinting, hooks, integration registry, self-telemetry, config validation.
+  L2 runtime adapters: process model detection (fork, thread, async, gevent, eventlet, free-threaded), transports (thread, inline, at-exit, host agent), persistence (disk queue), environment detection (container, cgroup, serverless, platform), exit and signal hooks.
+  L3 observability modules: tracing, logs, metrics, profiling, runtime health, sessions, jobs, flags, AI, dependency intelligence, configuration audit, performance analysis.
+  L4 integrations: libraries and frameworks.
+  L5 tooling: CLI, wizard, codemods, local server, inspector, importers, build helpers.
+  L6 cloud and host binding: connection string, remote config, login, onboarding verification, host agent link.
+3.3 DISTRIBUTIONS ON PYPI
+  brasier: the pure Python core wheel plus all integrations as lazily imported submodules (one wheel keeps versions aligned and installs fast); zero dependencies; extras for documentation and optional version constraints only.
+  brasier-cli: the command line and wizard (depends on a syntax-preserving Python parser for safe edits and a small HTTP stack); installable with pipx or uvx; not imported by applications.
+  brasier-local: the local ingest server and UI for development.
+  brasier-speedups: optional compiled helpers (only if justified; see Q-P6).
+  brasier-importers: helpers to migrate from other SDKs.
+  Reserved defensive names: common typo variants and the sdk-suffixed names, owned by the organization and pointing to the right package.
+  All distributions: wheels only (no source distribution that runs code at install), trusted publishing without long-lived tokens, build provenance attestations, SBOM, license files, py.typed, classifiers, Requires-Python as decided.
+3.4 THE PACKAGE LAYOUT (inside the brasier import package)
+  brasier/__init__.py          public API facade with lazy attribute loading
+  brasier/_core/               client, scope, pipeline, queue, config, hooks, registry, selftelemetry
+  brasier/_contracts/          generated contract types, validators, vectors loader
+  brasier/_redaction/          rules table, validators, entropy, regional patterns
+  brasier/_serialize/          safe serialisation with hostile object handling
+  brasier/_stack/              frame extraction, in-app detection, module normalisation, exception groups
+  brasier/_fingerprint/        grouping inputs and message normalisation
+  brasier/_sampling/           deterministic, dynamic and tail sampling
+  brasier/_transport/          thread worker, inline, at-exit, host agent, relay, retry, breaker, compression
+  brasier/_persist/            crash-safe disk queue
+  brasier/_context/            contextvars scope stack, propagation helpers for threads and processes
+  brasier/_runtime/            process model detection, fork handlers, exit hooks, signal chaining, environment detection
+  brasier/_tracing/            spans, propagation, sampling hooks
+  brasier/_logs/, _metrics/, _profiling/, _health/, _sessions/, _jobs/, _flags/, _ai/, _deps/, _audit/, _perf/
+  brasier/integrations/        one module per library or framework
+  brasier/_inspector/          inspector, dry run, manifest generator
+  brasier/_remote/             remote config client, key bundle, Ed25519 verifier
+  brasier/_hostlink/           host agent client
+  Private modules start with an underscore and are not part of the API; the public surface is explicit in __all__ and verified by a drill.
+3.5 THE PYTHON RUNTIME MODEL (the most important part of a Python SDK; every item is a drill)
+  THREADS: the default transport is a daemon worker thread started lazily on first send; it is stopped and flushed at exit with a hard time budget; it never holds the GIL during compression of large batches (chunking); it uses a bounded queue.
+  FORK: servers that fork after init (gunicorn with preload, Celery prefork, multiprocessing fork, uWSGI) kill background threads in the child. The SDK registers os.register_at_fork handlers to reset locks, queues and the worker in the child, never inherits the parent's partially sent batches, and gives each process its own identity and sequence numbers. After fork before exec it never touches network objects created by the parent.
+  UWSGI WITHOUT THREADS: when threads are disabled the worker thread will not run; the SDK detects this and switches to inline delivery with a tiny time budget plus a flush at request end, and tells the user once how to enable threads.
+  SPAWN AND FORKSERVER: child processes start clean; the SDK initialises through an explicit helper or an environment-driven auto-init entry; the wizard configures this for Celery and multiprocessing.
+  ASYNCIO, TRIO, ANYIO: scopes follow tasks through contextvars; the SDK adds no tasks to the user's loop unless asked (the worker thread does the network I/O); async integrations never block the loop; the loop stall sampler runs in its own thread.
+  GEVENT AND EVENTLET: detect monkey patching and use cooperative primitives for the transport; avoid real threads when threading is patched; drills with patched and unpatched start orders.
+  FREE-THREADED INTERPRETERS (PEP 703): every shared structure is protected by explicit fine-grained locks or is thread-local or lock-free by design; no reliance on the global interpreter lock for atomicity; drills run the full thread-safety suite on free-threaded builds.
+  SUBINTERPRETERS (PEP 684 and 734): per-interpreter state only; no process-global mutable singletons without per-interpreter keys; start with detection and graceful no-op, then support as the ecosystem matures.
+  MONITORING API (PEP 669, Python 3.12 and newer): used by the profiler and the performance analyzer for low-overhead events instead of settrace or setprofile; older versions use a sampling thread based on sys._current_frames.
+  INTERPRETER SHUTDOWN: atexit handlers flush within the budget; daemon threads are not trusted after finalisation; the SDK does not log or allocate after finalisation begins; it tolerates module globals being set to None during shutdown.
+  SIGNALS: signal handlers are chained, never replaced; SIGTERM handling cooperates with servers (gunicorn, uvicorn, Celery) and never prevents termination.
+  EXCEPTION HOOKS: sys.excepthook, threading.excepthook, sys.unraisablehook and the asyncio exception handler are wrapped and chained; the original behavior is always preserved.
+  WARNINGS AND LOGGING: warnings capture is optional; the logging integration is a handler with a guard against recursion and against capturing the SDK's own logs.
+  IMPORT HOOKS: a lightweight meta path finder wraps imports of known libraries to apply patches after import; it adds near-zero cost for unrelated imports and is removable.
+  MEMORY: queues, breadcrumbs, spans and caches are bounded; no unbounded dicts keyed by application data; weak references where objects are stored.
+3.6 THE INTEGRATION MODEL
+  An integration is a small class or factory with a name, optional setup and teardown, optional hooks, and declared metadata (supported library versions, collected fields, redacted fields, overhead budget, drill id).
+  Patches use a registry that is reference counted and idempotent, mark wrappers, preserve function metadata (names, signatures, wrapped markers) and restore on teardown. A failing patch degrades silently and is counted. Generator, coroutine and async generator functions are wrapped with kind-preserving wrappers so tracebacks stay readable.
+  Integrations never import their library at module import time of brasier; they import inside setup when the library is present. They declare version ranges and check them; unsupported versions disable the integration with a one-time diagnostic.
+3.7 THE PIPELINE
+  capture -> scope enrichment -> beforeCapture hooks -> grouping inputs -> redaction (always) -> sampling (errors never sampled below one by default; deterministic; server-driven) -> beforeSend hooks (guarded) -> serialisation with size and depth caps -> queue (bounded, priority lanes) -> transport (batching, compression, retry, breaker, rate hints, idempotency) -> receipts -> self-telemetry.
+  Priority lanes: errors and crashes, jobs, spans, performance findings, metrics, logs, profiles; on pressure lower lanes shed first with counted drops.
+3.8 TRANSPORT DESIGN
+  Standard library only: http.client with persistent connections per ingest origin, TLS verification on, certificate store from the interpreter or the environment (SSL_CERT_FILE and similar), proxy support through standard environment variables, no redirects followed, timeouts on connect and read, gzip via zlib, retries with jittered exponential backoff, circuit breaker, per-item receipts, server hints honored.
+  Delivery modes: thread (default), inline (when threads cannot run), at-exit (batch jobs), host-agent (Unix socket), relay (a first-party endpoint), local (development server), dry-run (prints only).
+  Persistence: optional crash-safe disk queue (append-only segments with checksums and recovery, permissions 0600, size and age caps), used by short-lived jobs and flaky networks.
+3.9 BUDGETS (hard gates; targets to confirm against the Sentry baseline and adjust only by ADR with evidence)
+  import brasier (core, nothing initialised): under 5 ms cold, under 1 ms warm; no network, no file reads beyond package metadata; no thread started at import.
+  init: under 3 ms; memory after init under 2 MB.
+  per web request overhead with tracing at the default rate: under 100 microseconds p99; per span under 20 microseconds p99; per captured exception under 0.3 ms p99.
+  per instrumented database or HTTP call overhead under 20 microseconds p99.
+  CPU overhead at 1,000 events per second under 2 percent on one core.
+  Steady-state memory growth over 24 hours: zero beyond noise.
+  Wheel size: core wheel under 400 KB.
+3.10 RELEASES AND PYPI HYGIENE
+  Lockstep versions across the distributions for the first stable line; semantic versioning with a long-lived major; canary builds from main to a separate index or prerelease versions; release candidates as prereleases; stable on the default track.
+  Every release: provenance attestations, SBOM, signature where supported, generated changelog, compatibility matrix, size table, drill evidence index; yanking policy documented; deprecation with twelve months notice and a codemod.
+  The agent never publishes. It prepares artifacts and stops at the release gate for the owner.
+
+================================================================================
+PART 4. BINDING TO THE BRASIER CLOUD
+================================================================================
+4.0 PRINCIPLE: ONE CLOUD, ONE CONTRACT, ONE CONNECTION MODEL
+  Everything in sections 4.1 to 4.8 of BRASIER_JS_ULTIMATE_SDK_WORKBOOK.txt applies to Python unchanged unless this Part says otherwise: key kinds (bra_pub_, bra_live_, bra_test_, bra_pat_, bra_sa_), the connection string, receipts and the error taxonomy, signed remote configuration, wire v1 and negotiated v2 items, self-telemetry, the host agent link, relays, regions, key rotation and revocation. Read those sections and implement the Python side. Where Python differs, this Part says how.
+4.1 KEYS AND CONNECTION STRING
+  Python applications are server-side: they use SERVER keys (bra_live_ or bra_test_). A public key (bra_pub_) in a Python process triggers a development warning (it works, but it is the wrong kind for a server and is limited by origin rules that do not apply).
+  The connection string is read from BRASIER_DSN; the SDK parses key, ingest origin, project, environment and region; unknown hosts are refused unless allowlisted by explicit configuration.
+  Never print or log the key. The inspector and diagnostics show only the prefix and a fingerprint.
+4.2 ENVIRONMENT VARIABLES (names are stable API; same names as the JavaScript SDK where meaning is shared)
+  BRASIER_DSN, BRASIER_KEY, BRASIER_PROJECT, BRASIER_ENVIRONMENT, BRASIER_RELEASE, BRASIER_REGION, BRASIER_ENABLED, BRASIER_DEBUG, BRASIER_DRY_RUN, BRASIER_HOST_AGENT_SOCKET, BRASIER_SAMPLE_RATE, BRASIER_TUNNEL, BRASIER_ENDPOINT
+  PYTHON-SPECIFIC: BRASIER_INIT=auto (initialise at interpreter start through a sitecustomize-free mechanism such as a documented .pth-free launcher: the command wrapper brasier-run, see 8.6), BRASIER_PROCESS_MODEL (override detection: thread, inline, atexit, hostagent), BRASIER_QUEUE_DIR (disk queue location), BRASIER_PROFILING, BRASIER_PERF (performance product mode: off, observe, advise), BRASIER_SERVICE (logical service name), BRASIER_LOG_LEVEL.
+  Tooling and build variables follow the JavaScript SDK (BRASIER_AUTH_TOKEN, BRASIER_ORG, BRASIER_URL) and are never read by the runtime package.
+  FRAMEWORK CONVENTIONS: Django reads BRASIER settings from settings.py (a BRASIER dictionary) or from the environment; Flask from app.config["BRASIER"]; FastAPI and Starlette from explicit init; twelve-factor environments from the environment. Secrets are never written into settings files by the wizard; it writes references to environment variables.
+4.3 LOGIN AND LINKING
+  The Python CLI (brasier-cli) implements the same device-code login as the JavaScript CLI against the cloud's delegated access API (cloud item N-04), stores tokens in the OS keyring when available and otherwise in a 0600 file, and supports service account tokens in CI. The CLI command set is the same as the JavaScript CLI (login, logout, whoami, init, doctor, inspect, dry-run, send-event, releases, deploys, sourcebundles, jobs wrap, keys, env, preflight, config, local, migrate, manifest, update-check) plus Python-specific commands in section 8.2.
+4.4 FIRST EVENT VERIFICATION AND THE CONNECT PAGE
+  Same hello event, same first-event status endpoint and same SDK health counters as in the JavaScript SDK (sections 4.6, 4.7, 4.18 there). Hello adds Python fields: interpreter implementation and version, free-threaded flag, platform, process model, server or launcher detected, framework and versions, integrations enabled, capability flags.
+4.5 REMOTE CONFIGURATION (cloud item N-37)
+  Same signed document, same allowlisted settings, same rule that configuration can reduce or preserve collection but never increase it beyond the local ceiling. Python verifies signatures with the in-package Ed25519 verifier (DEC-P5). Results are cached in memory and persisted in the queue directory when persistence is on. A drill proves forged, replayed and expired documents are rejected.
+4.6 THE HOST AGENT LINK (Python specifics)
+  Transport over a Unix domain socket using the standard library; identity and correlation block exactly as in the JavaScript workbook section 4.14; Python adds process facts: pid, start time, interpreter version, cgroup path hash, memory limit, CPU quota and the process model, so the host agent and the cloud can attribute host pressure to the right worker process.
+  FOR PERFORMANCE TUNING (Part 6): the link carries tuning verification signals (before and after summaries) and receives only scoped, approved change notifications ("worker count changed at time T by change id C") so the SDK can annotate its data. The SDK never receives commands and never changes system settings.
+4.7 FIRST-PARTY RELAY FOR BROWSER SDKS (a Python backend can host it)
+  Provide a relay handler for the JavaScript browser SDK in each Python web framework: an ASGI app, a WSGI app, a Django view, a Flask blueprint, a FastAPI router, a Starlette route. It forwards browser envelopes to the ingest origin following the relay rules in JS workbook section 13.7 (origin and size checks, header stripping, no body logging, rate limits). The Python wizard offers it when a JavaScript front end is detected in the same repository.
+4.8 SELF-TELEMETRY
+  Same counters as the JavaScript SDK plus Python extras: process model, worker thread restarts after fork, inline delivery fallbacks, atexit flush results, queue directory usage, hook errors caught, integration patch failures by library, loop stall detections, performance analyzer overhead share.
+4.9 WHAT PYTHON NEEDS FROM THE CLOUD (add to CLOUD-REQUESTS.md; the cloud agent folds these into its Track S items)
+  1  Python frame normalisation processor: in-app rules (site-packages, dist-packages, virtualenv layouts, project roots, zipapps, Lambda /var/task, container paths), module name normalisation, stripping of absolute path prefixes, memory address normalisation (0x7f...) in messages for grouping, Django template and SQL string normalisation.
+  2  Exception groups and notes: representation of ExceptionGroup trees, __notes__, __cause__ and __context__ chains with suppressed-context markers; grouping rules for exception groups.
+  3  Native crash text processing: faulthandler dumps (stack of all threads at fatal signal) as a crash item type with parsing and display.
+  4  Source bundle storage for Python: optional uploaded source files by commit or release (tenant-secret class) enabling code display without runtime transmission; matching by file path and release.
+  5  Dependency inventory item type: runtime-loaded distributions and versions (names, versions, hashes of metadata only), matched against vulnerability data with provenance of the match, shown as advisor items; no code content.
+  6  Configuration audit item type: framework configuration posture as booleans and classes (for example debug mode on, wildcard allowed hosts, insecure cookie flags), never values.
+  7  Performance finding and tuning verification records: perf_finding (type, evidence summary, affected endpoints, estimated impact, confidence), tuning_proposal (what, why, risk class, expected effect), tuning_change (link to the host agent change id and approval), tuning_verification (before and after distributions, sample sizes, effect size, confidence interval, verdict: improved, no change, regressed, inconclusive).
+  8  Mergeable histogram support: exponential histograms (or a sketch format) in metrics and span duration aggregates so percentiles combine across processes and hosts correctly.
+  9  Cost per endpoint aggregates: CPU seconds per thousand requests joined with instance price data (the cloud's cost advisor) to produce money per endpoint estimates with stated assumptions.
+  10 Profile format for sampled Python stacks (function, module, line, thread, task) with span linking and flame aggregation.
+  11 Python-specific advisors: configuration audit, dependency risk, performance findings, cold start findings, memory growth findings.
+  12 The shared conformance vector pack for redaction, fingerprints, sampling and grouping inputs, published with the contract artifacts and covering both SDKs.
+  13 AI and GPU: ai_call items (shared), plus gpu_health items (utilisation, memory, temperature, ECC and throttling counters, process attribution) and serving metrics (queue depth, tokens per second).
+  14 Job and pipeline freshness: check-in extensions for dataset or pipeline freshness (last successful run, expected cadence, rows processed counts, never content).
+
+================================================================================
+PART 5. CAPABILITIES: EVERYTHING BRASIER-PY CAN CAPTURE, SCAN, EXPLAIN AND IMPROVE
+================================================================================
+5.0 HOW THE CATALOG WORKS
+  One line per capability with id, statement and default posture. Tags [PW0] to [PW10] are the waves in Part 11. DEFAULT-ON means in the default integration set; OPT-IN means the user enables it; LAZY means loaded on demand.
+  Every capability needs: a drill, an import and runtime budget, a statement of what it collects and what it never collects, a place in the data manifest, and generated documentation. A capability counts toward the scorecard only when its drill passes.
+5.1 ERRORS AND EXCEPTIONS
+  PCAP-E01  Unhandled exceptions through sys.excepthook with original behavior preserved.  DEFAULT-ON [PW1]
+  PCAP-E02  Unhandled exceptions in threads (threading.excepthook).  DEFAULT-ON [PW1]
+  PCAP-E03  Unraisable exceptions (sys.unraisablehook) such as errors in __del__ and finalisers.  DEFAULT-ON [PW1]
+  PCAP-E04  Asyncio exceptions through the loop exception handler, including never-retrieved task exceptions and destroyed pending tasks.  DEFAULT-ON [PW1]
+  PCAP-E05  Manual capture of exceptions, messages and custom events with severity.  [PW1]
+  PCAP-E06  Exception cause and context chains with suppress-context awareness and depth limits.  [PW1]
+  PCAP-E07  ExceptionGroup and BaseExceptionGroup trees, notes (__notes__), and except* behavior.  [PW2]
+  PCAP-E08  Stack frames with module, function, filename (normalised), line, in-app classification, and no source text by default.  [PW1]
+  PCAP-E09  In-app detection for site-packages, dist-packages, virtualenv layouts, project roots, namespace packages, zipapps, frozen apps (PyInstaller, cx_Freeze), Lambda and container paths.  [PW2]
+  PCAP-E10  Local variables: OFF by default; opt-in allowlist of variable names per frame with redaction and size caps; never repr of unknown objects.  OPT-IN [PW3]
+  PCAP-E11  Source context lines: OFF by default; opt-in runtime context (redacted, limited) or build-time source bundles uploaded through the CLI.  OPT-IN [PW3]
+  PCAP-E12  Safe exception message handling: messages are redacted, truncated and templated for grouping; memory addresses and ids normalised.  [PW1]
+  PCAP-E13  Grouping inputs: exception type, normalised message template, top in-app frames (function and module), mechanism; stable across versions and matching the shared vectors.  [PW2]
+  PCAP-E14  Custom fingerprint and grouping hooks with an inspector preview.  [PW3]
+  PCAP-E15  Deduplication window and storm collapse per fingerprint with counted suppression.  [PW2]
+  PCAP-E16  ignore lists by exception class, module and message pattern with a safe pattern engine.  [PW2]
+  PCAP-E17  Warnings as events or breadcrumbs (warnings module) with a policy for deprecation floods.  OPT-IN [PW3]
+  PCAP-E18  faulthandler integration: fatal signal dumps (segfaults, aborts, fatal errors) written to a crash file and delivered at next start; watchdog dump for hung processes on request.  [PW3]
+  PCAP-E19  Process exit classification: normal exit, sys.exit codes, uncaught exception exit, signal termination, out-of-memory kill suspicion (with host agent confirmation).  [PW3]
+  PCAP-E20  Timeouts and deadline errors (asyncio.TimeoutError, socket timeouts, request timeouts) labelled with the timeout source.  [PW3]
+  PCAP-E21  Resource errors (MemoryError, OSError with errno EMFILE ENOMEM ENOSPC, RecursionError) with a tiny runtime snapshot attached.  [PW3]
+  PCAP-E22  KeyboardInterrupt and SystemExit handled as control flow by default (not errors) with a configurable policy.  [PW1]
+  PCAP-E23  Framework control-flow exceptions (HTTP exceptions, redirects, cancellations) classified and not reported as errors by default.  [PW2]
+  PCAP-E24  Django, Flask, FastAPI and other framework error surfaces covered per Part 7 (handlers, middleware, signals, error pages).  [PW2]
+  PCAP-E25  Errors in background tasks, executors, thread pools and process pools linked to their parent context.  [PW3]
+  PCAP-E26  Errors inside generators, async generators and context managers with correct traceback attribution.  [PW3]
+  PCAP-E27  Import errors and startup failures (including during framework setup) captured before full init when possible through early init.  [PW3]
+  PCAP-E28  Error budgets for the SDK's own failures: internal errors counted, never raised.  [PW1]
+  PCAP-E29  Regression and release markers on every event.  [PW2]
+  PCAP-E30  Breadcrumbs from logging, HTTP calls, database calls, framework events and manual calls, bounded and redacted.  [PW2]
+  PCAP-E31  User-impact estimates from hashed user identifiers without raw ids.  [PW4]
+  PCAP-E32  Attachments (opt-in, typed, size capped) and crash files.  OPT-IN [PW5]
+  PCAP-E33  Python 2-style string and bytes handling edge cases (bytes in messages, undecodable data) normalised safely.  [PW2]
+  PCAP-E34  Native extension crash hints: when a fatal error occurs inside a loaded extension module (numpy, pandas, torch, grpc, cryptography), report the module name and version from the thread dump.  [PW4]
+5.2 CONTEXT AND SCOPES
+  PCAP-C01  contextvars-based scope stack: global, isolation (per request or task) and current scopes with defined merge rules.  [PW1]
+  PCAP-C02  Propagation helpers for thread pools, process pools, executors, asyncio.to_thread and loop.run_in_executor.  [PW2]
+  PCAP-C03  User context with the privacy ladder (none, hashed, tokenised, raw by explicit opt-in).  [PW2]
+  PCAP-C04  Tags, extras and contexts with size caps and redaction.  [PW1]
+  PCAP-C05  Release auto-detection from CI and platform environments, git metadata files in the deployment, container labels and Kubernetes downward API values.  [PW2]
+  PCAP-C06  Environment auto-detection from framework settings and platform conventions.  [PW1]
+  PCAP-C07  Request context for web frameworks (method, templated route, status, duration, allowlisted headers; no cookies, no bodies).  [PW2]
+  PCAP-C08  Runtime context: interpreter, version, implementation, free-threaded flag, platform, framework and library versions, process model.  [PW1]
+  PCAP-C09  Host correlation block (section 4.6).  [PW4]
+  PCAP-C10  Trace context on every event.  [PW2]
+  PCAP-C11  Feature flag context.  [PW4]
+  PCAP-C12  Consent state flags and region.  [PW3]
+  PCAP-C13  Multi-tenant hashed tenant id helper for SaaS apps.  [PW4]
+  PCAP-C14  Build metadata and deployment identifiers (commit, build id) from files or environment.  [PW3]
+5.3 TRACING
+  PCAP-T01  Spans and transactions with parent links, status, attributes and links.  [PW2]
+  PCAP-T02  W3C trace context and baggage propagation plus B3 compatibility, with propagation targets for outgoing calls.  [PW2]
+  PCAP-T03  Deterministic head sampling; errors never sampled below one by default.  [PW1]
+  PCAP-T04  Server-driven dynamic sampling from signed remote configuration.  [PW4]
+  PCAP-T05  Tail-based sampling for errors with a bounded buffer.  [PW5]
+  PCAP-T06  Web server spans for WSGI and ASGI apps with templated routes.  [PW2]
+  PCAP-T07  Outgoing HTTP spans for urllib, http.client, requests, urllib3, httpx, aiohttp and others with propagation.  [PW2]
+  PCAP-T08  Database spans with sanitised statements (literals stripped, parameters never included).  [PW3]
+  PCAP-T09  Cache, queue, object storage, search and cloud API spans with metadata only.  [PW3]
+  PCAP-T10  GraphQL operation spans (operation name, field timing, no variables).  [PW4]
+  PCAP-T11  gRPC client and server spans.  [PW5]
+  PCAP-T12  Task queue spans and trace continuation across producers and workers (Celery, RQ, Dramatiq, Huey, ARQ and others).  [PW3]
+  PCAP-T13  Span limits and counted truncation.  [PW1]
+  PCAP-T14  Streaming and websocket spans with timing and counts.  [PW5]
+  PCAP-T15  Template rendering and serialisation spans (Django templates, Jinja, DRF serializers, pydantic validation) as optional detail.  OPT-IN [PW4]
+  PCAP-T16  OpenTelemetry bridge in both directions: SpanProcessor and exporter, context adoption, resource mapping.  [PW4]
+  PCAP-T17  N+1 query and repeated-call detection with counts only.  [PW3]
+  PCAP-T18  Slow span enrichment: queue wait, pool wait, lock wait where measurable.  [PW4]
+  PCAP-T19  Trace view data across browser, Python and host (host correlation on spans).  [PW5]
+  PCAP-T20  Span-to-log and span-to-metric links with exemplars.  [PW5]
+  PCAP-T21  Sampling rate reporting for correct extrapolation.  [PW2]
+  PCAP-T22  Per-request CPU time and allocation counters attached to transactions (section 6.2).  [PW4]
+  PCAP-T23  Background thread and scheduler spans for periodic tasks and in-process schedulers.  [PW3]
+  PCAP-T24  Import-time and startup spans: time spent importing modules and initialising frameworks at process start.  OPT-IN [PW4]
+5.4 STRUCTURED LOGS
+  PCAP-L01  Structured logger API with levels, templates, attributes and trace links.  [PW3]
+  PCAP-L02  Standard logging integration as a handler with recursion guard.  [PW2]
+  PCAP-L03  structlog, loguru and python-json-logger adapters.  [PW3]
+  PCAP-L04  Log sampling by level with counted drops; errors always kept.  [PW3]
+  PCAP-L05  Message template extraction so grouping works on templates, not values.  [PW3]
+  PCAP-L06  Error logs with exception info promoted to events with dedupe against captured exceptions.  [PW4]
+  PCAP-L07  Redaction identical to events; extra fields allowlisted.  [PW3]
+  PCAP-L08  Print capture is NOT provided by default; an explicit opt-in captures stdout and stderr lines as logs with size limits.  OPT-IN [PW5]
+5.5 METRICS
+  PCAP-M01  Counters, gauges, distributions and sets with units and tags.  [PW3]
+  PCAP-M02  Mergeable exponential histograms for latency and size distributions (percentiles combine correctly across processes).  [PW3]
+  PCAP-M03  Cardinality guard with overflow bucket.  [PW3]
+  PCAP-M04  Exemplars linking to traces.  [PW5]
+  PCAP-M05  Timers and decorators for functions and code blocks with negligible overhead.  [PW3]
+  PCAP-M06  Business and SLO helpers (success ratios, latency under threshold).  [PW5]
+  PCAP-M07  Automatic framework metrics (requests, errors, latency by templated route, queue depth for workers).  [PW4]
+5.6 PROFILING
+  PCAP-P01  Sampling profiler thread based on sys._current_frames for all supported versions, with a hard CPU ceiling and adaptive rate.  OPT-IN LAZY [PW5]
+  PCAP-P02  Low-overhead profiler through sys.monitoring on Python 3.12 and newer.  OPT-IN LAZY [PW6]
+  PCAP-P03  Async-aware profiling attributing samples to asyncio tasks and spans.  [PW6]
+  PCAP-P04  Profile to span linking so slow spans show their stacks.  [PW5]
+  PCAP-P05  Continuous profiling mode with sampling windows and budgets.  OPT-IN [PW7]
+  PCAP-P06  Allocation profiling (tracemalloc based) on demand with strict size and time limits and automatic disable under pressure.  OPT-IN [PW6]
+  PCAP-P07  Lock contention and thread starvation estimates from sampler data.  [PW6]
+  PCAP-P08  Profile data contains function names, modules and line numbers only; never source text or variables.  [PW5]
+  PCAP-P09  GIL and thread-state analysis: share of samples waiting on locks, I/O, GIL acquisition estimates where measurable; free-threaded builds report lock waits only.  [PW6]
+  PCAP-P10  Optional out-of-process sampling through the host agent for production processes without in-process cost (requires host privileges and approval; later wave).  OPT-IN [PW8]
+5.7 RUNTIME HEALTH
+  PCAP-H01  Event loop lag histogram per loop (asyncio, uvloop) measured by a scheduled heartbeat.  [PW3]
+  PCAP-H02  Loop stall sampler: when lag exceeds a threshold a watchdog thread captures the loop thread's stack, rate limited, producing a stall event with the blocking frames.  [PW4]
+  PCAP-H03  Garbage collector statistics through gc callbacks: collections and pause durations per generation, objects collected, uncollectable counts.  [PW3]
+  PCAP-H04  Memory: RSS, peak RSS, heap growth trends, leak suspicion heuristic from object-type counts across GC cycles.  [PW4]
+  PCAP-H05  File descriptor counts, socket counts and thread counts where readable.  [PW4]
+  PCAP-H06  cgroup limits and usage for memory and CPU (v1 and v2), throttling counters, and an out-of-memory prediction based on growth against the limit.  [PW4]
+  PCAP-H07  Thread pool and executor queue depth and wait times for supported pools.  [PW4]
+  PCAP-H08  Connection pool saturation for supported database drivers and HTTP clients.  [PW5]
+  PCAP-H09  Worker process health for gunicorn, uvicorn, hypercorn, granian, uWSGI, Celery and similar: restarts, max-requests recycling, timeouts and kills.  [PW5]
+  PCAP-H10  Interpreter facts: version, build flags, free-threading state, JIT state where applicable, loaded extension modules.  [PW3]
+  PCAP-H11  Health snapshot attached to errors at capture time (tiny).  [PW4]
+  PCAP-H12  Health alarms as events when thresholds are crossed, rate limited.  [PW5]
+  PCAP-H13  Import-time inventory: slowest imports at startup with module names and durations.  OPT-IN [PW4]
+  PCAP-H14  Cold start and warm start measurement for serverless with phase breakdown (runtime init, import, handler init, first invocation).  [PW4]
+  PCAP-H15  Disk and tmp usage of the process's working directories where relevant for jobs.  [PW6]
+5.8 SESSIONS AND RELEASE HEALTH
+  PCAP-S01  Request-mode sessions for web servers with ok, errored and crashed outcomes.  [PW3]
+  PCAP-S02  Process-mode sessions for long-running workers and jobs with crash detection through a persisted marker.  [PW3]
+  PCAP-S03  Crash-free rate inputs per release and environment; the cloud computes rates.  [PW3]
+  PCAP-S04  Adoption tracking through release and version fields.  [PW3]
+  PCAP-S05  Session sampling and consent gating.  [PW3]
+5.9 JOBS, SCHEDULERS, SCRIPTS AND DATA PIPELINES (Python's home turf)
+  PCAP-J01  Check-in API for any job: in-progress, ok, error with duration, schedule expectations and environment.  [PW2]
+  PCAP-J02  Decorator and context manager for scripts and functions (brasier.monitor).  [PW2]
+  PCAP-J03  brasier-run: a launcher that runs any Python script or module with auto-init, check-ins, exit code and duration, crash capture, and flush on exit, with no code changes.  [PW2]
+  PCAP-J04  Schedulers: APScheduler, schedule, Celery beat, RQ scheduler, Huey periodic tasks, Dramatiq periodiq, ARQ cron, Django management commands and django-crontab or django-q, Flask extensions for cron.  [PW3]
+  PCAP-J05  Workflow orchestrators: Airflow (operators and DAG runs as spans and check-ins), Dagster (assets, ops, runs, freshness), Prefect (flows and tasks), Luigi, Kedro, Snakemake, dbt run wrappers.  [PW5]
+  PCAP-J06  Pipeline freshness: last successful run time versus expected cadence for datasets and assets (never data content), emitted as check-in extensions.  [PW5]
+  PCAP-J07  Row counts, byte counts and durations as optional numeric attributes (counts only).  [PW5]
+  PCAP-J08  Stuck and zombie job detection: running longer than expected, heartbeat missing.  [PW3]
+  PCAP-J09  Retry storms and poison message detection counts for queues.  [PW4]
+  PCAP-J10  Notebook and batch environments: Jupyter kernels, papermill runs and cloud notebook jobs with consent and strict privacy defaults.  [PW7]
+  PCAP-J11  Cron and systemd timer awareness through the host agent for uninstrumented jobs.  [PW6]
+  PCAP-J12  Spark and Ray job wrappers (driver and task summaries, counts only).  [PW7]
+5.10 FEATURE FLAGS
+  PCAP-F01  Flag evaluation context attached to events and spans, bounded and redacted.  [PW4]
+  PCAP-F02  OpenFeature hook.  [PW4]
+  PCAP-F03  Adapters for LaunchDarkly, Statsig, Unleash, GrowthBook, Flagsmith, PostHog, Split, ConfigCat and Django feature flag libraries (waffle, gargoyle).  [PW5]
+  PCAP-F04  Flag change breadcrumbs.  [PW5]
+5.11 AI, LLM, ML AND GPU (Python is where AI lives; this is a priority differentiator)
+  PCAP-A01  Instrumentation for OpenAI, Anthropic, Google GenAI, Mistral, Cohere, AWS Bedrock, Azure OpenAI, Ollama, Groq, Hugging Face Inference, LiteLLM and OpenAI-compatible clients.  OPT-IN [PW5]
+  PCAP-A02  Agent and orchestration frameworks: LangChain, LangGraph, LlamaIndex, Haystack, CrewAI, AutoGen, DSPy, Semantic Kernel, Pydantic AI, smolagents, Agno, the OpenAI Agents SDK and others; chains, agents, tools and retrievers as spans.  [PW6]
+  PCAP-A03  Per-call metadata: provider, model, token counts (input, output, cached, reasoning), latency, time to first token, finish reason, errors, retries, estimated cost from a signed price table; naming aligned with OpenTelemetry GenAI conventions where practical.  [PW5]
+  PCAP-A04  Prompt and completion content is NOT collected by default; opt-in per call site with redaction, size caps and field allowlists.  [PW5]
+  PCAP-A05  Tool call spans with tool names and durations; arguments and results not collected by default.  [PW6]
+  PCAP-A06  Prompt-injection and jailbreak signal counts without content.  [PW7]
+  PCAP-A07  Cost and token budgets and alerts as metrics; per-user and per-tenant attribution with hashed ids.  [PW6]
+  PCAP-A08  Streaming timing and abort tracking.  [PW6]
+  PCAP-A09  Evaluation hooks linking user feedback to call ids.  [PW7]
+  PCAP-A10  Retrieval and vector database spans (pgvector, Qdrant, Weaviate, Pinecone, Chroma, FAISS wrappers) with counts and latencies only.  [PW7]
+  PCAP-A11  Model fallback, retry and rate-limit visibility.  [PW7]
+  PCAP-A12  MCP server and client instrumentation for the official Python SDK and FastMCP.  [PW6]
+  PCAP-A13  Model serving health for vLLM, Triton, TorchServe, BentoML, Ray Serve and Hugging Face TGI: queue depth, batch sizes, tokens per second, time to first token, GPU memory.  [PW7]
+  PCAP-A14  PyTorch, TensorFlow and JAX runtime facts: device placement, CUDA availability, out-of-memory errors with memory summaries (never tensors), compilation and recompilation counts, DataLoader worker health.  [PW7]
+  PCAP-A15  GPU health through NVML-style counters (utilisation, memory, temperature, power, ECC errors, throttle reasons, process attribution) read through an optional library or the host agent, as gpu_health items.  [PW7]
+  PCAP-A16  Training run telemetry for jobs: step time, throughput, checkpoint times, failure causes, restarts, with numeric summaries only (no data, no weights).  [PW8]
+  PCAP-A17  Data loading bottleneck detection: GPU idle while waiting on input, worker starvation hints.  [PW8]
+5.12 SECURITY POSTURE AND DEPENDENCY INTELLIGENCE
+  PCAP-X01  Runtime dependency inventory: distributions actually loaded in the process (names and versions from importlib.metadata for modules present in sys.modules), plus declared but unused ones; no code, no paths beyond distribution names.  [PW4]
+  PCAP-X02  Vulnerability matching of the inventory in the cloud with provenance and affected-process attribution ("this vulnerable version is loaded by 3 of your 8 workers").  [PW5]
+  PCAP-X03  End-of-life interpreter and framework detection with dates.  [PW4]
+  PCAP-X04  Configuration audit for Django (DEBUG, SECRET_KEY strength class, ALLOWED_HOSTS wildcard, secure cookie flags, HSTS, CSRF and session settings, admin exposure signals, password validators, X-Frame options, middleware ordering risks), Flask (debug, secret key presence and strength class, session cookie flags, CORS wildcard), FastAPI and Starlette (CORS wildcard with credentials, docs exposure, trusted hosts), and common libraries; booleans and strength classes only, never values.  [PW4]
+  PCAP-X05  Insecure runtime patterns as counts: eval and exec in use via audit hook events (opt-in), unsafe deserialisation library usage detected by import presence (pickle, yaml.load unsafe loaders in loaded modules reported as presence only), shell invocation counts.  OPT-IN [PW6]
+  PCAP-X06  Secrets hygiene signals: environment variable names that look like secrets present in the process (names only), files such as .env present with permissive modes (names and modes only, through the host agent or local read of known paths).  [PW5]
+  PCAP-X07  Outbound destination summary per process (domains and counts) for exfiltration-awareness and egress review.  OPT-IN [PW6]
+  PCAP-X08  Prototype of supply chain checks: installed distribution metadata anomalies (unexpected files in site-packages, duplicate distributions, name typosquat suspicion against a signed list in remote config).  [PW7]
+  PCAP-X09  Credential leak guard in development: warns when keys appear in settings files, command lines or logs.  [PW3]
+  PCAP-X10  SQL injection and SSRF-shaped pattern counters at the framework layer (counts of suspicious patterns, never payloads), as a hint for the cloud's threat engine.  OPT-IN [PW8]
+5.13 INSTRUMENTATION CATALOG (each an optional integration with its own drill)
+  PCAP-D01  HTTP clients: urllib, http.client, requests, urllib3, httpx (sync and async), aiohttp client, pycurl, treq, grequests.  [PW2 to PW4]
+  PCAP-D02  Databases: psycopg2, psycopg 3, asyncpg, aiopg, PyMySQL, mysqlclient, mysql-connector, aiomysql, sqlite3, aiosqlite, oracledb, pyodbc, pymssql, clickhouse-driver, duckdb.  [PW3 to PW5]
+  PCAP-D03  ORMs and query layers: Django ORM, SQLAlchemy (sync and async), Tortoise, Peewee, SQLModel, Pony, Ormar, Databases, Piccolo, Prisma Python.  [PW3 to PW5]
+  PCAP-D04  NoSQL and search: pymongo, motor, Beanie, redis-py (sync and async), aioredis legacy, Memcached clients, Cassandra driver, DynamoDB through boto3, Elasticsearch and OpenSearch clients, Neo4j.  [PW3 to PW6]
+  PCAP-D05  Queues and streaming: Celery, RQ, Dramatiq, Huey, ARQ, kafka-python, confluent-kafka, aiokafka, pika, aio-pika, kombu, nats-py, AWS SQS and SNS through boto3, Google Pub/Sub, Azure Service Bus, Redis streams.  [PW3 to PW6]
+  PCAP-D06  Cloud SDKs: boto3 and botocore, aiobotocore, google-cloud libraries, azure-sdk, Firebase Admin, Supabase, Stripe, Razorpay, PayPal, Twilio, SendGrid, Resend, Postmark, Auth0, Clerk-style JWT validation libraries.  [PW4 to PW7]
+  PCAP-D07  Payment and webhook health: provider API failures, webhook signature failures and retry storms as counts and timings, correlated with deploys.  [PW5]
+  PCAP-D08  Object storage and file systems: S3-compatible clients, fsspec, local file operations as metadata only.  [PW5]
+  PCAP-D09  Email and messaging: smtplib, Django email backends, Celery email tasks (failure and latency only).  [PW5]
+  PCAP-D10  Web scraping and crawlers: Scrapy (spiders, requests, pipelines), httpx and requests-based crawlers.  [PW6]
+  PCAP-D11  Data libraries: pandas and polars operation timing summaries (opt-in and sampled), Dask and Ray task summaries, Spark driver summaries; never data contents.  OPT-IN [PW7]
+  PCAP-D12  gRPC (grpcio, grpclib), Thrift, ZeroMQ, websockets, Socket.IO.  [PW5 to PW6]
+  PCAP-D13  Template engines and serialisation: Jinja2, Django templates, Mako, pydantic, marshmallow, DRF serializers (timing only, opt-in).  OPT-IN [PW4]
+  PCAP-D14  Caching: Django cache framework, dogpile.cache, cachetools wrappers (hit and miss counts).  [PW4]
+  PCAP-D15  Subprocess and system calls: subprocess runs (command name only, never arguments by default), os.system counts, multiprocessing starts.  OPT-IN [PW5]
+5.14 DEVELOPER EXPERIENCE AND DIAGNOSTICS
+  PCAP-X20  The inspector: shows every outgoing item field by field with the reason it exists and what was redacted; works in code, in the CLI and in the local server.  [PW2]
+  PCAP-X21  Dry-run mode: prints outgoing items and sends nothing.  [PW1]
+  PCAP-X22  The data manifest generated from the configured integrations.  [PW3]
+  PCAP-X23  brasier doctor: key, network, clock skew, proxy, TLS inspection, process model, thread availability, fork behavior, framework detection, missing integrations, duplicate SDK copies, outdated SDK, conflicting libraries, local variable and source context settings summary, queue directory permissions.  [PW3]
+  PCAP-X24  Debug logger with categories; never prints payload content unless the development payload flag is set.  [PW1]
+  PCAP-X25  Typed configuration with explanations and warnings for risky options.  [PW1]
+  PCAP-X26  Local mode with the local server.  [PW2]
+  PCAP-X27  Duplicate initialisation and autoreloader detection (Django runserver, uvicorn reload, Flask debug) with defined behavior.  [PW2]
+  PCAP-X28  Self-health summary command and dashboard data.  [PW3]
+  PCAP-X29  Replay of a captured SDK event stream from disk into the inspector.  [PW5]
+  PCAP-X30  Interactive explain: "brasier explain <event id>" prints how an event was built, redacted, sampled and grouped.  [PW4]
+5.15 TRANSPORT, DELIVERY AND PERSISTENCE
+  PCAP-N01  Batched, compressed, idempotent delivery with bounded queues and priority lanes.  [PW1]
+  PCAP-N02  Retry with jittered backoff, circuit breaker and server hints.  [PW1]
+  PCAP-N03  Delivery modes: thread, inline, at-exit, host agent, relay, local, dry-run; automatic selection by process model.  [PW2]
+  PCAP-N04  Fork safety: reset after fork, per-process identity and sequence numbers.  [PW2]
+  PCAP-N05  Crash-safe disk queue with recovery, caps and optional encryption.  [PW4]
+  PCAP-N06  Flush on exit and on signals with hard time budgets; serverless flush before freeze.  [PW2]
+  PCAP-N07  Proxy and custom CA support through standard environment variables and configuration.  [PW3]
+  PCAP-N08  Delivery receipts with per-item retry and sequence audit.  [PW4]
+  PCAP-N09  Free-threaded safe queues and counters.  [PW3]
+  PCAP-N10  Per-lane budgets and shedding order.  [PW2]
+5.16 DATA PROTECTION FEATURES (engineering detail in Part 9)
+  PCAP-Q01  Always-on redaction with key denylist, value patterns, regional patterns (Indian PAN, Aadhaar, UPI, IFSC; US SSN; IBAN; phone numbers), checksums and entropy detection, matching the shared vectors.  [PW1 to PW3]
+  PCAP-Q02  Tokenisation helpers (stable salted hashes of ids and emails).  [PW3]
+  PCAP-Q03  Consent API for server contexts (request-scoped) and policy by region.  [PW3]
+  PCAP-Q04  Allowlist-based request body and header capture (never cookies or authorization).  [PW4]
+  PCAP-Q05  SQL statement sanitisation: literals stripped, parameters never captured, optional statement fingerprints.  [PW3]
+  PCAP-Q06  Django model and form awareness: sensitive field names (password, token, secret) and model fields marked sensitive are never serialised.  [PW3]
+  PCAP-Q07  Purge and withdraw API.  [PW3]
+  PCAP-Q08  Safe repr policy: only built-in scalar and container types are formatted; other objects appear as type names; custom representers must be registered explicitly and are guarded.  [PW1]
+
+================================================================================
+PART 6. THE PERFORMANCE PRODUCT: DETECT, EXPLAIN, CHANGE SAFELY, VERIFY
+================================================================================
+6.0 WHY THIS IS THE DIFFERENTIATOR
+  Observability tools stop at showing where time goes. Brasier is the only system with all four pieces: an SDK inside the process (evidence), a cloud that correlates (explanation), a host agent that can change the machine safely with approvals, receipts and undo (action), and a verification method that proves the result (honesty). Brasier-Py turns that into measurable speedups.
+  The promise is narrow and honest: find problems earlier, prove causes, apply safe changes with human approval, verify gains with statistics, and say "inconclusive" when the data cannot support a claim. It never rewrites application code on its own; code-level fixes are proposals (a suggested diff, a documented pattern) for a human to review and merge.
+6.1 THE LOOP
+  1 DETECT: cheap always-on signals plus targeted deeper collection when a signal fires.
+  2 EXPLAIN: the cloud combines SDK evidence with host facts and configuration to produce a ranked finding with an estimated impact and a confidence.
+  3 PROPOSE: the finding carries a proposal (a configuration change, a safe host tuning, or a code-level suggestion) with its risk class and expected effect.
+  4 APPROVE AND APPLY: configuration and host tuning go through the host agent's transaction engine (preview, approval, snapshot, canary, apply, verify, receipt, undo). Code-level proposals are delivered as drafts (tickets, pull request text) and are never applied by Brasier.
+  5 VERIFY: the SDK and the cloud compare the distributions before and after (and against a control group where available) with a method that controls for traffic and noise, and record a verdict.
+  6 LEARN: verified outcomes feed calibration of expected effects and the trust ladder for tuning playbooks.
+6.2 DETECTION SIGNALS (the SDK side; each has a budget and a drill)
+  PER-REQUEST ACCOUNTING: wall time; thread CPU time (time.thread_time) for synchronous and threaded handlers; for asyncio handlers an estimate from task step timing with a documented error bound (explicitly labelled estimated); allocation counters on request (tracemalloc-free approach: gc and allocation block counters where available through sys.getallocatedblocks deltas, labelled approximate); queue wait before the handler started (from server timestamps where available); database time, external call time, serialisation and template time as shares; lock and pool wait where measurable.
+  MERGEABLE HISTOGRAMS: latency and size distributions per templated route in exponential histograms so percentiles combine across processes and hosts without loss.
+  LOOP HEALTH: event loop lag histogram; stall sampler (a watchdog thread captures the loop thread's stack when lag exceeds a threshold, rate limited, with the blocking frames and the task name).
+  THREAD AND GIL HEALTH: worker thread heartbeat lag; share of profiler samples waiting on locks or I/O; thread pool queue depth and wait time.
+  GARBAGE COLLECTION: collections and pause durations per generation; GC time share of wall time; uncollectable objects.
+  MEMORY: RSS and peak RSS trend; growth rate; object-type growth counts (from gc, counts only); fragmentation hints; cgroup limit headroom; out-of-memory prediction.
+  I/O AND POOLS: connection pool saturation and wait time for database drivers and HTTP clients; open descriptors against limits.
+  DATABASE: per-request query counts and total database time; repeated-query patterns (N+1); slow queries with sanitised statement fingerprints; read-only EXPLAIN on demand (6.4).
+  STARTUP: import time inventory; framework initialisation phases; serverless cold start phases.
+  PROCESS MODEL FACTS: worker counts, thread counts, max requests, timeouts, keep-alive settings, preload settings read from the launcher where detectable (gunicorn, uvicorn, hypercorn, granian, uWSGI, Celery), as inputs to tuning proposals.
+6.3 THE STALL SAMPLER IN DETAIL (a flagship feature)
+  A watchdog thread wakes at a small interval and checks the age of the last heartbeat scheduled on the event loop (a cheap call_later chain). If the lag exceeds the configured threshold (default 100 ms), it reads the loop thread's current frame through sys._current_frames, extracts function, module and line for the top frames (no locals), tags the running task name if available, and emits a rate-limited stall event with duration and the blocking frames. Repeated stalls from the same stack aggregate into one counted finding with total blocked time.
+  Overhead: one wake per interval per loop (target under 0.05 percent CPU); no tracing hooks; no effect on the loop beyond the heartbeat callbacks.
+  Output: "the loop was blocked for 420 ms in app.services.pricing.compute at line 88 called from the checkout route" without any data content.
+  Companion detectors: synchronous calls in async code identified from stall frames (time.sleep, requests, blocking file or socket reads, CPU-heavy functions), each with a standard suggestion (run in an executor, use an async client, move to a worker).
+6.4 DATABASE ADVISOR (read-only, safe)
+  N+1 detection: repeated near-identical statements per request with counts and the originating frames; suggestion text for the ORM in use (select_related and prefetch_related for Django, joinedload and selectinload for SQLAlchemy, and equivalents).
+  Slow statement analysis: statement fingerprints with percentile durations and call counts; optional EXPLAIN runs performed ONLY on explicit user action or an approved policy, using a read-only connection role supplied by the user, with statement timeouts, never EXPLAIN ANALYZE on data-changing statements, never DDL; results summarised as plan facts (sequential scan on a large table, missing index hint) without row data.
+  Index and configuration suggestions are proposals only; no schema change is ever applied by Brasier.
+  Connection pool analysis: pool size versus concurrency versus database limits, with a proposed value and the risk of exhausting server connections.
+6.5 WORKER AND CONCURRENCY TUNING ADVISOR (the host agent applies, with approval)
+  Inputs: request arrival rate and shape, per-request wall and CPU time, queue wait, CPU quota and usage, memory per worker, process model facts, GIL and thread waiting estimates.
+  Findings: too few workers for the CPU available and the queue wait observed; too many workers for memory headroom (risk of out-of-memory); wrong worker class for the workload (sync workers for I/O-heavy traffic, async workers for CPU-heavy work); thread count mismatched to blocking I/O; pre-fork preload not used where memory sharing would help; max-requests recycling missing for leaky workers; timeout and keep-alive settings causing client errors; Celery concurrency and prefetch settings causing starvation or memory bloat.
+  Proposal format: parameter, current value, proposed value, expected effect on p95 and throughput with a confidence range, risk class and rollback plan, and the exact configuration surfaces (systemd unit environment, gunicorn configuration file, container environment) where the host agent will make the change. The proposal is rendered for human review in the dashboard.
+  Application: the host agent applies approved changes through its transaction engine, preferably on one canary instance first (restart one worker group, verify health, widen). The SDK annotates its data with the change id and time so verification can align windows.
+  Safety: changes that could cause out-of-memory or connection exhaustion are R3 and need stronger approval; the advisor refuses to propose beyond measured headroom.
+6.6 CODE-LEVEL PROPOSALS (never auto-applied)
+  Blocking call in async path: show the frames, propose the executor or async alternative with a snippet.
+  N+1 queries: show the repeated statements and the framework-specific fix pattern.
+  Missing caching: identify idempotent endpoints with high repeat rates and stable responses (counts and timing only, never response contents) and propose a cache layer with expected savings.
+  Serialisation cost: identify routes where serialisation or validation dominates time and suggest model or field changes.
+  Large payloads: routes with large response sizes and compression suggestions.
+  Import-time heavy modules: lazy import suggestions with measured savings.
+  Output as a ticket draft or pull request text that cites evidence; a human decides.
+6.7 COST PER ENDPOINT
+  The SDK reports CPU seconds and wall seconds per request per templated route (aggregated in mergeable histograms and sums). The cloud joins the instance price data it already has (cost advisor) with the host's allocation to produce an estimated money cost per thousand requests per route and per customer hash when tenant ids are supplied.
+  The view ranks routes by cost, flags routes whose cost grew release over release, and attaches the performance findings that explain them. Assumptions are always shown (allocation method, price source, utilisation).
+6.8 MEMORY LEAK AND GROWTH FINDER
+  Always-on: RSS and growth rate; GC counters; object-type count growth by type name (counts only).
+  On demand (opt-in with limits): tracemalloc snapshots diffed over a window, reporting allocation sites by file and line with sizes (no object contents); automatic disable under pressure; hard time and memory caps.
+  Output: suspected growth source with confidence, time to out-of-memory against the cgroup limit, and proposals (recycle workers by max requests as a mitigation with the tuning advisor, code fix suggestions).
+6.9 SERVERLESS AND COLD START ADVISOR
+  Measure phases (runtime init, import, framework init, first invocation) and memory configuration versus actual use; propose lazy imports, trimmed dependencies, memory size changes (which also change CPU allocation on some platforms), provisioned concurrency considerations; verify with before and after cold start distributions.
+6.10 AI AND GPU PERFORMANCE
+  Serving: queue depth, batch size, tokens per second, time to first token percentiles; GPU utilisation versus request load; data loader starvation; recompilation storms; out-of-memory risk from batch size growth; model load times. Proposals: batch size and concurrency settings, worker counts per GPU, quantisation or caching suggestions as human-reviewed drafts.
+  Cost: tokens and calls per route and per tenant hash with estimated money; caching and prompt size suggestions as drafts.
+6.11 PERFORMANCE BUDGETS IN CI (the CLI)
+  brasier perf compare: compare a candidate build's drill-time histograms (from the user's own staging or load run) with the baseline release, with the statistical method of 6.12, producing a pass or fail with evidence; integrates with the deploy gate and the preflight feature; never blocks without a clear statistical reason and a user-set threshold.
+6.12 THE VERIFICATION METHOD (the honesty engine; implemented jointly with the cloud; every record is stored)
+  DATA: mergeable exponential histograms per route and per process; request counts; resource usage; covariates (traffic rate, payload size class, time of day, release).
+  DESIGNS, in order of preference: (1) CONCURRENT CONTROL: apply the change to a canary subset and compare with control instances at the same time (difference between groups, controlling for traffic mix); (2) BEFORE AND AFTER with covariate adjustment and matched windows (same hours and weekdays, similar traffic) when no control exists; (3) INTERRUPTED TIME SERIES with trend and seasonality terms for slow-moving metrics.
+  STATISTICS: effect sizes on percentiles (p50, p95, p99) and on throughput and error rate with confidence intervals computed by bootstrap over time blocks (not over individual requests, which are correlated); minimum sample sizes and minimum window lengths required before any verdict; multiple comparison control when many routes are tested; guard metrics (error rate, memory, saturation) must not regress.
+  VERDICTS: improved (interval excludes zero in the good direction and guards are healthy), no change, regressed (triggers the rollback proposal), inconclusive (insufficient or noisy data; says how much more data is needed). Only "improved" with stated sizes may appear as a gain in the dashboard or reports.
+  SELF-AUDIT: the cloud periodically runs the method on A/A comparisons (no change) to measure the false positive rate and publishes it; the target is a false "improved" rate under five percent.
+6.13 THE TRUST LADDER FOR TUNING (shared with the host agent's autonomy ladder)
+  Every tuning playbook starts in advise-only mode. Promotion requires verified improvements without regressions across several instances and time; automatic rollback and demotion occur on any regression. Automatic application is never enabled by default and always within owner policy.
+6.14 WHAT IS OUT OF SCOPE (said plainly)
+  No automatic code changes; no automatic schema or index changes; no kernel or operating system tuning outside the host agent's approved playbooks; no claims of speedups without verification records; no collection of request or response content to "analyse performance".
+6.15 CLOUD AND HOST AGENT CONTRACTS FOR THE LOOP
+  Cloud: perf_finding, tuning_proposal, tuning_change, tuning_verification item and record types (section 4.9 item 7); mergeable histogram support (item 8); cost per endpoint (item 9); advisor pages; calibration tables.
+  Host agent: tuning playbooks for worker counts, process manager settings, container environment values, systemd resource settings, with the transaction engine's preview, approval, canary, verify, receipt and undo; a local ceiling and allowlist of tunable surfaces owned by the host.
+  SDK: annotate data with change ids; produce verification summaries; never receive commands.
+6.16 ACCEPTANCE FOR THE PERFORMANCE PRODUCT
+  Five end-to-end proven classes on sample apps with real load generation and real changes: (1) worker count increase fixing queue wait; (2) database pool resize fixing pool wait without exhausting the database; (3) N+1 fix proposal applied by a human and verified; (4) blocking call removal proposal applied and the stall sampler's finding disappears with verified latency gains; (5) cache proposal applied and verified. Each with verification records, sample sizes and verdict. An A/A drill shows a false "improved" rate under five percent. A regression drill shows the loop detects a worsening change and proposes rollback.
+
+================================================================================
+PART 7. FRAMEWORKS, SERVERS, WORKERS, SERVERLESS AND PLATFORMS
+================================================================================
+7.0 THE COMMON CONTRACT FOR EVERY FRAMEWORK OR PLATFORM INTEGRATION
+  One command to install and enable; one configuration; correct error capture at every layer the framework exposes; tracing with templated routes; correct handling of sync and async paths; no body or cookie capture; release and environment detection; a sample application in apps/ exercising real failures; a drill proving it on every supported framework version and interpreter; a documented budget; a migration path from other SDKs; the exact data collected recorded in docs/frameworks/<name>.md.
+  Every integration prefers official extension points (middleware, signals, ASGI or WSGI wrappers, hooks, plugins) and falls back to reversible patching only when necessary. Every integration declares supported version ranges and disables itself with a one-time diagnostic when outside them.
+  The sample app idea is the same everywhere (a small store with login, a list, a form, a payment-like action, a failing route, a slow route, a route with an N+1 pattern, a route that blocks the event loop where async, a failing outgoing call, a background task, an AI-assisted route where relevant, a health route), so results are comparable and the performance loop (Part 6) can be exercised on each.
+7.1 WEB FRAMEWORKS
+  WSGI AND ASGI (generic) [PW1]: wrappers that work for any compliant application; request and response lifecycle spans; exception capture before server handlers; streaming and websocket awareness (ASGI); lifespan events; safe handling of request bodies (never read); correct behavior when the application streams responses or raises after headers are sent.
+  DJANGO [PW2 core, PW4 depth]: middleware insertion at the right position, signals for requests and exceptions, template rendering and cache and ORM spans, management commands and the admin, Django REST framework exception handling and serializer timing (opt-in), Channels consumers, async views and sync-to-async bridges, runserver autoreloader behavior, settings audit (PCAP-X04), Celery integration, migrations awareness (no capture of data), multi-database routing labels, middleware ordering risks, DEBUG-mode detection, CSRF and session handling without cookie capture, Django Ninja and GraphQL libraries (Strawberry, Graphene, Ariadne), django-debug-toolbar coexistence. Supported Django versions follow upstream support windows. Special cases: Django's own error pages, handler404 and handler500, exceptions swallowed by middleware, errors during app loading.
+  FLASK [PW2]: blueprint and app-level error handlers, before and after request hooks, signals, extensions awareness (SQLAlchemy, Celery, Flask-Login without user capture by default), the CLI, async views, application factory patterns, the debug reloader, settings audit.
+  FASTAPI AND STARLETTE [PW2]: ASGI middleware at the correct position, dependency injection spans (optional), exception handlers (HTTPException as control flow by default), background tasks, lifespan, websockets, route templating from the router, response streaming, validation errors from pydantic summarised without values, OpenAPI route naming.
+  LITESTAR, QUART, SANIC, FALCON, BOTTLE, PYRAMID, TORNADO, AIOHTTP SERVER, CHERRYPY, HUG-LIKE MICRO FRAMEWORKS [PW3 to PW5]: one integration each using the framework's hooks or the generic WSGI or ASGI wrapper with framework-specific route templating and error classification; drills each.
+  DJANGO CHANNELS, SOCKET.IO SERVERS, WEBSOCKETS LIBRARY [PW5]: connection lifecycle spans, message timing and counts, error events.
+  GRAPHQL SERVERS (Strawberry, Graphene, Ariadne, Ariadne ASGI) [PW4]: operation names, resolver timing, error classification, never variables.
+  DATA APP FRAMEWORKS (Streamlit, Gradio, Dash, Panel, NiceGUI, Reflex, Shiny for Python) [PW6]: script and session lifecycle spans, callback errors and timings, strict privacy defaults because user inputs are common; consent hooks. Drills with real apps.
+  API GATEWAY STYLE AND RPC (gRPC servers, Thrift, JSON-RPC libraries) [PW5].
+7.2 SERVERS AND LAUNCHERS (every one is a process-model drill; the process model detection in 3.5 chooses the delivery mode)
+  GUNICORN with sync, gthread, gevent, eventlet and uvicorn workers, with and without preload, with max-requests recycling and timeouts; hooks (post_fork, worker_exit) used when available. [PW2]
+  UVICORN with workers, reload, and as a gunicorn worker class; lifespan shutdown flush. [PW2]
+  HYPERCORN, DAPHNE, GRANIAN (including its multi-process mode), WAITRESS, WERKZEUG development server, CHERRYPY server, MODWSGI (daemon and embedded modes), NGINX UNIT, PASSENGER. [PW3 to PW5]
+  UWSGI with and without threads, with lazy-apps and with master and workers; atexit and harakiri behavior; the mule and spooler features noted. [PW2]
+  SUPERVISORS AND CONTAINERS: systemd units, supervisord, s6, Docker PID 1, Kubernetes pods with preStop hooks and SIGTERM grace periods, Docker Compose, Nomad. [PW3]
+  The SDK's behavior on SIGTERM, SIGINT, SIGQUIT, SIGHUP reload, graceful reload, and kill -9 is drilled for each launcher.
+7.3 TASK QUEUES AND WORKERS
+  CELERY [PW3]: task publish, receive, execute and retry spans with trace continuation; prefork, solo, threads, gevent and eventlet pools; beat schedules as monitors; canvas (chains, groups, chords) linking; autoretry and failure classification; worker shutdown flush; max-tasks-per-child recycling; memory growth detection; result backend errors; broker connection errors; prefetch and concurrency tuning findings (Part 6).
+  RQ, DRAMATIQ, HUEY, ARQ, TASKIQ, TASKTIGER, KOMBU-BASED CONSUMERS, FAUST-LIKE STREAM PROCESSORS [PW3 to PW5]: producer and consumer spans, retries, dead letter counts, stuck job detection.
+  KAFKA, RABBITMQ, NATS, SQS AND PUB/SUB CONSUMER LOOPS [PW5]: poll and handle spans, lag hints, commit failures, rebalances counted.
+7.4 SERVERLESS AND PLATFORMS
+  AWS LAMBDA [PW2]: handler wrapper and a layer, the external extension for background flush, API Gateway v1 and v2, ALB, SQS, SNS, EventBridge, S3, DynamoDB streams, Function URLs, Mangum and Powertools coexistence, cold start phase measurement, timeout warning before the platform kills the invocation, arm64 and x86, container images; SAM, CDK, Serverless Framework and Zappa and Chalice wizards.
+  GOOGLE CLOUD FUNCTIONS AND CLOUD RUN [PW4]: functions framework wrapper, request lifecycle, SIGTERM handling, Pub/Sub triggers.
+  AZURE FUNCTIONS [PW6]: v2 programming model hooks, durable functions notes.
+  VERCEL PYTHON, NETLIFY FUNCTIONS (Python runtimes), MODAL, FLY MACHINES, RAILWAY, RENDER, HEROKU: platform detection for release and environment; flush semantics per platform; drills where emulators or accounts exist, PARTIAL otherwise. [PW6 to PW8]
+  PYODIDE AND CLOUDFLARE PYTHON WORKERS [PW9]: constrained mode (no threads, no sockets), delivery through the host runtime's fetch; a minimal build subset.
+7.5 DATA, ML AND ORCHESTRATION PLATFORMS
+  JUPYTER AND NOTEBOOK SERVERS [PW7]: kernel error capture with strict privacy defaults and explicit consent because notebooks contain data.
+  AIRFLOW, DAGSTER, PREFECT, LUIGI, KEDRO, SNAKEMAKE, DBT [PW5 to PW7]: described in PCAP-J05 to J07.
+  RAY, DASK, SPARK, DATABRICKS JOBS, SAGEMAKER JOBS, VERTEX AND AZURE ML JOBS [PW7 to PW8]: driver and task summaries and failure capture; counts and durations only.
+  MODEL SERVING (vLLM, Triton, TorchServe, BentoML, Ray Serve, TGI) [PW7]: described in PCAP-A13.
+7.6 COMMAND-LINE, DESKTOP AND OTHER
+  CLI APPLICATIONS (argparse, click, typer, fire, cyclopts): command spans, exit codes, unhandled exceptions, opt-in anonymous usage telemetry with explicit consent. [PW5]
+  FROZEN AND PACKAGED APPS (PyInstaller, cx_Freeze, Nuitka, briefcase): in-app detection and path normalisation for frozen layouts; crash file location handling. [PW6]
+  GUI APPLICATIONS (Qt through PySide and PyQt, Tkinter, Kivy, wxPython): exception hook integration in event loops, privacy defaults. [PW8]
+  SCRAPERS AND BOTS (Scrapy, Playwright automation scripts, discord.py and similar bots): spider and event handler spans, failure counters. [PW6]
+  EMBEDDED AND GAME ENGINES (Blender add-ons, Home Assistant integrations and similar hosts): out of scope initially; documented guidance for the generic API.
+7.7 THE COMPATIBILITY MATRIX
+  Generated from drill evidence: interpreter version and implementation (CPython versions, free-threaded builds, PyPy), operating systems (Linux distributions first, macOS and Windows for development), servers and launchers, frameworks and versions, libraries and versions, architectures (x86_64 and arm64). A cell is "supported" only if its drill ran green within the last 30 days; otherwise "unverified". Dropping a version requires a notice, a deprecation period and a migration note.
+
+================================================================================
+PART 8. TOOLING: CLI, WIZARD, CODEMODS, LOCAL SERVER, INSPECTOR, BUILD AND RELEASE
+================================================================================
+8.1 PRINCIPLES
+  Tooling lives in separate distributions so the runtime package stays tiny and dependency-free. Tooling never imports into the application process except through documented entry points.
+8.2 THE CLI (brasier-cli; commands shared with the JavaScript CLI, plus Python-specific ones)
+  SHARED: login, logout, whoami, init, doctor, inspect, dry-run, send-event, releases new and finalize, deploys mark, keys list and rotate, env write, preflight, config show and validate, local, migrate, manifest, update-check, completions, jobs wrap.
+  PYTHON-SPECIFIC:
+    brasier run <script or -m module> [args]     run with auto-init, check-ins, crash capture and flush, with no code changes
+    brasier sourcebundle upload                  package and upload source bundles for code display (opt-in; tenant-secret class)
+    brasier deps inventory                       show the dependency inventory the SDK would report (loaded versus declared)
+    brasier audit                                run the configuration audit on a settings module or app factory import without sending data
+    brasier perf compare                         compare two sets of drill histograms with the verification method (6.11)
+    brasier perf explain <route>                 print the local analysis of a route (stall frames, DB share, pool waits) from a captured run
+    brasier importtime                           profile import time of the application with a ranked list (wraps the interpreter's import timing)
+    brasier coldstart                            measure serverless style cold start phases locally
+    brasier explain <event id>                   how an event was built, redacted, sampled and grouped
+    brasier env check                            verify environment variables, keys and framework prefixes
+    brasier typos                                check requirements files for suspicious package names that resemble known packages (supply chain hygiene)
+  Rules: --json everywhere; no prompts in CI; no secrets after creation; precise errors with what, why, next step and link; works offline for local commands.
+8.3 THE WIZARD
+  Same doctrine as the JavaScript wizard (preview, snapshot, apply, verify with a real event, undo). Python specifics:
+  DETECT: package manager and environment tool (pip, pip-tools, poetry, pdm, hatch, uv, conda, pipenv, rye), requirements or pyproject layout, frameworks and versions, launchers, deployment target (Dockerfile, Procfile, systemd, Kubernetes manifests, serverless config), existing observability SDKs, monorepo layout.
+  EDIT: dependency files through the tool's own commands where possible; Python source edits through a syntax-preserving parser (preserving comments and formatting in the user's files); settings files merged without clobbering; Dockerfile and Procfile and unit files edited with format-specific patchers; environment variables written to the right places with references to secrets instead of values.
+  FRAMEWORK RECIPES: Django (settings and middleware, wsgi and asgi entry, Celery app), Flask (app factory), FastAPI and Starlette (app and lifespan), Celery (app and signals), serverless handlers (handler wrapper, layer or extension for Lambda), Gunicorn and uWSGI (configuration for thread and fork behavior), Docker (environment and signal handling advice), data apps.
+  VERIFY: run the application's own start command in a sandboxed subprocess when safe or the dev server, trigger a real test event, wait for first-event confirmation, run the doctor on failure, print the dashboard link; offer undo (a saved patch restores every touched file).
+  QUALITY BAR: under 90 seconds median to a confirmed first event on each framework scaffold, measured by drills.
+8.4 CODEMODS AND IMPORTERS
+  Codemods for every deprecation between Brasier-Py versions. Importers from other SDKs (Sentry-style initialisation and scope usage, Bugsnag, Rollbar, Honeybadger, Datadog APM decorators and tracers in a limited way, OpenTelemetry setups) that propose Brasier equivalents with a list of features without equivalents, never claiming compatibility. A dual-send migration mode (bounded time, visible banner, duplicate counting) is available only through the importers distribution.
+8.5 THE LOCAL DEVELOPMENT SERVER (brasier-local)
+  A local ingest server implementing the same contract as the cloud (strict validation), a terminal and browser UI for events, traces, logs, metrics, jobs and performance findings, the inspector with redaction diffs, failure injection controls, replay of captured streams, optional link to a local host agent, loopback only with a random token. It is the same engine as the drill fault ingest simulator wrapped with a UI. It also provides a local performance analysis view for the loop stall sampler and database advisor so developers see Part 6 findings before production.
+8.6 AUTO-INITIALISATION WITHOUT IMPLICIT EXECUTION
+  Do NOT use .pth files or sitecustomize hooks for default initialisation: they execute arbitrary code at interpreter start for every Python process and are a supply chain risk. Offer instead: explicit init call; the brasier run launcher and the python -m brasier.run entry; framework-specific entry points; and for container images a documented wrapper command. An environment-driven auto-init is available only through the launcher and prints a visible startup line in debug mode.
+8.7 REPOSITORY TOOLING FOR THE SDK ITSELF
+  Environment and workspace management with a fast tool (uv or equivalent); a modern build backend; ruff for lint and format with no suppression comments; a strict static type checker; a conformance tool in the repository written with the standard library tokenize module that fails the build on any comment token (other than a shebang line), any docstring, any test-named file or directory, any unlisted dependency, any import of a third-party module in the core path, any use of eval, exec, pickle loads or subprocess in the runtime package, and any public symbol missing from __all__ or not typed; generated documentation; a size and import-time gate; a license gate; a secrets scan.
+  CI (declarative workflows): build wheels, run conformance, type check, size and import gates, smoke drills on every push, full drills nightly, release dry run.
+
+================================================================================
+PART 9. PRIVACY, SECURITY, RELIABILITY AND PERFORMANCE ENGINEERING (PYTHON SPECIFIC)
+================================================================================
+9.1 SAFE VALUE HANDLING (the root of most Python SDK privacy and stability problems)
+  NEVER call repr, str, format or __dict__ iteration on objects whose type is not known to be safe. Safe types: None, bool, int, float, complex, str, bytes, bytearray, tuple, list, dict, set, frozenset, datetime types, Decimal, UUID, Enum members (name only), and exceptions (type and safe message). Everything else is shown as its qualified type name and, where cheap and safe, its length or size if it is a built-in container subclass.
+  Reasons: repr can execute arbitrary application code, trigger database queries (ORM querysets, lazy objects), block on I/O, recurse infinitely, raise, mutate state, or reveal secrets. The SDK must not be a source of those effects.
+  Containers are walked with depth, breadth and total-size limits and cycle detection by identity; dict keys are sanitised and compared case-insensitively for the denylist; bytes are summarised by length and a safe prefix class, not decoded blindly.
+  Custom representers can be registered explicitly by the application; they run under a guard (time budget, exception isolation) and their output passes redaction.
+  Objects with metaclass tricks, __getattr__ that returns anything, __eq__ and __hash__ that raise or recurse, proxies, weak references, ctypes pointers, memoryviews and file-like objects are handled by type checks that never touch the object's own methods.
+9.2 LOCAL VARIABLES, SOURCE AND ENVIRONMENT
+  Local variables: off by default; allowlisted names only; values pass the safe value rules and redaction; frames from library code never include locals.
+  Source context: off by default; runtime lines pass redaction and are limited to a few lines; build-time source bundles are the preferred way to show code.
+  Environment: environment variable values are never collected; names matching secret patterns may be reported as presence flags in the configuration audit when enabled.
+  Command line arguments: never collected by default (they often contain secrets); only the executable and module names.
+  Settings objects: framework settings are never serialised; the audit reads specific known keys and reports booleans and classes.
+9.3 REQUEST DATA
+  Bodies are never read. Headers by allowlist only; cookies and authorization headers never. Query strings keep keys, drop values by default; paths are templated from route patterns; fragments do not reach servers. Form data and JSON fields appear only through the allowlist option and after redaction. Uploaded files are never read. Client IP handling follows the privacy option (truncate by default).
+9.4 SQL AND DATA STORES
+  Statements: literals stripped by a conservative tokenizer (strings, numbers, in-lists, dollar-quoted strings); parameters never captured; statement fingerprints for grouping; ORM-generated statements treated the same way. Key names in document stores and redis commands: command names and key patterns templated; values never captured.
+9.5 THE REDACTION ENGINE (shared design with the JavaScript SDK; matches the shared vectors exactly)
+  Stage order: key rules, value pattern rules with validators, entropy rules, structural rules, size caps. Idempotent. Linear-time matching only (no backtracking-prone expressions: use the same pattern table compiled into safe matchers, or use re with a vetted subset and drill-checked timing ceilings). Regional patterns (Indian PAN, Aadhaar with check digit, UPI, IFSC; US SSN; IBAN checksum; card numbers with Luhn; phone numbers); secrets (tokens, keys, private key blocks, connection strings, JWTs). Performance ceilings per event with counted drops of oversized fields, never the event.
+9.6 CONSENT, PURGE AND TRANSPARENCY
+  Same consent categories as the JavaScript SDK adapted to server contexts (request-scoped consent for web apps, process-scoped policy for jobs), region defaults, withdrawal with purge of queues and identifiers, data manifest and inspector and dry-run as in the JavaScript workbook section 8.4.
+9.7 THE PYTHON SDK THREAT MODEL (docs/security/threat-model.md; each row has a control and a drill)
+  T-1  Hostile or buggy application objects passed as context (repr bombs, recursion, I/O in __repr__): safe value rules; drills with hostile corpora.
+  T-2  Hostile strings against redaction (catastrophic patterns, huge inputs): linear-time engines and ceilings; adversarial drills.
+  T-3  Deserialisation attacks: the SDK never unpickles, never loads YAML with unsafe loaders, never evaluates; remote config is JSON verified by signature; static drill that scans the package for forbidden calls.
+  T-4  Supply chain on PyPI (typosquats, dependency confusion, compromised maintainer, malicious install-time code): wheels only, no setup-time execution, zero dependencies, trusted publishing, attestations, reproducible builds, reserved defensive names, two-person release approval for majors; drill rebuilding and comparing hashes.
+  T-5  Interpreter-level tampering by other libraries (monkeypatching of http.client, ssl, threading): capture trusted references at init, detect tampering signals, degrade safely.
+  T-6  Key theft: keys never logged, never in exceptions, never in repr of config objects (config objects have safe representations), never in crash files; drills with leak scans of all outputs.
+  T-7  Network attacker: TLS verification always on, no redirects followed, host allowlist, no key in URLs; hostile proxy drills.
+  T-8  Remote config forgery and replay: signature verification, monotonic versions, allowlisted settings, reduction-only rule; forged document drills.
+  T-9  SDK as an attack surface in the host application: no listening sockets, no background network except to the configured origin, no file writes outside the configured queue directory, permissions 0600, no environment mutation, no signal handler replacement; static and runtime drills.
+  T-10 Denial of service by the SDK (CPU, memory, threads, descriptors): budgets, governor (13.10 analogue in section 9.9), drills under load.
+  T-11 Denial of service against the cloud by a runaway app: local budgets, storm collapse, sampling.
+  T-12 Confused deputy through the host agent link: socket permission checks, schema validation of responses, no secrets, size caps; hostile agent drills.
+  T-13 Local file exposure through the disk queue or crash files: permissions, directory ownership checks, refusal to use world-writable directories, optional encryption.
+  T-14 Wizard and CLI abuse (path traversal, command injection through project files): argument validation, no shell string building, safe file writes with undo; hostile layout drills.
+  T-15 Source bundle leakage: opt-in only, tenant-secret handling in the cloud, exclusion rules (secrets files, .env, keys) enforced in the CLI before upload, preview of the file list.
+9.8 RELIABILITY ENGINEERING (never break the host)
+  GUARDED ENTRY POINTS: every public API call, every hook, every patch wrapper, every thread body and every callback catches all exceptions (including BaseException subclasses that are not control flow), counts them and discards them; control-flow exceptions (KeyboardInterrupt, SystemExit, GeneratorExit, CancelledError) are always re-raised untouched.
+  LOCKS: no lock is held across user code, network I/O or logging; lock acquisition has timeouts in shutdown paths; no nested lock ordering ambiguity; fork handlers reinitialise all locks.
+  RECURSION: the SDK detects re-entry into itself through a context flag and never captures errors from its own code or from logging it triggers.
+  SHUTDOWN: atexit flush with hard budget; behavior after interpreter finalisation begins (no logging, no allocation-heavy work); daemon thread assumptions avoided; module globals may be None during shutdown and are checked.
+  MEMORY: bounded everywhere; use __slots__ for hot objects; no per-request unbounded allocations; weak references for caches keyed by objects.
+  CLOCKS: monotonic time for durations; wall time for timestamps; skew correction from receipts.
+  FORK AND SPAWN: section 3.5.
+  THREADS: worker thread lifecycle with restart limits; if the worker dies it is restarted with backoff and counted; if it cannot run the inline fallback engages.
+  ASYNC: no tasks added to the user's loop by default; no blocking calls in async paths; cancellation never swallowed.
+  SELF-PROTECTION GOVERNOR: a lightweight meter measures time spent in SDK code per interval; exceeding the budget steps down features (profiling, deep serialisation, tracing detail, non-error lanes) with counted, reported steps and automatic recovery after a quiet period.
+  VERSION SKEW: unknown wire fields ignored; unknown contract versions degrade to the common subset; nothing crashes on surprising responses.
+9.9 PERFORMANCE ENGINEERING OF THE SDK ITSELF
+  Hot paths avoid attribute lookups in loops, use local variable binding, use __slots__, avoid regex where a scanner is faster, precompile patterns at module load, avoid creating exceptions for control flow, avoid string formatting until needed, batch work, and defer expensive steps to the worker thread.
+  Import-time discipline: no imports of heavy standard modules at package import (lazy import inside functions for json, ssl, http.client, zlib, logging integrations); the public facade uses lazy attribute loading so import brasier stays cheap; an import-time gate measures it.
+  Benchmarks: a benchmark harness (not tests) with fixed inputs measuring import, init, capture, span creation, instrumented call overhead, redaction throughput and queue throughput on pinned hardware, comparing to stored baselines and the Sentry baseline; regressions fail the gate.
+  Memory: measure heap and RSS after init and after one million events; verify no growth.
+  Compile hints: the optional speedups distribution is considered only for functions where pure Python cannot meet budgets after optimisation (candidates: redaction scanner, histogram updates, serialiser).
+9.10 THE FAILURE MATRIX (drilled; each row ends with the host app unaffected)
+  Network down, DNS failure, TLS failure, reset mid-request, slow or hanging ingest, redirects, each 4xx error class, 429 with and without hints, 5xx bursts, oversized batch, malformed responses, clock skew; full disk or read-only queue directory, corrupted queue segment, permission errors; worker thread death, thread creation refused, uWSGI without threads; fork during send, fork during flush, fork with held locks; SIGTERM, SIGINT, SIGKILL, SIGHUP during flush; interpreter shutdown with pending events; out-of-memory pressure; event loop saturation; user hook that raises, hangs or mutates shared state; integration patch conflicts; duplicate SDK copies; invalid remote config signature; revoked key mid-run; key rotated mid-run; host agent socket missing, slow or hostile; consent withdrawn mid-flush; subinterpreter and free-threaded builds under load; gevent and eventlet patched and unpatched orders.
+
+================================================================================
+PART 10. PRACTICAL TESTING: DRILLS, SAMPLE APPS, REAL INTERPRETERS AND SERVERS (NO CODE-BASED TESTS)
+================================================================================
+10.0 PRINCIPLE
+  No pytest, no unittest, no doctests, no mocks, no snapshot files, no coverage or mutation tooling, no test directories. Quality is proven by DRILLS: repeatable programs under drills/ that start real applications on real interpreters and real servers, talk to a fault-injecting ingest or the real cloud staging, inject real failures, observe real bytes, and judge explicit invariants, writing evidence. Naming: drills, campaigns, scenarios, invariants, gates.
+10.1 THE DRILL KIT (drill-kit; private; written in Python with the standard library plus dev-only dependencies)
+  RUNNER: scenarios as small typed modules (spawn, wait, send input, inject fault, capture, assert invariant); timeouts; evidence writer; parallelism; infrastructure retry only (never product flake retry).
+  SANDBOXES: each drill creates a fresh virtual environment outside the repository and installs the built WHEELS (not the source tree) so the shipped artifact is what runs; the interpreter is chosen from the matrix.
+  INTERPRETERS: CPython 3.9 through the newest release, free-threaded builds, PyPy; version recorded in evidence.
+  SERVERS: real gunicorn (all worker classes), uvicorn, hypercorn, daphne, granian, uWSGI (with and without threads), mod_wsgi where available, waitress, Celery workers (all pools), RQ, Dramatiq, Huey, ARQ, Airflow and Dagster standalone runs, Lambda runtime emulation, Functions framework, containers (with cgroup limits for memory and CPU), systemd units where available.
+  SERVICES: containers or local services for PostgreSQL, MySQL, MongoDB, Redis, Kafka, RabbitMQ, NATS, Elasticsearch, a fake payment provider, a fake LLM provider with scripted streaming responses, a fake OAuth provider, an S3-compatible store.
+  INGEST: the fault ingest simulator shared with the JavaScript SDK (same contract, scripted faults, sequence audit) and the cloud staging driver with read-back verification (UNVERIFIABLE marker when credentials are missing).
+  LOAD: a load generator producing steady, bursty and mixed traffic with controllable shapes for the performance drills.
+  CANARY ENGINE: injects unique fake secrets into every place data can enter (exception messages, logging, tags, extras, context, request headers, query strings, bodies, cookies, form fields, SQL literals and parameters, environment variables, command line arguments, local variables, AI prompts and completions); scans every outgoing byte, queue file, crash file, log line and inspector output; any hit fails the drill.
+  PROBES: CPU, RSS, thread count, descriptors, GC stats, loop lag for the process under test; cgroup accounting in container drills; per-request latency from the load generator.
+  SIZE AND IMPORT GATES: wheel size, import time (cold and warm, with and without bytecode caches), memory after init, per interpreter.
+  EVIDENCE: evidence/<run id>/<drill>/{run.json, requests.ndjson, metrics.json, stdout and stderr, verdict.json, notes.md} with a manifest of commit, wheel hashes, interpreter, OS, server versions, library versions, staging endpoint.
+10.2 INVARIANTS
+  I-01 The application behaves identically (responses, exit codes, ordering, timing within tolerance) with the SDK enabled, disabled and failing.
+  I-02 No exception from SDK code reaches application code (checked by global exception probes and wrapper probes).
+  I-03 The interpreter exits normally within the flush budget; no non-daemon thread of the SDK prevents exit.
+  I-04 No canary secret appears in any outgoing byte, persisted file or output.
+  I-05 Every request matches the contract schema and idempotency rules.
+  I-06 Sequence audit shows no unexplained gaps for accepted events when persistence is on.
+  I-07 Memory growth over the run stays under the declared bound.
+  I-08 CPU and latency overhead stay under budgets.
+  I-09 The SDK never sends to a non-allowlisted origin and never follows redirects.
+  I-10 Keys never appear in URLs, bodies, logs or error messages.
+  I-11 Drops are always counted by reason and visible in self-telemetry.
+  I-12 After fork, the child has its own worker, queue and identity; no inherited partial batches are sent twice.
+  I-13 Teardown leaves no threads, timers, patches or open files.
+  I-14 The shared vector pack produces identical outputs to the JavaScript SDK for redaction, fingerprints, sampling and grouping inputs.
+  I-15 Public API surface equals __all__ and the generated reference; every documented example runs.
+  I-16 Free-threaded runs show no data races detected by the concurrency probes and no lost counters.
+  I-17 Remote config is applied only if signed, monotonic and reduction-only.
+  I-18 Performance verdicts in drills match ground truth: injected real improvements are detected as improved; no-op changes are not.
+  I-19 Import time and size are within budgets.
+  I-20 The SDK performs no network I/O, thread creation or file writes at import time.
+10.3 THE SAMPLE APPLICATION MATRIX (apps/; real applications built with their normal tooling and importing only published entry points)
+  WEB: django-sync, django-async, django-drf, django-channels, django-ninja, flask-sync, flask-async, fastapi-async, fastapi-sync-deps, starlette-plain, litestar, quart, sanic, falcon, bottle, pyramid, tornado, aiohttp-server, cherrypy, strawberry-graphql, graphene, ariadne, streamlit, gradio, dash, nicegui, reflex.
+  WORKERS: celery-prefork, celery-gevent, celery-eventlet, celery-threads, celery-solo, celery-beat, rq, dramatiq, huey, arq, taskiq, kafka-consumer, rabbitmq-consumer, nats-consumer, sqs-consumer.
+  SERVERS: gunicorn-sync, gunicorn-gthread, gunicorn-gevent, gunicorn-uvicorn, gunicorn-preload, uvicorn-workers, hypercorn, daphne, granian, uwsgi-threads, uwsgi-nothreads, uwsgi-lazy, waitress, mod-wsgi.
+  SERVERLESS: lambda-apigw, lambda-sqs, lambda-container, lambda-mangum, gcp-function, cloud-run, azure-function, vercel-python, modal-like-runner.
+  DATA AND ML: airflow-dag, dagster-assets, prefect-flow, jupyter-kernel, ray-tasks, dask-tasks, spark-driver, pytorch-training-loop, vllm-serving, fastapi-llm-proxy, langchain-agent, llamaindex-rag, openai-streaming, anthropic-tools, mcp-server.
+  SCRIPTS AND CLI: cron-script, brasier-run-script, click-cli, typer-cli, argparse-batch, scrapy-spider, discord-bot-like, pyinstaller-frozen.
+  PERFORMANCE SCENARIOS (each web app variant above plus these): worker-starved (too few workers), memory-heavy (too many workers), pool-starved (small database pool), n-plus-one, blocking-in-async, cache-missing, serialization-heavy, leaky-worker, cold-start-heavy-imports.
+  Every app follows the common story of 7.0 and ships a real load profile for the performance drills.
+10.4 GATES AND CADENCE
+  PER COMMIT (minutes): build wheels; conformance (comments, docstrings, test names, forbidden calls, dependencies); type check; size and import gates; contract freshness or UNVERIFIABLE; smoke drills: error capture on two interpreters, redaction canary, fork safety on gunicorn, thread-less uWSGI fallback, fault matrix subset, wizard on two scaffolds.
+  PER MERGE: affected drills across the interpreter and server matrix.
+  NIGHTLY: the complete matrix, cloud staging conformance, Sentry comparison harness, benchmark comparison, documentation example runs, compatibility matrix refresh, performance loop drills.
+  WEEKLY: 24 hour and 7 day soaks, leak drills, chaos drills, supply chain rebuild and compare, free-threaded stress.
+  RELEASE GATE: everything green on the release commit; evidence archived; matrix and size table published; provenance generated.
+  Flaky drills are failing drills. Infrastructure retries are allowed once and counted.
+10.5 THE DRILL CATALOG (every line is a drill; each names the interpreters and servers it runs on; add drills when you find gaps, never delete)
+10.5.1 CONTRACT AND CLOUD BINDING
+  D-CTR-001  Envelopes validate against the vendored schemas for every item type the SDK can produce.
+  D-CTR-002  Golden envelope round trip equals the vendored golden after normalisation.
+  D-CTR-003  Shared vectors: redaction, fingerprint, sampling and grouping inputs equal the expected outputs and equal the JavaScript SDK's outputs.
+  D-CTR-004  Headers and compression correct; no extra identifying headers.
+  D-CTR-005  Idempotency on the real cloud: replayed batch ids yield one stored result.
+  D-CTR-006  Redirects never followed; non-allowlisted endpoints refused before any key is sent.
+  D-CTR-007  Each error class provoked on the real cloud and handled per the taxonomy; connection resets and timeouts retried with caps.
+  D-CTR-008  Rate-limit hints honored per lane; low lanes shed first.
+  D-CTR-009  Clock skew corrected from receipts.
+  D-CTR-010  Per-item receipts: partial failures retried per item.
+  D-CTR-011  Hello event fields and first-event status within the target time.
+  D-CTR-012  Key rotation overlap, retirement notice and revocation propagation.
+  D-CTR-013  Remote config: valid, forged, replayed, expired and kill switch cases with the in-package Ed25519 verifier checked against published vectors.
+  D-CTR-014  Wire v2 negotiation and fallback to v1.
+  D-CTR-015  Relay endpoints for the browser SDK accept and forward correctly and refuse abuse.
+  D-CTR-016  Self-telemetry matches the SDK's own counters in the cloud's dashboard API.
+  D-CTR-017  Source bundle upload and display linkage (opt-in).
+  D-CTR-018  Dependency inventory and configuration audit items arrive with correct shapes and no values.
+  D-CTR-019  Performance finding and tuning verification records round trip with the cloud.
+  D-CTR-020  Device-code login with the Python CLI against staging.
+10.5.2 PRIVACY
+  D-PRV-001  Canary secrets in exception messages, logging, tags, extras and contexts never leave the process.
+  D-PRV-002  Canary secrets in request headers, cookies, query strings, bodies and form fields never leave; allowlisted fields pass after redaction.
+  D-PRV-003  Canary secrets in local variables (default off; allowlist on) behave exactly as configured.
+  D-PRV-004  Canary secrets in SQL literals and parameters never appear; statement fingerprints stable.
+  D-PRV-005  Canary secrets in environment variables and command line arguments never appear.
+  D-PRV-006  Canary secrets in AI prompts and completions absent by default; present only through allowlists after redaction.
+  D-PRV-007  Hostile objects (repr bombs, recursion, I/O in repr, lazy ORM objects) are never repr'd and never trigger queries.
+  D-PRV-008  Django, Flask and FastAPI settings are never serialised; the configuration audit reports booleans and classes only.
+  D-PRV-009  Regional identifiers detected with validators and few false positives on negative vectors.
+  D-PRV-010  Entropy rule catches unseen token formats and spares build ids.
+  D-PRV-011  Redaction idempotent; adversarial strings stay within time ceilings.
+  D-PRV-012  Persisted queues and crash files contain only redacted data and have restrictive permissions.
+  D-PRV-013  Consent withdrawal purges queues and identifiers.
+  D-PRV-014  Data manifest equals observed collection; inspector output equals sent bytes; dry run sends nothing.
+  D-PRV-015  Privacy ladder behaviors for user identifiers.
+  D-PRV-016  Source bundle upload excludes secret files and shows a preview.
+  D-PRV-017  Host agent link carries no secrets either way.
+10.5.3 PROCESS MODEL AND RELIABILITY
+  D-PRM-001  gunicorn preload then fork: child workers deliver independently; no duplicate or lost events; sequence audit clean.
+  D-PRM-002  gunicorn without preload and with each worker class.
+  D-PRM-003  uWSGI without threads: inline delivery engages and a one-time hint appears; with threads: worker thread works; lazy-apps and master modes.
+  D-PRM-004  Celery prefork, gevent, eventlet, threads and solo pools: trace continuation and delivery.
+  D-PRM-005  multiprocessing fork, spawn and forkserver.
+  D-PRM-006  Fork during send, fork during flush, fork with locks held by other threads.
+  D-PRM-007  gevent and eventlet monkey patching before and after SDK import.
+  D-PRM-008  Subinterpreters: graceful no-op or correct per-interpreter state.
+  D-PRM-009  Free-threaded builds: concurrency stress with no lost counters and no deadlocks.
+  D-PRM-010  Interpreter shutdown with pending events: flush within budget; no exceptions during finalisation.
+  D-PRM-011  SIGTERM, SIGINT, SIGHUP, SIGQUIT and SIGKILL during flush for each launcher; chained signal handlers preserved.
+  D-PRM-012  Reloaders (Django runserver, uvicorn reload, Flask debug): no duplicate initialisation or double reporting.
+  D-PRM-013  Import time behavior: no threads, files or network at import; lazy attributes work.
+  D-PRM-014  Containers with cgroup limits: memory and CPU facts correct; out-of-memory kill classification with host agent confirmation.
+  D-PRM-015  Serverless freeze and thaw: flush before freeze; no stale timers.
+  D-PRM-016  Network down ten minutes under load: bounded queue, recovery, no host impact.
+  D-PRM-017  Slow and hanging ingest: no loop or thread blocking beyond budgets.
+  D-PRM-018  Corrupted queue segment, read-only directory, full disk.
+  D-PRM-019  User hooks that raise, hang or mutate shared state.
+  D-PRM-020  Seven-day soak with random faults: zero host-affecting incidents.
+10.5.4 PERFORMANCE AND SIZE OF THE SDK
+  D-PRF-001  Wheel size and import time per interpreter against budgets and the Sentry baseline.
+  D-PRF-002  Init time and memory delta.
+  D-PRF-003  Per-request overhead on WSGI and ASGI sample apps with tracing at the default rate.
+  D-PRF-004  Per-span, per-database-call and per-HTTP-call overhead.
+  D-PRF-005  Exception capture cost with deep stacks.
+  D-PRF-006  Redaction and serialisation throughput including hostile inputs.
+  D-PRF-007  CPU overhead at 1,000 events per second.
+  D-PRF-008  Profiler overhead against its hard ceiling (sampling thread and sys.monitoring).
+  D-PRF-009  Stall sampler overhead and detection accuracy on injected blocking calls.
+  D-PRF-010  24 hour memory soak: zero growth.
+  D-PRF-011  Cold start overhead on Lambda-style runs.
+10.5.5 CAPABILITY DRILLS
+  D-CAP-<id>  Every capability id in Part 5 has a drill named after it that proves it works, proves what it collects, proves what it never collects and records its overhead. The count of passing D-CAP drills is the capability count used in the scorecard.
+10.5.6 FRAMEWORK, SERVER AND LIBRARY DRILLS
+  D-FWK-<app>  One drill per app in 10.3: error capture at every layer, tracing with templated routes, slow route, failing outgoing call, background task, N+1 pattern, blocking-in-async pattern where relevant, shutdown flush, wizard run, redaction canary, process model behavior.
+  D-FWK-DJANGO-010  Django specifics: middleware order variants, DRF exceptions, Channels, async views, management commands, admin, settings audit, autoreload, handler404 and handler500, multi-database labels.
+  D-FWK-FASTAPI-010  FastAPI specifics: HTTPException as control flow, dependency errors, background tasks, lifespan, websockets, pydantic validation errors without values.
+  D-FWK-FLASK-010  Flask specifics: blueprints, error handlers, app factory, CLI, async views.
+  D-FWK-CELERY-010  Celery specifics: canvas, retries, beat, trace continuation, worker shutdown, max-tasks-per-child.
+  D-LIB-<name>  One drill per integration in PCAP-D01 to D15 against the oldest and newest supported library versions.
+10.5.7 THE PERFORMANCE LOOP DRILLS (Part 6; each uses real load and real changes)
+  D-LOOP-001  Worker-starved app: detection, explanation, proposal, host agent canary change with approval and receipt, verification verdict improved.
+  D-LOOP-002  Memory-heavy over-provisioned workers: detection, proposal to reduce, verification with memory and latency guards.
+  D-LOOP-003  Pool-starved database access: pool resize proposal, verification, check that database connection limits are respected.
+  D-LOOP-004  N+1 pattern: finding with originating frames and ORM fix pattern; a human-applied fix verified as improved.
+  D-LOOP-005  Blocking call in async path: stall sampler finding with correct frames; fix applied; stall finding disappears and latency improves with verified effect.
+  D-LOOP-006  Missing cache: proposal and verified gain after a human adds the cache.
+  D-LOOP-007  Leaky worker: growth detection, out-of-memory prediction, mitigation by max-requests recycling through the tuning advisor, verification.
+  D-LOOP-008  Cold start heavy imports: findings, lazy import change, verified cold start improvement.
+  D-LOOP-009  A/A drill: no change applied; the method returns improved in fewer than five percent of repeated runs.
+  D-LOOP-010  Regression drill: a harmful change is detected as regressed and a rollback proposal appears.
+  D-LOOP-011  Noisy data drill: high variance load yields inconclusive with a statement of required additional data.
+  D-LOOP-012  Concurrent control design: canary versus control comparison matches ground truth.
+  D-LOOP-013  Guard metrics: a change that improves latency but raises error rate is not reported as improved.
+  D-LOOP-014  Safety: a proposal beyond measured headroom is refused; R3 approvals enforced; undo restores the previous configuration.
+  D-LOOP-015  Cost per endpoint arithmetic against known CPU and price inputs.
+  D-LOOP-016  The SDK never receives commands from the host agent link (hostile agent double attempts to send them).
+10.5.8 AI, ML AND GPU
+  D-AIM-001  Provider instrumentation for each client against the scripted fake provider: tokens, latency, streaming, retries, errors.
+  D-AIM-002  Content absent by default; opt-in allowlists work.
+  D-AIM-003  Cost estimation from the signed price table.
+  D-AIM-004  Agent frameworks: chains, tools, retrievers as spans.
+  D-AIM-005  MCP server and client sessions and tools.
+  D-AIM-006  Model serving health metrics from vLLM-like and Triton-like sources.
+  D-AIM-007  PyTorch out-of-memory error summaries without tensors; DataLoader worker health.
+  D-AIM-008  GPU health items from a real GPU runner or an NVML-compatible simulator (PARTIAL if no GPU).
+10.5.9 SECURITY AND SUPPLY CHAIN
+  D-SEC-001  Forbidden call scan of the runtime package (eval, exec, pickle loads, unsafe yaml, subprocess, os.system) finds none.
+  D-SEC-002  Hostile object and string corpora never throw and stay within limits.
+  D-SEC-003  Remote config forgeries and replays rejected.
+  D-SEC-004  Hostile proxy and redirect server cannot capture keys.
+  D-SEC-005  Reproducible build: rebuilding from the tag yields identical wheel hashes.
+  D-SEC-006  Package contents audit: no secrets, no tests, no workflow files, correct licenses and attestations; install-time code absent (no setup.py execution, no .pth files).
+  D-SEC-007  Typosquat guard data and the brasier typos command correctness.
+  D-SEC-008  Queue and crash file permissions and ownership checks.
+  D-SEC-009  Wizard and CLI command injection and traversal attempts fail safely.
+  D-SEC-010  Source bundle exclusion rules prevent secret file upload.
+10.5.10 COMPATIBILITY AND DOCUMENTATION
+  D-CMP-001  Install matrix: pip, pip with hashes, poetry, pdm, hatch, uv, conda, pipenv; offline install from wheels; Alpine (musl) and glibc images; arm64 and x86_64.
+  D-CMP-002  Type checking of consumer projects across supported checkers and interpreter versions.
+  D-CMP-003  Optional dependency ranges: each integration against the oldest and newest supported library versions.
+  D-CMP-004  Interpreter matrix refresh nightly including free-threaded and PyPy.
+  D-DOC-001  Every documentation example runs and produces the documented output.
+  D-DOC-002  Generated reference equals __all__ exactly.
+10.5.11 COMPARISON WITH SENTRY (internal)
+  D-CMP-S01 Import time, init time and memory.  D-CMP-S02 Per-request, per-span and exception capture overhead.  D-CMP-S03 Default data collection field by field including canary leaks.  D-CMP-S04 Behavior under the failure matrix and pre-fork servers.  D-CMP-S05 Setup time with each wizard.  D-CMP-S06 Capability coverage table with drilled yes or no.  D-CMP-S07 Output to EVIDENCE/comparison/ for steering only.
+10.6 REMOVING TESTS THAT EXIST
+  If any test file, test framework dependency, test configuration or test CI job exists in the repository (check; verify), classify with the import graph, build the equivalent drill first, then remove, and record in docs/workbook/REMOVALS.md.
+
+================================================================================
+PART 11. EXECUTION PLAN, WAVES, RELEASES, RISKS, DEFINITION OF DONE
+================================================================================
+11.1 HOW THE WAVES WORK
+  Each wave has a goal, items (ids P-xxx), dependencies and exit criteria. Work items in dependency order. A wave ends with exit criteria met, drills green, evidence stored, a checkpoint report, the scorecard updated and a local tag. Items are small enough for one focused session; split bigger ones and record the split in PROGRESS.md.
+  Order rationale: privacy and process-model safety first (they are where Python SDKs fail in production), then the frameworks and servers people actually run, then depth, then the performance product on top of a trustworthy base, then the long tail.
+11.2 DEPENDENCIES ON OTHER AGENTS
+  CLOUD: Track S wave 0 (staging ingest, keys, discovery, contract artifacts) must exist before cloud conformance drills run; Python-specific processors (4.9) are requested in wave PW0 and needed by PW2 to PW5. Until staging exists, drill against the fault ingest simulator and mark cloud conformance UNVERIFIABLE.
+  JAVASCRIPT SDK: share the conformance vector pack, the fault ingest simulator, the key and connection model and the wizard doctrine; do not duplicate contract artifacts (vendor them from the cloud's published location).
+  HOST AGENT: local ingest API, identity and correlation, and (for the performance loop) tuning playbooks with the transaction engine; request these through the cloud agent and the host agent owner; mark PARTIAL where the host agent side is not ready.
+11.3 WAVE PW0: DISCOVERY AND FOUNDATIONS
+  P-001  Create agent.md with R-1 to R-15; add the pointer in AGENTS.md; commit first.
+  P-002  Create the ledgers and docs/workbook structure (0.4).
+  P-003  Discovery tasks of section 1.1 (existing code audit, interpreters, Sentry clone, cloud reachability, shared assets); record in EVIDENCE/baseline/.
+  P-004  ADRs for the repository layout and tooling (build backend, environment tool, ruff, type checker) with timing evidence.
+  P-005  Build the conformance tool (tokenize-based): comment tokens, docstrings, test-named files and directories, forbidden calls, dependency allowlist, public API checks; wire it as the first gate.
+  P-006  Create drill-kit: runner, evidence writer, virtualenv sandboxes installing built wheels, interpreter selection, canary engine, probes.
+  P-007  Obtain or build the fault ingest simulator (shared with the JavaScript repository) and its adapter for Python drills.
+  P-008  Build the Sentry Python packages from the clone for the comparison baseline; record import time, memory, overhead (EVIDENCE/comparison/baseline).
+  P-009  Create the scorecard generator and the capability counter with Sentry baseline columns.
+  P-010  Write the cloud requests (section 4.9) into CLOUD-REQUESTS.md; align the key model, connection string and hostnames with the JavaScript SDK's ADRs.
+  P-011  Import the shared conformance vector pack and wire it into a first drill; if it does not exist yet, request it and create a local copy from the JavaScript SDK's vectors.
+  P-012  Prepare the trusted publishing configuration and a release dry run (no publish); list the PyPI names to reserve for the owner (Q-P1).
+  EXIT: conformance gate green on an empty skeleton; drill-kit runs a hello drill against the simulator; baseline numbers stored; scorecard renders.
+11.4 WAVE PW1: CORE, PRIVACY AND THE PROCESS MODEL
+  P-013  Safe value handling and serialisation (9.1) with hostile object drills.
+  P-014  Redaction engine with the shared rule table, validators, regional patterns and entropy rule (9.5).
+  P-015  Stack extraction, in-app detection, module normalisation and exception chains (PCAP-E06, E08, E09, E12).
+  P-016  Fingerprint and message normalisation matching the shared vectors (PCAP-E13).
+  P-017  Deterministic sampling matching the shared vectors (PCAP-T03).
+  P-018  Queue, priority lanes, retry, breaker and standard-library transport with thread, inline and at-exit modes (3.8).
+  P-019  Process model detection and fork handling with os.register_at_fork; per-process identity and sequence numbers (3.5).
+  P-020  Contextvars scopes (PCAP-C01) and propagation helpers (PCAP-C02).
+  P-021  Exception hooks: excepthook, threading hook, unraisable hook, asyncio handler, all chained (PCAP-E01 to E05).
+  P-022  Connection string parsing, environment variables, allowlist, key safety (4.1, 4.2).
+  P-023  Dry-run and the basic inspector (PCAP-X21, X20); debug logger; typed configuration.
+  P-024  In-package Ed25519 verifier and key bundle loading with vector drills (DEC-P5).
+  P-025  Consent basics; purge API (PCAP-Q03, Q07).
+  P-026  Generic WSGI and ASGI wrappers (7.1).
+  P-027  Public API facade with lazy loading and the import-time gate (9.9).
+  P-028  CLI skeleton: login, whoami, init, doctor (basic), send-event, config show.
+  P-029  Drills: D-CTR-001 to D-CTR-010, D-PRV-001 to D-PRV-011, D-PRM-001 to D-PRM-013, D-PRF-001 to D-PRF-006.
+  EXIT: privacy and process-model drills green on all interpreters in the matrix; import and size budgets met; the SDK connects to staging with a server key.
+11.5 WAVE PW2: FRAMEWORKS, SERVERS, JOBS, FIRST TRACING, WIZARD
+  P-030  Tracing core, W3C propagation, outgoing HTTP spans for urllib, http.client, requests, urllib3, httpx, aiohttp (PCAP-T01, T02, T06, T07).
+  P-031  Breadcrumbs, logging handler, release and environment detection (PCAP-E30, L02, C05, C06).
+  P-032  Django, Flask, FastAPI and Starlette integrations.
+  P-033  Launcher drills and behaviors for gunicorn, uvicorn, uWSGI (threads and without), hypercorn, daphne.
+  P-034  Celery integration with trace continuation (prefork first).
+  P-035  Check-ins, brasier.monitor, brasier run (PCAP-J01 to J03).
+  P-036  AWS Lambda wrapper, layer and extension flush; cold start phase measurement basics.
+  P-037  Relay handlers for browser SDKs in each framework (4.7).
+  P-038  Storm collapse and deduplication (PCAP-E15); ignore lists; control-flow exception policy (PCAP-E16, E22, E23).
+  P-039  Wizard v1 for Django, Flask, FastAPI, Celery and Lambda with preview, verify and undo (8.3).
+  P-040  Local server v0 and inspector UI (8.5).
+  P-041  ExceptionGroup support (PCAP-E07).
+  P-042  Reloader and duplicate init detection (PCAP-X27).
+  P-043  Drills: framework drills for the apps above, D-CTR-011 to D-CTR-016, D-PRM-014 to D-PRM-019, wizard drills.
+  EXIT: the three major frameworks and three major launchers drilled; wizard confirms first event under ninety seconds; relays work with the JavaScript browser SDK.
+11.6 WAVE PW3: DEPTH IN OBSERVABILITY AND RUNTIME HEALTH
+  P-044  Logs with templates; structlog, loguru, json logger adapters (PCAP-L01 to L07).
+  P-045  Metrics with mergeable exponential histograms and cardinality guard (PCAP-M01 to M05).
+  P-046  Runtime health: loop lag, GC callbacks, memory and descriptors, cgroup facts, interpreter facts (PCAP-H01, H03, H05, H06, H10).
+  P-047  Sessions and release health inputs (PCAP-S01 to S05).
+  P-048  Database spans with statement sanitisation for psycopg, asyncpg, SQLAlchemy, Django ORM, PyMySQL, sqlite3, pymongo, redis (PCAP-T08, D02 to D04, Q05).
+  P-049  Queues: RQ, Dramatiq, Huey, ARQ, kafka and rabbitmq clients (PCAP-D05, T12).
+  P-050  More frameworks: Litestar, Quart, Sanic, Falcon, Bottle, Pyramid, Tornado, aiohttp server.
+  P-051  Free-threaded interpreter support and the concurrency drills (3.5, D-PRM-009).
+  P-052  faulthandler integration and crash files (PCAP-E18, E19).
+  P-053  Locals and source context opt-ins with allowlists (PCAP-E10, E11); source bundles through the CLI.
+  P-054  Doctor in full; data manifest generator (PCAP-X22, X23).
+  P-055  Schedulers: APScheduler, schedule, Celery beat, Django management commands (PCAP-J04, J08).
+  P-056  N+1 detection (PCAP-T17) and slow span enrichment basics.
+  P-057  Interactive explain command (PCAP-X30) and import-time inventory (PCAP-H13).
+  EXIT: logs, metrics, health, sessions and database tracing drilled across the matrix; free-threaded drills green.
+11.7 WAVE PW4: REMOTE CONFIG, HOST LINK, PERSISTENCE, THE FIRST PERFORMANCE SIGNALS
+  P-058  Signed remote configuration client and dynamic sampling (4.5, PCAP-T04).
+  P-059  Host agent link: transport, identity, correlation block, deploy ids (4.6).
+  P-060  Crash-safe disk queue with recovery and optional encryption (PCAP-N05).
+  P-061  Per-request CPU and allocation accounting (6.2, PCAP-T22).
+  P-062  Loop stall sampler (PCAP-H02, 6.3).
+  P-063  Memory growth heuristics, OOM prediction, health snapshot on errors (PCAP-H04, H11).
+  P-064  Dependency inventory and configuration audit (PCAP-X01, X04); end-of-life detection.
+  P-065  OpenTelemetry bridge (PCAP-T16).
+  P-066  Feature flag context and OpenFeature (PCAP-F01, F02).
+  P-067  User impact hashing and tenant hash helper (PCAP-E31, C13).
+  P-068  Worker and database pool signals for the tuning advisor (observation only).
+  P-069  Cold start and import time analysis (PCAP-H14, T24).
+  P-070  Drills: D-CTR-013, D-CTR-018, D-PRM-020 soak start, D-PRF-007 to D-PRF-011, D-HST drills, first D-LOOP drills for detection and explanation only.
+  EXIT: remote config and host link proven in staging with a real host agent; stall sampler accuracy proven; configuration audit and inventory visible in the dashboard.
+11.8 WAVES PW5 TO PW10 (summary; expand each into items when the earlier wave completes)
+  PW5 (profiling, AI, orchestration, advisors): thread sampling profiler with span links; AI provider instrumentation and agent frameworks; Airflow, Dagster, Prefect integrations with freshness; tail sampling; GraphQL and gRPC; security signals; coexistence with OpenTelemetry and Sentry; the database advisor (N+1 proposals, read-only EXPLAIN on request); the worker and concurrency advisor producing proposals; the verification method v1 jointly with the cloud; D-AIM and D-LOOP drills for proposals and verification of human-applied changes.
+  PW6 (monitoring API profiler, deeper AI and data): sys.monitoring profiler; async-aware profiling; MCP; serverless platform breadth; data app frameworks; allocation profiling on demand; GIL and lock analysis; Azure Functions; Scrapy.
+  PW7 (the loop with the host agent): tuning proposals applied through host agent playbooks with canary, approval, receipts and undo; model serving and GPU health; notebooks and batch platforms; frozen apps; cost per endpoint; continuous profiling.
+  PW8 (extended reach): training telemetry; out-of-process profiling through the host agent; GUI frameworks; remaining integrations; constrained runtimes.
+  PW9 (hardening): seven-day soaks on every launcher class; chaos drills; threat model completion and external review scheduling; optimisation to final budgets; the Sentry comparison report for the scorecard; documentation completeness; the A/A and regression drills at scale; supply chain rebuild verification.
+  PW10 (release candidate): versions aligned, changelog generated, provenance and attestations verified, compatibility matrix and size table published, tags created locally, stop at the release gate for the owner.
+11.9 QUESTIONS FOR THE OWNER
+  Q-P1 to Q-P7 in section 1.4, plus: Q-P8 should Python 3.9 support end earlier if a dependency of tooling requires it (recommended: tooling may require newer Python; the runtime package keeps the floor); Q-P9 publish comparison results (recommended internal only until legal review); Q-P10 which cloud regions the first Python customers use (follows the cloud's launch regions); Q-P11 whether to offer a hosted relay for browser SDKs in addition to the framework relays (recommended later).
+11.10 RELEASES
+  Lockstep versions across distributions for the first stable line; canary prereleases from main; release candidates; stable. Provenance, attestations, SBOM and signatures on every artifact; generated changelog; compatibility matrix; size table; drill evidence index. Breaking changes need an ADR, a codemod, twelve months of deprecation and a generated migration guide. The agent prepares everything and stops at the release gate.
+11.11 RISK REGISTER (maintain docs/workbook/RISKS.md)
+  R1 Process-model bugs causing lost or duplicated events: drills on every launcher, fork and signal behavior.
+  R2 Performance claims that are wrong: statistical method, A/A drills, inconclusive verdicts, calibration.
+  R3 Tuning causing harm: advise-only start, canary, approvals, guard metrics, rollback, host agent ceilings.
+  R4 Privacy regressions: canary engine, safe value rules, manifest gate, inspector equals bytes.
+  R5 Overhead creep: budgets as gates, nightly benchmark comparison.
+  R6 Library churn breaking integrations: version ranges, nightly matrix, official extension points first.
+  R7 Free-threaded and subinterpreter instability: dedicated drills, conservative claims.
+  R8 Supply chain attack on the package: no install-time code, zero dependencies, trusted publishing, attestations, reproducible builds, reserved names.
+  R9 Scope: too many integrations too early: waves, drills-only counting.
+  R10 Dependence on cloud features not yet built: CLOUD-REQUESTS, capability negotiation, PARTIAL markers.
+  R11 Statistical misuse by users reading dashboards: verdict wording, required sample sizes, no claims without records.
+  R12 Sandbox limits (no GPU, no real servers): PARTIAL markers, never claim unproven results.
+11.12 DEFINITION OF DONE FOR ANY ITEM
+  Code complete with no comments or docstrings and no placeholders; drills exist and pass on the required interpreters; budgets met; data collection recorded in the manifest; redaction drilled; documentation generated and examples run; evidence stored and linked in PROGRESS.md; scorecard and capability counts updated; no TODO without an owner and an ADR.
+11.13 REPORTING
+  After every wave a checkpoint with the drill pass table, scorecard deltas, measurements, risks and open questions. After the final wave docs/workbook/FINAL-REPORT.md with counts (capabilities, integrations, frameworks, launchers, performance loop classes proven), the scorecard with Sentry baseline columns, the compatibility matrix, the evidence index and remaining owner decisions.
+
+================================================================================
+PART 12. APPENDICES
+================================================================================
+12.1 THE CONFIGURATION CATALOG (target API names; existing names in the repository become aliases; the final reference is generated from the types). Format: name | type | default | meaning.
+  CONNECTION AND IDENTITY
+   dsn | str | from BRASIER_DSN | connection string
+   key | str | from BRASIER_KEY | server key when no dsn
+   endpoint | str | derived | alternate ingest origin (must be allowlisted)
+   allowed_endpoints | list[str] | defaults | extra allowlisted origins for self-hosted setups
+   project, environment, release, region, service | str | detected or from dsn | identity fields
+   dist | str | none | build variant
+   enabled | bool | true | master switch
+   dry_run | bool | false | print outgoing items, send nothing
+   debug | bool or level | false | SDK diagnostics
+   transport | "auto" or "thread" or "inline" or "atexit" or "host-agent" or "local" or callable | "auto" | delivery mode
+   tunnel | str | none | first-party relay URL
+   host_agent_socket | str | from BRASIER_HOST_AGENT_SOCKET | local agent socket
+   process_model | "auto" or explicit | "auto" | override detection
+  DATA AND PRIVACY
+   privacy.profile | "strict" or "balanced" or "custom" | "strict" | defaults bundle
+   privacy.user_id | "none" or "hashed" or "tokenised" or "raw" | "hashed" | identifier ladder
+   privacy.hash_salt | str | derived | salt for hashing
+   privacy.redaction.keys_add | list[str] | [] | extra denylist keys
+   privacy.redaction.patterns_add | list | [] | extra patterns (validated for safe matching)
+   privacy.redaction.entropy | bool or options | true | entropy detection
+   privacy.redaction.ip | "keep" or "truncate" or "remove" | "truncate" | IP handling
+   privacy.allow.headers | list[str] | [] | headers allowed (never cookies or authorization)
+   privacy.allow.body_fields | list[str] | [] | body fields allowed
+   privacy.allow.query_params | list[str] | [] | query parameter values allowed
+   privacy.allow.locals | list[str] | [] | variable names whose values may be included
+   privacy.capture_bodies | bool | false | allowlist-governed body capture
+   privacy.source_context | "off" or "runtime" | "off" | runtime source lines
+   privacy.consent.default | categories | region based | default consent state
+   privacy.manifest | bool | true | generate the data manifest
+   before_send, before_send_span, before_send_log, before_breadcrumb | callable | none | guarded hooks
+  SAMPLING AND LIMITS
+   sample_rate.errors | float | 1.0 | errors are not sampled below one unless explicitly set
+   traces_sample_rate | float | 0.1 | head sampling
+   traces_sampler | callable | none | custom sampler
+   sampling.dynamic | bool | true | apply server-driven rules
+   sampling.tail.errors | bool | false | keep traces containing errors
+   sampling.logs | map | by level | log sampling
+   budgets.events_per_minute | int | 600 | local budget
+   budgets.bytes_per_minute | int | 1048576 | local byte budget
+   budgets.lanes | map | defaults | lane budgets and shedding order
+   limits.max_breadcrumbs | int | 100 | ring size
+   limits.max_spans_per_trace | int | 1000 | span cap
+   limits.max_attribute_bytes | int | 4096 | attribute cap
+   limits.max_depth | int | 8 | serialisation depth
+   limits.max_string_length | int | 8192 | string cap
+   limits.max_event_bytes | int | 262144 | event cap
+  QUEUE AND TRANSPORT
+   queue.max_items | int | 1000 | in-memory cap
+   queue.max_bytes | int | 4194304 | in-memory byte cap
+   queue.persist | bool | false | disk queue
+   queue.directory | str | from BRASIER_QUEUE_DIR | queue location (must be private)
+   queue.persist_max_bytes | int | 5242880 | disk cap
+   queue.persist_max_age_s | int | 86400 | age cap
+   queue.encrypt | bool | false | encrypt persisted data
+   transport_options.timeout_s | float | 15 | per-request budget
+   transport_options.max_retries | int | 5 | retry cap
+   transport_options.backoff_base_s | float | 0.5 | backoff base
+   transport_options.proxy | str | from environment | proxy URL
+   transport_options.ca_bundle | str | from environment | custom CA file
+   flush.on_exit | bool | true | flush at exit
+   flush.timeout_s | float | 2.0 | shutdown flush budget
+  INTEGRATIONS AND CAPABILITIES
+   integrations | list | auto for imported libraries | explicit integration list
+   auto_enabling | bool | true | enable integrations for libraries already imported
+   disabled_integrations | list[str] | [] | integrations to skip
+   breadcrumbs.logging | bool | true | logging breadcrumbs
+   breadcrumbs.http | bool | true | HTTP call breadcrumbs
+   breadcrumbs.db | bool | true | database breadcrumbs (statements sanitised)
+   ignore_errors | list | [] | exception classes, modules or patterns to ignore
+   propagate_trace_to | list | same origin | outgoing propagation targets
+   tracing.enabled | bool | false | tracing
+   tracing.orm_detail | bool | false | optional serialisation and template spans
+   logs.enabled | bool | false | structured logs
+   logs.level | level | "info" | minimum level
+   metrics.enabled | bool | false | metrics
+   metrics.max_tag_values | int | 100 | cardinality guard
+   profiling.enabled | bool | false | profiling
+   profiling.mode | "auto" or "sampler" or "monitoring" | "auto" | profiler implementation
+   profiling.sample_rate | float | 0.01 | profile sampling
+   profiling.cpu_ceiling | float | 0.02 | hard CPU share ceiling
+   runtime_health.enabled | bool | true | runtime health
+   runtime_health.interval_s | float | 10 | sampling interval
+   stall_sampler.enabled | bool | true when an event loop is detected | loop stall sampler
+   stall_sampler.threshold_ms | int | 100 | stall threshold
+   sessions.enabled | bool | true | sessions
+   jobs.auto_instrument | bool | true | schedulers and wrappers
+   flags.providers | list | [] | flag adapters
+   ai.enabled | bool | false | AI monitoring
+   ai.capture_content | false or allowlist | false | prompt and completion capture
+   ai.price_table | "remote" or object | "remote" | cost estimation
+   gpu.enabled | bool | false | GPU health
+   deps.inventory | bool | true | dependency inventory reporting
+   audit.config | bool | false | configuration audit
+   perf.mode | "off" or "observe" or "advise" | "observe" | performance product mode
+   perf.db_advisor | bool | true | N+1 and statement analysis
+   perf.explain | "never" or "on_request" or "policy" | "on_request" | read-only EXPLAIN policy
+   perf.explain_dsn | str | none | read-only connection for EXPLAIN (user supplied)
+  REMOTE CONFIG, INSPECTOR AND DEVELOPMENT
+   remote_config.enabled | bool | true | signed remote configuration
+   remote_config.refresh_s | int | 300 | refresh with jitter
+   remote_config.allow_kill_switch | bool | true | accept reductions
+   inspector.enabled | bool | false | inspector
+   self_telemetry | bool | true | SDK health counters
+   host_link.identity | bool | true when agent present | attach host correlation
+   host_link.health_snapshot | bool | true when offered | tiny health snapshot on errors
+   local.endpoint | str | loopback default | local ingest server
+12.2 THE PUBLIC API (target; reconcile with existing names; generated reference is the truth)
+  brasier.init(**options) | brasier.close(timeout) | brasier.flush(timeout) | brasier.is_enabled() | brasier.get_client()
+  brasier.capture_exception(error=None, **hint) | brasier.capture_message(message, level) | brasier.capture_event(event) | brasier.capture_check_in(...)
+  brasier.start_span(...) context manager and decorator | brasier.start_transaction(...) | brasier.continue_trace(headers) | brasier.trace(...) decorator
+  brasier.scope(): context manager for a temporary scope | brasier.isolation_scope() | brasier.get_current_scope() | get_isolation_scope() | get_global_scope()
+  brasier.set_user(user) | set_tag(key, value) | set_tags(map) | set_extra(key, value) | set_context(name, data) | add_breadcrumb(...) | set_level(level) | set_flag(name, value)
+  brasier.set_consent(categories) | get_consent() | withdraw_consent(categories=None)
+  brasier.logger.trace|debug|info|warning|error|critical(template, **attributes)
+  brasier.metrics.count|gauge|distribution|set|timing(...)
+  brasier.monitor(name, schedule=None): decorator and context manager for jobs
+  brasier.inspector: on(), off(), pause(), resume(), snapshot()
+  brasier.manifest(): data manifest for the current configuration
+  brasier.propagate(): helpers to carry scope into threads, executors and subprocesses
+  brasier.integrations: factory classes for explicit integration lists
+  brasier.relay: ASGI and WSGI relay apps and framework helpers
+  brasier.perf: advanced hooks (route cost tags, custom stage timers, pool wait markers)
+  The surface is explicit in __all__, typed, stable across the major version, and verified by the API drill.
+12.3 INTEGRATION INDEX (each an optional integration with its own drill against oldest and newest supported library versions)
+  WEB: django, drf, channels, ninja, flask, quart, fastapi, starlette, litestar, sanic, falcon, bottle, pyramid, tornado, aiohttp, cherrypy, strawberry, graphene, ariadne, streamlit, gradio, dash, panel, nicegui, reflex.
+  SERVERS: gunicorn, uvicorn, hypercorn, daphne, granian, uwsgi, mod_wsgi, waitress, werkzeug.
+  HTTP CLIENTS: urllib, http.client, requests, urllib3, httpx, aiohttp client, pycurl, treq.
+  DATABASES AND ORMS: psycopg2, psycopg3, asyncpg, aiopg, pymysql, mysqlclient, aiomysql, sqlite3, aiosqlite, oracledb, pyodbc, clickhouse-driver, duckdb, sqlalchemy, django orm, tortoise, peewee, sqlmodel, piccolo, prisma-python.
+  NOSQL, CACHE, SEARCH: pymongo, motor, beanie, redis, memcached clients, cassandra-driver, elasticsearch, opensearch, neo4j, dogpile.cache, cachetools.
+  QUEUES AND STREAMS: celery, rq, dramatiq, huey, arq, taskiq, kombu, kafka-python, confluent-kafka, aiokafka, pika, aio-pika, nats-py, sqs, sns, pubsub, azure service bus.
+  CLOUD AND SAAS: boto3, botocore, aiobotocore, google-cloud, azure-sdk, firebase-admin, supabase, stripe, razorpay, paypal, twilio, sendgrid, resend, postmark, auth0.
+  AI AND ML: openai, anthropic, google-genai, mistral, cohere, bedrock, azure-openai, ollama, groq, huggingface, litellm, langchain, langgraph, llamaindex, haystack, crewai, autogen, dspy, semantic-kernel, pydantic-ai, smolagents, agno, openai-agents, mcp, fastmcp, vllm, triton, torchserve, bentoml, ray serve, pytorch, tensorflow, jax, vector databases.
+  DATA AND ORCHESTRATION: airflow, dagster, prefect, luigi, kedro, snakemake, dbt, ray, dask, spark, pandas and polars (sampled summaries), jupyter, papermill.
+  SCHEDULERS: apscheduler, schedule, celery beat, django-crontab, django-q, rq-scheduler, huey periodic, arq cron.
+  LOGGING: logging, structlog, loguru, python-json-logger, logbook.
+  FLAGS: openfeature, launchdarkly, statsig, unleash, growthbook, flagsmith, posthog, split, configcat, waffle.
+  SERVERLESS: aws lambda (mangum, powertools coexistence), functions-framework, azure functions, vercel, modal.
+  OTHER: scrapy, click, typer, argparse, grpc, thrift, zeromq, websockets, socket.io, subprocess (names only), multiprocessing, concurrent.futures, asyncio, trio, anyio, gevent, eventlet.
+  Count rule: the integration count for the scorecard is the number with passing drills on the oldest and newest supported versions.
+12.4 ADR LIST (write each as docs/adr/NNNN-title.md before the work it governs)
+  0001 Product name, PyPI names and reserved defensive names.
+  0002 Repository layout and distributions (core wheel, cli, local, speedups, importers).
+  0003 Python version floor and drop policy; free-threaded and PyPy support tiers.
+  0004 Build backend, environment tool, lint, format and type checker choices with timings.
+  0005 The no-comment and no-docstring rules; build-time generated help text.
+  0006 The no-test rule and the drills program.
+  0007 Connection string, keys and environment variables aligned with the JavaScript SDK.
+  0008 Hostnames and migration window aligned with the cloud.
+  0009 Transport design: standard library, thread, inline, at-exit, host agent, relay, local.
+  0010 Process model detection, fork handling and launcher behaviors.
+  0011 Context propagation with contextvars and propagation helpers.
+  0012 In-package Ed25519 verification and the key bundle.
+  0013 Safe value handling and the repr policy.
+  0014 Redaction engine design shared with the JavaScript SDK, with the vector pack.
+  0015 Locals and source context policy; source bundles.
+  0016 Sampling: head, dynamic, tail; errors never sampled below one by default.
+  0017 Tracing: propagation, span model, OpenTelemetry relationship.
+  0018 Profiling: sampler thread versus sys.monitoring, ceilings.
+  0019 Runtime health and the stall sampler.
+  0020 Mergeable histograms and percentile semantics shared with the cloud.
+  0021 Disk queue format and crash safety.
+  0022 Jobs, check-ins, brasier run and the no-.pth auto-init decision.
+  0023 Dependency inventory and vulnerability matching boundaries.
+  0024 Configuration audit rules and the no-values policy.
+  0025 AI monitoring: content defaults, price tables, OpenTelemetry GenAI naming alignment.
+  0026 GPU and serving health data sources.
+  0027 The performance loop: finding formats, proposals, verification method, trust ladder.
+  0028 Database advisor and read-only EXPLAIN policy.
+  0029 Tuning surfaces and the host agent contract.
+  0030 Cost per endpoint method and assumptions.
+  0031 Wizard safety model and syntax-preserving edits.
+  0032 CLI commands and scopes.
+  0033 Local server and inspector.
+  0034 Supply chain: trusted publishing, attestations, wheels only, reproducible builds.
+  0035 Versioning, deprecation and codemods.
+  0036 Compatibility matrix rules.
+  0037 Importers and dual-send migration mode.
+  0038 Documentation generation and example-run policy.
+  0039 Comparison harness and what may be published.
+  0040 Subinterpreter and free-threaded support policy.
+12.5 GLOSSARY
+  Brasier-Py: the Python SDK family. Drill: a repeatable practical run with invariants and evidence; replaces code-based tests. Process model: how the application's processes, threads and event loops are arranged (pre-fork, threaded, async, serverless, batch). Delivery mode: how the SDK sends data in a given process model. Safe value: a built-in type the SDK may format without risk. Canary secret: a unique fake secret injected to prove it never leaves the process. Inspector: shows exactly what would be sent, after redaction. Dry run: the pipeline runs and nothing is sent. Data manifest: generated list of what the configured SDK can collect. Lane: priority class in the queue. Self-telemetry: the SDK's own health counters. Connection string: key, ingest origin, project, environment and region in one value. Stall sampler: the watchdog that captures the stack blocking an event loop. Mergeable histogram: a histogram whose buckets combine across processes without losing percentile accuracy. Perf finding: a ranked, evidence-based performance problem record. Tuning proposal: a reviewed suggestion for a safe change. Tuning verification: the statistical before and after record with a verdict. Verdict: improved, no change, regressed or inconclusive. Guard metric: a metric that must not regress for a change to count as improved. A/A drill: a comparison with no real change used to measure false positives. Trust ladder: earned autonomy per tuning playbook. Source bundle: opt-in uploaded source for code display. Importer: a migration helper from another SDK. Dual-send: a bounded migration mode sending to two vendors. Scorecard: measured comparison against the Sentry baseline. Wave: a unit of the execution plan.
+12.6 THE PYTHON EDGE-CASE CATALOG (each case becomes a drill named D-EDG-nnn; mine the Sentry clone for more)
+  EXCEPTIONS AND TRACEBACKS
+  E-001  Exceptions whose __str__ raises, recurse or return non-strings; exceptions with huge args; exceptions with unpicklable members.
+  E-002  Exception chains with cycles; __cause__ and __context__ both set; suppressed context.
+  E-003  ExceptionGroup trees with nested groups, notes, and except* handling that re-raises subsets.
+  E-004  Tracebacks with frames from exec and eval strings, compiled code without files, interactive sessions, notebooks and zipped modules.
+  E-005  Tracebacks through C extensions with missing frames; decorators that hide frames; functools.wraps chains; generated code.
+  E-006  Frames from namespace packages, editable installs, symlinked virtualenvs, relocated virtualenvs and Docker layers.
+  E-007  Source files that change after import (hot reload) so line numbers drift.
+  E-008  Deep recursion producing RecursionError with thousands of frames; truncation with counts.
+  E-009  Exceptions raised during interpreter shutdown, in __del__, in atexit handlers and in signal handlers.
+  E-010  Exceptions in generators, async generators, context managers, finalisers and coroutine cleanup.
+  E-011  asyncio: never-retrieved task exceptions, cancelled tasks, TimeoutError wrapping, exceptions in callbacks, in call_soon, in run_in_executor.
+  E-012  Threads that die silently; daemon threads at exit; thread-local state in thread pools.
+  E-013  KeyboardInterrupt in the middle of SDK code; SystemExit with non-integer codes.
+  E-014  Warnings turned into errors by -W error; deprecation warning floods.
+  E-015  MemoryError while capturing an error (the SDK must degrade without further allocation storms).
+  E-016  UnicodeDecodeError messages containing raw bytes; surrogate escapes in file names; non-UTF-8 locales.
+  OBJECTS AND SERIALISATION
+  O-001  Django QuerySets, lazy translation strings, SimpleLazyObject; SQLAlchemy lazy attributes; pandas DataFrames with side-effecting repr.
+  O-002  Objects with __getattr__ returning anything, __repr__ that blocks on I/O, __eq__ that raises, __hash__ that recurses.
+  O-003  Proxies (werkzeug LocalProxy, wrapt proxies), weakref proxies, mock-like objects from user code.
+  O-004  ctypes pointers, memoryview, mmap, file objects, sockets, locks, threads, generators passed as context.
+  O-005  Very large containers and strings; numpy arrays and tensors (never read content; shape and dtype only when safe).
+  O-006  Decimal, datetime with timezones, bytes with secrets, bytearray mutated during serialisation.
+  O-007  Recursive dataclasses, attrs classes and pydantic models with validators that run on access.
+  PROCESS AND RUNTIME
+  P-001  fork inside a thread; fork while another thread holds the SDK's locks; fork after the worker thread started a TLS handshake.
+  P-002  os.fork in children of children; daemonizing processes (double fork) and setsid.
+  P-003  multiprocessing with spawn on macOS and Windows; forkserver; pools with maxtasksperchild.
+  P-004  gunicorn preload with application imports that initialise the SDK before fork; workers killed by timeout and replaced.
+  P-005  uWSGI with enable-threads off, with lazy-apps off, with harakiri; mule processes; spooler.
+  P-006  Celery prefork pools reusing children; worker_process_init versus worker_init; task_prerun and task_postrun ordering; eventlet and gevent monkey patching order.
+  P-007  gevent monkey patching after the SDK imported ssl or threading.
+  P-008  PyPy garbage collection timing; finaliser order differences.
+  P-009  Free-threaded builds: data races in user code interacting with SDK counters; lock-free structures assumptions.
+  P-010  Subinterpreters with isolated modules and extension modules that do not support them.
+  P-011  python -X importtime, -O, -OO, -S, -I, -E flags; bytecode-only deployments; read-only filesystems; PYTHONDONTWRITEBYTECODE.
+  P-012  Restricted environments: seccomp profiles blocking threads or sockets; containers with no /proc; Lambda with read-only filesystem except /tmp.
+  P-013  Signal handlers installed by frameworks after the SDK; SIGCHLD handling; SIGPIPE behavior on broken sockets.
+  P-014  sys.stdout and sys.stderr replaced, closed or None (pythonw, daemonised processes); logging with closed streams.
+  P-015  Time: system clock jumps, time zone changes, time.monotonic resolution on Windows; datetime.utcnow deprecations.
+  FRAMEWORKS AND LIBRARIES
+  F-001  Django: exceptions swallowed by middleware; process_exception hooks; handler500 that raises; DEBUG pages; atomic requests rolling back; async middleware chains; sync_to_async thread sensitivity; ASGI lifespan absent.
+  F-002  Flask: errorhandler returning responses for exceptions (no propagation); teardown handlers; app contexts outside requests; the debug reloader spawning a second process.
+  F-003  FastAPI and Starlette: exceptions inside background tasks after the response; dependency yield cleanup errors; exception handlers for RequestValidationError; middleware order; streaming responses raising mid-stream; websocket disconnects.
+  F-004  Celery: tasks retried with new exceptions; chords with failing callbacks; acks_late and visibility timeouts; task result backends failing; tasks serialised with pickle (never touched by the SDK).
+  F-005  SQLAlchemy: statements with bound parameters; lazy loading triggered during serialisation (must never happen); event listeners ordering; async engines and greenlet_spawn.
+  F-006  requests and urllib3 retries producing many spans; connection pool reuse across forks; HTTP proxies and no_proxy rules.
+  F-007  httpx and aiohttp streaming bodies; cancellation during requests; HTTP/2 multiplexing.
+  F-008  pytest-run user code in CI: the SDK's behavior when imported inside another tool's process (must not break their runs).
+  F-009  Frozen applications with stripped metadata (importlib.metadata missing): dependency inventory degrades gracefully.
+  F-010  Namespace collisions: another package named brasier on sys.path; a local file named brasier.py shadowing the package; the doctor detects this.
+  DATA AND AI
+  A-001  Streaming LLM responses abandoned mid-stream; retried calls; fallbacks to other models; very long prompts; multimodal inputs (content never read).
+  A-002  Provider SDK versions changing response shapes; usage fields missing; cached token fields renamed.
+  A-003  CUDA out-of-memory inside DataLoader workers; NCCL timeouts; distributed training rank failures; checkpoints written during failures.
+  A-004  Jupyter kernels restarted mid-run; widgets; notebook outputs containing data (never captured).
+  A-005  pandas and polars operations on huge frames: timing summaries without data; lazy evaluation shifting cost to later calls.
+  A-006  Airflow tasks running in separate processes with their own interpreters and environments; Dagster code locations; Prefect agents spawning subprocesses.
+12.7 THE FIRST DAY CHECKLIST
+  Read this workbook and the JavaScript SDK workbook sections 4, 8 and 11 to 13; read the cloud workbook items N-28 to N-49 and section 8.9. Create agent.md and the ledgers; commit. Run discovery (1.1) and store results. Build the Sentry Python comparison baseline if the clone exists. List the cloud requests (4.9) and the owner questions (1.4 and 11.9) with recommended answers. Build the conformance tool first. Never publish, tag publicly or push.
+12.8 BUDGET SUMMARY (targets to confirm against the Sentry baseline; changes require an ADR with evidence)
+  Core wheel under 400 KB; import brasier under 5 ms cold and 1 ms warm; init under 3 ms; memory after init under 2 MB; per request overhead under 100 microseconds p99 at the default tracing rate; per span under 20 microseconds p99; exception capture under 0.3 ms p99; per database or HTTP call under 20 microseconds p99; CPU overhead under 2 percent at 1,000 events per second; zero memory growth over 24 hours; delivery loss under 0.01 percent with persistence under injected faults; wizard under 90 seconds median to a confirmed first event; false improved rate of the verification method under 5 percent in A/A drills; seven-day soaks with zero host-affecting incidents.
+12.9 THE VISION IN ONE PARAGRAPH
+  Brasier-Py is the Python platform that tells developers not only what their code raised but why their service is slow, what the machine beneath it was doing, what the safest fix is, and whether the fix really worked, with statistics instead of hope. It weighs less than any alternative, collects less than any alternative, never breaks the application, runs correctly under every server and process model Python is deployed with, covers twice as many frameworks and libraries as the incumbent with every claim backed by a drill anyone can run, and is the first SDK connected to a host agent that can apply approved, reversible tuning. It must win on every measure in the scorecard or say plainly where it does not.
+================================================================================
+END OF WORKBOOK
+================================================================================

@@ -1,0 +1,18 @@
+# RISKS
+
+Maintained from workbook section 11.11. Update likelihood/impact and mitigations as the build proceeds.
+
+| ID | Risk | Likelihood | Impact | Mitigation | Status |
+|---|---|---|---|---|---|
+| R1 | Process-model bugs cause lost or duplicated events | med | high | Drills on every launcher, fork and signal behavior | open |
+| R2 | Performance claims that are wrong | med | high | Statistical method, A/A drills, inconclusive verdicts, calibration | open |
+| R3 | Tuning causes harm | low | high | Advise-only start, canary, approvals, guard metrics, rollback, host ceilings | open |
+| R4 | Privacy regressions | med | high | Canary engine, safe value rules, manifest gate, inspector equals bytes | open |
+| R5 | Overhead creep | med | med | Budgets as gates, nightly benchmark comparison | open |
+| R6 | Library churn breaks integrations | high | med | Version ranges, nightly matrix, official extension points first | open |
+| R7 | Free-threaded and subinterpreter instability | med | med | Dedicated drills, conservative claims | open |
+| R8 | Supply chain attack on the package | low | high | No install-time code, zero deps, trusted publishing, attestations, reproducible builds, reserved names | open |
+| R9 | Scope: too many integrations too early | high | med | Waves, drills-only counting | open |
+| R10 | Dependence on cloud features not yet built | high | med | CLOUD-REQUESTS, capability negotiation, PARTIAL markers | open |
+| R11 | Statistical misuse by users reading dashboards | med | med | Verdict wording, required sample sizes, no claims without records | open |
+| R12 | Sandbox limits (no GPU, no real servers) | high | med | PARTIAL markers, never claim unproven results | open |

@@ -102,6 +102,34 @@ def capture_log(
     return _capture_log(message, level, **kwargs)
 
 
+def capture_session(
+    name: str,
+    status: str,
+    **kwargs: Any,
+) -> Optional[str]:
+    from .sessions import capture_session as _capture_session
+
+    return _capture_session(name, status, **kwargs)
+
+
+def request_session(
+    name: str,
+    **kwargs: Any,
+) -> Any:
+    from .sessions import request_session as _request_session
+
+    return _request_session(name, **kwargs)
+
+
+def process_session(
+    name: str,
+    **kwargs: Any,
+) -> Any:
+    from .sessions import process_session as _process_session
+
+    return _process_session(name, **kwargs)
+
+
 def capture_message(
     message: str,
     severity: str = "error",
@@ -289,6 +317,7 @@ __all__ = [
     "capture_exception",
     "capture_log",
     "capture_message",
+    "capture_session",
     "clear_breadcrumbs",
     "clear_dedupe",
     "close",
@@ -307,7 +336,9 @@ __all__ = [
     "lambda_handler",
     "merged",
     "monitor",
+    "process_session",
     "redact",
+    "request_session",
     "scope",
     "set_consent",
     "start_span",

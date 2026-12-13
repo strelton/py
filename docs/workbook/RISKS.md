@@ -68,3 +68,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R63 | Log sampling drop counts are local only | low | low | Self-telemetry integration remains later work | open |
 | R64 | Histogram quantiles are bucket estimates | med | med | Shared scale and quantile semantics documented; cloud must match | open |
 | R65 | Cardinality guard is process-local | med | low | Overflow bucket and counts are sent; no global registry | open |
+| R66 | Process crash detection only occurs on the next start | med | low | Marker is documented; stale markers emit a crashed session | open |
+| R67 | Concurrent process sessions with the same marker name overwrite state | med | low | Unique process names required; marker format includes pid | open |

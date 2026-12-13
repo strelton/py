@@ -50,3 +50,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0025](../adr/0025-runtime-health.md) | Runtime health facts | accepted | 2026-12-13 |
 | [0026](../adr/0026-structured-logs.md) | Structured logs and adapters | accepted | 2026-12-13 |
 | [0027](../adr/0027-metrics-histograms.md) | Metrics and mergeable histograms | accepted | 2026-12-13 |
+| [0028](../adr/0028-sessions.md) | Sessions and release health inputs | accepted | 2026-12-13 |

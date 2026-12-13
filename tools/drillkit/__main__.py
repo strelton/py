@@ -26,6 +26,7 @@ from .drills import (
     safe_values,
     scopes,
     serverless,
+    sessions,
     stack_capture,
     tracing,
     transport,
@@ -100,6 +101,11 @@ REGISTRY = {
         "metrics",
         "Counters, gauges, sets, mergeable histograms and timers",
         metrics,
+    ),
+    "sessions": Drill(
+        "sessions",
+        "Request and process sessions, crash markers, sampling and consent",
+        sessions,
     ),
     "reloader": Drill(
         "reloader",

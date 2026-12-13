@@ -53,6 +53,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-046 | Runtime health: loop lag, GC, memory, descriptors, cgroups, interpreter | done | `packages/strelton/src/strelton/health.py`, `tools/drills/health_drill.py`, `EVIDENCE/baseline/HEALTH.md` |
 | P-044 | Structured logs, templates, sampling and logger adapters | done | `packages/strelton/src/strelton/logs.py`, `tools/drills/logs_drill.py`, `EVIDENCE/baseline/LOGS.md` |
 | P-045 | Metrics, mergeable exponential histograms, cardinality guard, exemplars and timers | done | `packages/strelton/src/strelton/metrics.py`, `tools/drills/metrics_drill.py`, `EVIDENCE/baseline/METRICS.md` |
+| P-047 | Sessions, process crash markers, sampling and release health inputs | done | `packages/strelton/src/strelton/sessions.py`, `tools/drills/sessions_drill.py`, `EVIDENCE/baseline/SESSIONS.md` |
 
 ## Checkpoints
 

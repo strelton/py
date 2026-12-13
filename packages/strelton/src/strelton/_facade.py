@@ -377,7 +377,7 @@ def _category(event: dict[str, Any]) -> str:
     event_type = event.get("event_type")
     if event_type in {"exception", "message", "asyncio"}:
         return "errors"
-    if event_type == "request":
+    if event_type in {"request", "session"}:
         return "sessions"
     if event_type == "span":
         return "tracing"

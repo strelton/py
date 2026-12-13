@@ -1,0 +1,29 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/web_drill.py"
+  },
+  "details": "",
+  "drill_id": "web",
+  "duration_ms": 156.64515900425613,
+  "invariants": {
+    "asgi_error": true,
+    "asgi_framework": true,
+    "asgi_messages": true,
+    "asgi_method": true,
+    "asgi_no_query": true,
+    "asgi_path": true,
+    "asgi_status": true,
+    "body_untouched": true,
+    "isolated": true,
+    "json": true,
+    "lifespan": true,
+    "no_query": true,
+    "request_id": true,
+    "wsgi_error": true,
+    "wsgi_framework": true,
+    "wsgi_method": true,
+    "wsgi_path": true,
+    "wsgi_status": true
+  },
+  "passed": true
+}

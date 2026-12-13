@@ -36,6 +36,8 @@ Structured logs live in `strelton.logs`: `capture_log`, template extraction, an 
 
 Metrics live in `strelton.metrics`: counters, gauges, sets, mergeable exponential histograms, cardinality guard, exemplars and sync/async timers. Verify with the `metrics` drill.
 
+Sessions live in `strelton.sessions`: request and process modes, stale-marker crash detection, sampling and consent gating. Verify with the `sessions` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

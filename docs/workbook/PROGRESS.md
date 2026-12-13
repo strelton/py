@@ -63,7 +63,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-054 | Full doctor and data manifest | done | `packages/strelton/src/strelton/doctor.py`, `manifest.py`, `EVIDENCE/baseline/DOCTOR_MANIFEST.md`; network, TLS and clock probes measured |
 | P-056 | N+1 detection and slow span enrichment | done | `packages/strelton/src/strelton/n_plus_one.py`, `tools/drills/n_plus_one_drill.py`, `EVIDENCE/baseline/N_PLUS_ONE.md` |
 | P-057 | Interactive explain and import-time inventory | done | `packages/strelton/src/strelton/explain.py`, `inventory.py`, `EVIDENCE/baseline/EXPLAIN_INVENTORY.md`; remote lookup and automatic exit hook |
-| P-055 | Scheduler adapters and catch-up policy | partial | `packages/strelton/src/strelton/schedulers.py`, `tools/drills/schedulers_drill.py`, `EVIDENCE/baseline/SCHEDULERS.md`; real libraries not installed |
+| P-055 | Scheduler adapters and catch-up policy | done | `packages/strelton/src/strelton/schedulers.py`, `tools/drills/schedulers_drill.py`, `EVIDENCE/baseline/SCHEDULERS.md`; real APScheduler, schedule, Celery and Django classes |
 | P-050 | Additional frameworks | done | `packages/strelton/src/strelton/frameworks.py`, `tools/drills/frameworks_drill.py`, `EVIDENCE/baseline/FRAMEWORKS.md`; all eight tested with real packages |
 | P-040 | Local server v0 and inspector | done | `packages/strelton/src/strelton/local.py`, `tools/drills/local_server_drill.py`, `EVIDENCE/baseline/LOCAL_SERVER.md`; trace/log/metric/job/performance tabs |
 | P-037 | Relay handlers for browser SDKs in each framework | done | `packages/strelton/src/strelton/relay.py`, `tools/drills/relay_drill.py`, `EVIDENCE/baseline/RELAY.md`, `docs/adr/0054-relay-and-wire-negotiation.md`; ASGI, WSGI, Django, Flask, FastAPI, Starlette |

@@ -14,6 +14,7 @@ def _json_drill(
     script_name: str,
     python: str = "3.13",
     system: bool = False,
+    deps: tuple[str, ...] = (),
 ) -> DrillResult:
     script = ROOT / "tools" / "drills" / script_name
     if system:
@@ -25,6 +26,7 @@ def _json_drill(
             "--no-project",
             "--python",
             python,
+            *(f"--with={dependency}" for dependency in deps),
             "python",
             str(script),
         ]
@@ -278,6 +280,10 @@ def vectors() -> DrillResult:
 def queues() -> DrillResult:
     return _json_drill("queues", "queues_drill.py")
 def schedulers() -> DrillResult:
-    return _json_drill("schedulers", "schedulers_drill.py")
+    return _json_drill(
+        "schedulers",
+        "schedulers_drill.py",
+        deps=("apscheduler", "schedule", "celery", "django"),
+    )
 def source_context() -> DrillResult:
     return _json_drill("source-context", "source_context_drill.py")

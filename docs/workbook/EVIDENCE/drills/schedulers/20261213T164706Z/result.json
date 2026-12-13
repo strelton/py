@@ -1,0 +1,25 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 --with=apscheduler --with=schedule --with=celery --with=django python /workspace/project/tools/drills/schedulers_drill.py"
+  },
+  "details": "Downloading django (8.0MiB)\n Downloaded django\nInstalled 20 packages in 229ms",
+  "drill_id": "schedulers",
+  "duration_ms": 2576.0926689981716,
+  "invariants": {
+    "adapters": true,
+    "apscheduler": true,
+    "apscheduler_real": true,
+    "catch_up": true,
+    "celery_real": true,
+    "django_real": true,
+    "due": true,
+    "first": true,
+    "grace": true,
+    "init": true,
+    "missed": true,
+    "schedule_real": true,
+    "timeout": true,
+    "too_soon": true
+  },
+  "passed": true
+}

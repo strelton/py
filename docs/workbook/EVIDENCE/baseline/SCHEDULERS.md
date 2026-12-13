@@ -33,9 +33,11 @@ Success: no issues found in 43 source files
 - First run, too-soon, due, missed and grace boundary decisions.
 - Catch-up after a long gap.
 - Timeout raises `SchedulerTimeoutError` and records an error check-in.
+- Real APScheduler 3.11.3 runs an instrumented background job.
+- Real `schedule` 1.2.2 runs an instrumented pending job.
+- Real Celery 5.7.0 task and Django 6.1.4 `BaseCommand.handle` are wrapped and return expected values.
 
 ## Not proven
 
-- APScheduler was a fake scheduler, not the real package.
-- schedule, Celery beat and Django management command integrations were wrapped callables, not running framework applications.
+- Celery beat and Django management commands were exercised through their real classes but not through a broker or `manage.py` process.
 - A timeout cannot stop a blocking callable.

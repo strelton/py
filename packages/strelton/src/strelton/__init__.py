@@ -6,6 +6,8 @@ __version__ = "0.0.1"
 _LAZY = {
     "Config": ("config", "Config"),
     "Connection": ("connection", "Connection"),
+    "RedactionPolicy": ("redaction", "RedactionPolicy"),
+    "Redactor": ("redaction", "Redactor"),
     "Span": ("tracing", "Span"),
     "TraceContext": ("tracing", "TraceContext"),
     "Transport": ("transport", "Transport"),
@@ -91,6 +93,12 @@ def instrument_http() -> list[str]:
     return _instrument_http()
 
 
+def redact(value: Any, policy: Optional[Any] = None) -> Any:
+    from .redaction import redact as _redact
+
+    return _redact(value, policy)
+
+
 def start_span(
     name: str,
     op: str = "function",
@@ -159,6 +167,8 @@ def __getattr__(name: str) -> Any:
 __all__ = [
     "Config",
     "Connection",
+    "RedactionPolicy",
+    "Redactor",
     "Span",
     "TraceContext",
     "Transport",
@@ -175,6 +185,7 @@ __all__ = [
     "is_initialized",
     "isolation",
     "merged",
+    "redact",
     "scope",
     "start_span",
     "start_transaction",

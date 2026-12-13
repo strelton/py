@@ -26,7 +26,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R20 | DSN shape is local until the shared JavaScript contract arrives | med | med | Isolate the parser, document the form, adjust when the contract lands | open |
 | R21 | Wildcard allowlist admits unintended subdomains | low | high | Suffix match on a label boundary; explicit lists; no bare `*` | open |
 | R22 | The raw key remains reachable through `Connection.key` | med | med | Only transport consumes it; redacted repr and `redacted()`; safe-value denylist; review | open |
-| R23 | Request paths may contain identifiers or secrets | med | med | Capture path only, never query, headers or body; redaction in P-014 | open |
+| R23 | Request paths may contain identifiers or secrets | med | med | Capture path only, never query, headers or body; redaction engine in P-014 | open |
 | R24 | Middleware ordering with host frameworks changes behaviour | low | med | Framework-neutral wrapper, document placement, adapters in P-038 | open |
 | R25 | Process-wide facade state means nested init replaces prior configuration | med | med | Locked swap, close previous state, document one init per process | open |
 | R26 | Lazy attributes are cached and can hide later monkeypatching | low | low | Cache intentionally; drills run in fresh interpreters | open |
@@ -36,3 +36,6 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R30 | HTTP instrumentation could capture query strings, headers or bodies and leak secrets | low | high | Capture scheme, host, port and path only; drill asserts a query token never reaches span data; review new instrumentations | open |
 | R31 | Process-wide HTTP monkeypatches cannot be removed cleanly | low | med | Patch once and idempotently, keep the patched surface small, add a reversible layer when a host needs it | open |
 | R32 | Deterministic sampling can drop traces that contain errors | med | high | Inherit the upstream decision, document the limit, add error-biased sampling in P-017 | open |
+| R33 | Redaction misses arbitrary low-entropy secrets outside a denied key or configured pattern | med | high | Denied-key rules, explicit `patterns_add`, entropy detection, canary drill, fail-closed delivery | open |
+| R34 | Local redaction rules may diverge from the shared JavaScript vector pack | high | med | Local vector drill, versioned rule table, run the shared pack when P-011 unblocks | open |
+| R35 | Custom redaction patterns can be expensive or bypass the safe matcher | med | med | Length cap, unsafe-pattern filter, 32 KB scan cap and 50 ms per-event deadline | open |

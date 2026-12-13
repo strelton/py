@@ -21,6 +21,10 @@ def main() -> int:
         "STRELTON_QUEUE_DIR": "/tmp/strelton",
         "STRELTON_PERF": "observe",
         "STRELTON_INIT": "auto",
+        "STRELTON_REDACTION_KEYS_ADD": "custom_secret,other_secret",
+        "STRELTON_REDACTION_PATTERNS_ADD": r"secret-[0-9]{4}",
+        "STRELTON_REDACTION_ENTROPY": "false",
+        "STRELTON_REDACTION_IP": "remove",
     }
     config = Config.from_environment(env)
     connection = config.connection
@@ -40,6 +44,12 @@ def main() -> int:
         "queue_dir": config.queue_dir == "/tmp/strelton",
         "perf": config.perf == "observe",
         "init": config.init == "auto",
+        "redaction_keys": config.redaction_keys_add
+        == ("custom_secret", "other_secret"),
+        "redaction_patterns": config.redaction_patterns_add
+        == (r"secret-[0-9]{4}",),
+        "redaction_entropy": config.redaction_entropy is False,
+        "redaction_ip": config.redaction_ip == "remove",
         "connection": connection is not None and connection.project == "demo",
         "logger": logger.name == "strelton" and logger.level == logging.DEBUG,
         "inspect": connection is not None

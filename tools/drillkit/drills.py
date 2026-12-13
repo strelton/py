@@ -134,3 +134,7 @@ def cli() -> DrillResult:
 
 def tracing() -> DrillResult:
     return _json_drill("tracing", "tracing_drill.py")
+
+
+def redaction() -> DrillResult:
+    return _json_drill("redaction", "redaction_drill.py")

@@ -39,6 +39,10 @@ class Config:
     init: str = "manual"
     tracing_enabled: bool = False
     traces_sample_rate: float = 0.1
+    redaction_keys_add: tuple[str, ...] = ()
+    redaction_patterns_add: tuple[str, ...] = ()
+    redaction_entropy: bool = True
+    redaction_ip: str = "truncate"
     connection: Optional[Connection] = None
 
     @classmethod
@@ -82,6 +86,18 @@ class Config:
             traces_sample_rate=_rate(
                 values.get("STRELTON_TRACES_SAMPLE_RATE"), 0.1
             ),
+            redaction_keys_add=_csv(values.get("STRELTON_REDACTION_KEYS_ADD")),
+            redaction_patterns_add=_csv(
+                values.get("STRELTON_REDACTION_PATTERNS_ADD")
+            ),
+            redaction_entropy=_bool(
+                values.get("STRELTON_REDACTION_ENTROPY"), True
+            ),
+            redaction_ip=_choice(
+                values.get("STRELTON_REDACTION_IP"),
+                {"keep", "truncate", "remove"},
+                "truncate",
+            ),
             connection=connection,
         )
 
@@ -105,6 +121,10 @@ class Config:
             "init": self.init,
             "tracing_enabled": self.tracing_enabled,
             "traces_sample_rate": self.traces_sample_rate,
+            "redaction_keys_add": list(self.redaction_keys_add),
+            "redaction_patterns_add": list(self.redaction_patterns_add),
+            "redaction_entropy": self.redaction_entropy,
+            "redaction_ip": self.redaction_ip,
             "connection": self.connection.redacted() if self.connection else None,
         }
 
@@ -116,6 +136,12 @@ def _bool(value: Optional[str], default: bool) -> bool:
     if not text:
         return default
     return text.lower() in {"1", "true", "yes", "on"}
+
+
+def _csv(value: Optional[str]) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    return tuple(item.strip() for item in value.split(",") if item.strip())
 
 
 def _rate(value: Optional[str], default: float) -> float:

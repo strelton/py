@@ -11,6 +11,7 @@ from .config import Config, debug_logger
 from .hooks import Hooks, install_hooks
 from .hooks import capture_message as message_snapshot
 from .process import process_identity
+from .redaction import Redactor
 from .safe_value import sanitize
 from .scopes import configure_global, merged
 from .stack import capture_exception as exception_snapshot
@@ -27,11 +28,13 @@ class _State:
         transport: Transport,
         hooks: Hooks,
         handler: Optional[Callable[[dict[str, Any]], None]],
+        redactor: Redactor,
     ) -> None:
         self.config = config
         self.transport = transport
         self.hooks = hooks
         self.handler = handler
+        self.redactor = redactor
 
 
 def init(
@@ -84,7 +87,7 @@ def init(
             _deliver(state, event, _priority(event))
 
     hooks = install_hooks(sink)
-    state = _State(config, transport, hooks, handler)
+    state = _State(config, transport, hooks, handler, Redactor.from_config(config))
     global _state
     with _LOCK:
         previous = _state
@@ -163,6 +166,8 @@ def _deliver(
     priority: Priority,
 ) -> dict[str, Any]:
     enriched = _enrich(event)
+    redacted = state.redactor.redact(enriched)
+    enriched = redacted if isinstance(redacted, dict) else {"type": "redaction_error"}
     if state.handler is not None:
         with contextlib.suppress(Exception):
             state.handler(enriched)

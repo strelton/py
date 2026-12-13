@@ -12,6 +12,8 @@ Gate: `bash tools/verify.sh` (conformance, ruff, mypy).
 
 Drill: `PYTHONPATH=packages/strelton/src:tools python3 -m drillkit <name>`.
 
+Redaction is always-on in `_facade._deliver`; configure it with `STRELTON_REDACTION_*` and verify it with the `redaction` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

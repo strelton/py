@@ -12,6 +12,7 @@ from .drills import (
     ingest_fault_500,
     ingest_roundtrip,
     process_model,
+    redaction,
     safe_values,
     scopes,
     stack_capture,
@@ -93,6 +94,11 @@ REGISTRY = {
         "tracing",
         "Spans, W3C/B3 propagation, web spans and outgoing HTTP instrumentation",
         tracing,
+    ),
+    "redaction": Drill(
+        "redaction",
+        "Always-on key, pattern, regional and entropy redaction before delivery",
+        redaction,
     ),
 }
 

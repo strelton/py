@@ -29,6 +29,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-011 | Shared conformance vector pack wired into a drill | blocked | vector pack absent |
 | P-012 | Trusted publishing config + release dry run; PyPI name list | done | `.github/workflows/publish.yml`, `docs/release/TRUSTED-PUBLISHING.md`, `tools/release_dry_run.sh`, `EVIDENCE/baseline/RELEASE-DRY-RUN.md` |
 | P-013 | Safe value handling and serialisation with hostile object drills | done | `packages/strelton/src/strelton/safe_value.py`, `tools/drills/safe_values_drill.py`, `EVIDENCE/baseline/SAFE-VALUES.md` |
+| P-014 | Redaction engine with key rules, regional validators, entropy detection, structural caps and IP modes | done | `packages/strelton/src/strelton/redaction.py`, `tools/drills/redaction_drill.py`, `EVIDENCE/baseline/REDACTION.md` |
 | P-015 | Stack extraction, in-app detection, filename normalisation and exception chains | done | `packages/strelton/src/strelton/stack.py`, `tools/drills/stack_drill.py`, `EVIDENCE/baseline/STACK-CAPTURE.md` |
 | P-018 | Queue, priority lanes, retry, breaker and stdlib transport (thread, inline, at-exit) | done | `packages/strelton/src/strelton/transport.py`, `tools/drills/transport_drill.py`, `EVIDENCE/baseline/TRANSPORT.md` |
 | P-019 | Process model detection and fork handling with per-process identity and sequence | done | `packages/strelton/src/strelton/process.py`, `tools/drills/process_drill.py`, `EVIDENCE/baseline/PROCESS-MODEL.md` |

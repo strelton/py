@@ -8,6 +8,26 @@ from .sandbox import ROOT, base_env, interpreter_argv, run_command
 CORE_VERSION = "0.0.1"
 
 
+def _json_drill(name: str, script_name: str) -> DrillResult:
+    script = ROOT / "tools" / "drills" / script_name
+    argv = ["uv", "run", "--no-project", "--python", "3.13", "python", str(script)]
+    result = run_command(argv, env=base_env())
+    try:
+        checks = json.loads(result.stdout.strip() or "{}")
+    except json.JSONDecodeError:
+        checks = {"json_parse": False}
+    invariants = {key: bool(value) for key, value in checks.items()}
+    passed = result.returncode == 0 and bool(invariants) and all(invariants.values())
+    return DrillResult(
+        name,
+        passed,
+        result.duration_ms,
+        invariants,
+        result.stderr.strip(),
+        {"argv": " ".join(result.argv)},
+    )
+
+
 def hello() -> DrillResult:
     code = "import strelton; print(strelton.__version__)"
     result = run_command(interpreter_argv("3.13", code), env=base_env())
@@ -69,60 +89,24 @@ def ingest_fault_500() -> DrillResult:
 
 
 def safe_values() -> DrillResult:
-    script = ROOT / "tools" / "drills" / "safe_values_drill.py"
-    argv = ["uv", "run", "--no-project", "--python", "3.13", "python", str(script)]
-    result = run_command(argv, env=base_env())
-    try:
-        checks = json.loads(result.stdout.strip() or "{}")
-    except json.JSONDecodeError:
-        checks = {"json_parse": False}
-    invariants = {key: bool(value) for key, value in checks.items()}
-    passed = result.returncode == 0 and bool(invariants) and all(invariants.values())
-    return DrillResult(
-        "safe-values",
-        passed,
-        result.duration_ms,
-        invariants,
-        result.stderr.strip(),
-        {"argv": " ".join(result.argv)},
-    )
+    return _json_drill("safe-values", "safe_values_drill.py")
 
 
 def stack_capture() -> DrillResult:
-    script = ROOT / "tools" / "drills" / "stack_drill.py"
-    argv = ["uv", "run", "--no-project", "--python", "3.13", "python", str(script)]
-    result = run_command(argv, env=base_env())
-    try:
-        checks = json.loads(result.stdout.strip() or "{}")
-    except json.JSONDecodeError:
-        checks = {"json_parse": False}
-    invariants = {key: bool(value) for key, value in checks.items()}
-    passed = result.returncode == 0 and bool(invariants) and all(invariants.values())
-    return DrillResult(
-        "stack-capture",
-        passed,
-        result.duration_ms,
-        invariants,
-        result.stderr.strip(),
-        {"argv": " ".join(result.argv)},
-    )
+    return _json_drill("stack-capture", "stack_drill.py")
 
 
 def exception_hooks() -> DrillResult:
-    script = ROOT / "tools" / "drills" / "hooks_drill.py"
-    argv = ["uv", "run", "--no-project", "--python", "3.13", "python", str(script)]
-    result = run_command(argv, env=base_env())
-    try:
-        checks = json.loads(result.stdout.strip() or "{}")
-    except json.JSONDecodeError:
-        checks = {"json_parse": False}
-    invariants = {key: bool(value) for key, value in checks.items()}
-    passed = result.returncode == 0 and bool(invariants) and all(invariants.values())
-    return DrillResult(
-        "exception-hooks",
-        passed,
-        result.duration_ms,
-        invariants,
-        result.stderr.strip(),
-        {"argv": " ".join(result.argv)},
-    )
+    return _json_drill("exception-hooks", "hooks_drill.py")
+
+
+def scopes() -> DrillResult:
+    return _json_drill("scopes", "scopes_drill.py")
+
+
+def process_model() -> DrillResult:
+    return _json_drill("process-model", "process_drill.py")
+
+
+def transport() -> DrillResult:
+    return _json_drill("transport", "transport_drill.py")

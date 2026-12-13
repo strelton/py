@@ -20,3 +20,6 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R14 | Custom representers block or run long; the budget is measured after the call | med | med | Keep representers explicit; document the limit; add thread isolation if a real case appears | open |
 | R15 | In-app classification mislabels vendored or editable-install code | med | med | Configurable roots, documentation, drills with explicit roots | open |
 | R16 | Global hooks conflict with other SDKs or host frameworks | med | high | Chain originals, idempotent install, guarded uninstall, coexistence drills later | open |
+| R17 | Bounded queue drops events under sustained backpressure | med | med | Count drops, surface stats, size guidance, disk queue later (P-060) | open |
+| R18 | Fork from a multi-threaded host can corrupt host state | low | high | Reset our lock in `after_in_child`; document the limit; drill single-threaded fork | open |
+| R19 | Scope merge order surprises users | med | low | Document global < isolation < current; drill merge and removal | open |

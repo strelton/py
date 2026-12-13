@@ -29,3 +29,6 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0004](../adr/0004-safe-value-handling.md) | Safe value handling and serialisation | accepted | 2026-12-13 |
 | [0005](../adr/0005-stack-extraction.md) | Stack extraction and exception chains | accepted | 2026-12-13 |
 | [0006](../adr/0006-exception-hooks.md) | Exception hook chaining | accepted | 2026-12-13 |
+| [0007](../adr/0007-scope-stack.md) | Scope stack (global, isolation, current) | accepted | 2026-12-13 |
+| [0008](../adr/0008-process-model.md) | Process model and fork handling | accepted | 2026-12-13 |
+| [0009](../adr/0009-transport.md) | Queue and transport | accepted | 2026-12-13 |

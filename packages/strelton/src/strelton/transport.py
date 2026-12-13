@@ -1,0 +1,222 @@
+import atexit
+import json
+import queue
+import random
+import threading
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from enum import IntEnum
+from typing import Any, Optional
+
+
+class Priority(IntEnum):
+    CRITICAL = 0
+    ERROR = 1
+    TRANSACTION = 2
+    DEFAULT = 3
+
+
+@dataclass
+class TransportConfig:
+    endpoint: str
+    mode: str = "thread"
+    max_queue: int = 1000
+    timeout: float = 2.0
+    max_retries: int = 3
+    base_backoff: float = 0.05
+    max_backoff: float = 1.0
+    breaker_threshold: int = 5
+    breaker_reset: float = 5.0
+    headers: dict[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.mode not in {"inline", "thread", "at_exit"}:
+            raise ValueError(f"unknown transport mode: {self.mode}")
+        if self.max_queue < 1:
+            raise ValueError("max_queue must be at least 1")
+
+
+class Transport:
+    def __init__(self, config: TransportConfig) -> None:
+        self._config = config
+        self._queue: queue.PriorityQueue[tuple[int, int, dict[str, Any]]] = (
+            queue.PriorityQueue(maxsize=config.max_queue)
+        )
+        self._lock = threading.Lock()
+        self._sequence = 0
+        self._sent = 0
+        self._failed = 0
+        self._dropped = 0
+        self._retries = 0
+        self._failures = 0
+        self._open_until = 0.0
+        self._idle = threading.Event()
+        self._idle.set()
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+        self._at_exit: list[dict[str, Any]] = []
+        if config.mode == "thread":
+            self._thread = threading.Thread(
+                target=self._worker,
+                name="strelton-transport",
+                daemon=True,
+            )
+            self._thread.start()
+        elif config.mode == "at_exit":
+            atexit.register(self.flush)
+
+    def send(
+        self,
+        event: dict[str, Any],
+        priority: Priority = Priority.DEFAULT,
+    ) -> bool:
+        if self._config.mode == "inline":
+            return self._deliver(event)
+        if self._config.mode == "at_exit":
+            with self._lock:
+                self._at_exit.append(event)
+            return True
+        with self._lock:
+            self._sequence += 1
+            item = (int(priority), self._sequence, event)
+        try:
+            self._queue.put_nowait(item)
+        except queue.Full:
+            with self._lock:
+                self._dropped += 1
+            return False
+        self._idle.clear()
+        return True
+
+    def flush(self, timeout: Optional[float] = None) -> bool:
+        if self._config.mode == "inline":
+            return True
+        if self._config.mode == "at_exit":
+            with self._lock:
+                pending = list(self._at_exit)
+                self._at_exit.clear()
+            ok = True
+            for event in pending:
+                ok = self._deliver(event) and ok
+            return ok
+        return self._idle.wait(timeout)
+
+    def close(self, timeout: Optional[float] = None) -> None:
+        if self._config.mode == "thread":
+            self.flush(timeout)
+            self._stop.set()
+            self._queue.put((int(Priority.CRITICAL), 0, {"__stop__": True}))
+            if self._thread is not None:
+                self._thread.join(timeout)
+        elif self._config.mode == "at_exit":
+            self.flush(timeout)
+
+    def stats(self) -> dict[str, int]:
+        with self._lock:
+            return {
+                "sent": self._sent,
+                "failed": self._failed,
+                "dropped": self._dropped,
+                "retries": self._retries,
+                "queued": self._queue.qsize(),
+            }
+
+    def _worker(self) -> None:
+        while not self._stop.is_set():
+            try:
+                _, _, event = self._queue.get(timeout=0.1)
+            except queue.Empty:
+                if self._queue.empty():
+                    self._idle.set()
+                continue
+            try:
+                if event.get("__stop__"):
+                    return
+                self._deliver(event)
+            finally:
+                self._queue.task_done()
+                if self._queue.empty():
+                    self._idle.set()
+
+    def _deliver(self, event: dict[str, Any]) -> bool:
+        if self._breaker_open():
+            with self._lock:
+                self._failed += 1
+            return False
+        ok = self._send_with_retry(event)
+        with self._lock:
+            if ok:
+                self._sent += 1
+                self._failures = 0
+            else:
+                self._failed += 1
+                self._failures += 1
+                if self._failures >= self._config.breaker_threshold:
+                    self._open_until = time.monotonic() + self._config.breaker_reset
+        return ok
+
+    def _breaker_open(self) -> bool:
+        with self._lock:
+            return self._open_until > time.monotonic()
+
+    def _send_with_retry(self, event: dict[str, Any]) -> bool:
+        attempts = max(0, self._config.max_retries) + 1
+        for attempt in range(attempts):
+            ok, retry_after = self._post(event)
+            if ok:
+                return True
+            if attempt + 1 >= attempts:
+                return False
+            delay = min(
+                self._config.max_backoff,
+                self._config.base_backoff * (2**attempt),
+            )
+            delay *= 0.5 + random.random()
+            if retry_after is not None:
+                delay = min(delay, retry_after)
+            time.sleep(delay)
+            with self._lock:
+                self._retries += 1
+        return False
+
+    def _post(self, event: dict[str, Any]) -> tuple[bool, Optional[float]]:
+        try:
+            payload = json.dumps(event, separators=(",", ":")).encode("utf-8")
+        except Exception:
+            return False, None
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "strelton-python/0.0.1",
+        }
+        headers.update(self._config.headers)
+        request = urllib.request.Request(
+            self._config.endpoint,
+            data=payload,
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(
+                request,
+                timeout=self._config.timeout,
+            ) as response:
+                return 200 <= response.status < 300, None
+        except urllib.error.HTTPError as exc:
+            return False, _retry_after(exc.headers.get("Retry-After"))
+        except Exception:
+            return False, None
+
+
+def _retry_after(value: Optional[str]) -> Optional[float]:
+    if value is None:
+        return None
+    try:
+        seconds = float(value)
+    except ValueError:
+        return None
+    return max(0.0, min(seconds, 5.0))
+
+
+__all__ = ["Priority", "Transport", "TransportConfig"]

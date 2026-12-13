@@ -7,8 +7,11 @@ from .drills import (
     hello,
     ingest_fault_500,
     ingest_roundtrip,
+    process_model,
     safe_values,
+    scopes,
     stack_capture,
+    transport,
 )
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
@@ -39,6 +42,21 @@ REGISTRY = {
         "exception-hooks",
         "Chain excepthook, threading, unraisable and asyncio handlers without raising",
         exception_hooks,
+    ),
+    "scopes": Drill(
+        "scopes",
+        "Merge global, isolation and current scopes; propagate to tasks and threads",
+        scopes,
+    ),
+    "process-model": Drill(
+        "process-model",
+        "Detect the process model and reset identity and sequence after fork",
+        process_model,
+    ),
+    "transport": Drill(
+        "transport",
+        "Inline, thread and at-exit delivery with retry and a circuit breaker",
+        transport,
     ),
 }
 

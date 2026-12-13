@@ -121,3 +121,5 @@ Host-agent out-of-process profiling lives in `strelton.observability.remote_prof
 Cloud ML job wrappers live in `strelton.runtime.ml_jobs`: Databricks, SageMaker, Vertex AI and Azure ML detection, driver and task counts, failure status, counts only. Verify with the `ml-jobs` drill.
 
 Constrained runtimes live in `strelton.runtime.constrained`: Pyodide and Cloudflare Workers detection, capability record and `FetchTransport` for host-runtime fetch delivery. Verify with the `constrained-runtime` drill.
+
+Release checks live in `tools/release_gate.py`: version alignment, clean tree, tag commit, wheel and sdist audit, generated `docs/release/SIZE.md`, `PROVENANCE.md`, `SBOM.json` and `provenance.json`. Verify with the `release-gate` drill.

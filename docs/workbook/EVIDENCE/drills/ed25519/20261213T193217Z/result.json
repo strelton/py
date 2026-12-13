@@ -1,0 +1,38 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/ed25519_drill.py"
+  },
+  "details": "",
+  "drill_id": "ed25519",
+  "duration_ms": 176.14051699638367,
+  "invariants": {
+    "base64": true,
+    "bundle_bad_key": true,
+    "bundle_bad_signature": true,
+    "bundle_bad_status": true,
+    "bundle_duplicate": true,
+    "bundle_empty_window": true,
+    "bundle_expired": true,
+    "bundle_invalid_json": true,
+    "bundle_key_error": true,
+    "bundle_load": true,
+    "bundle_oversized": true,
+    "bundle_retired": true,
+    "bundle_revoked": true,
+    "bundle_tampered": true,
+    "bundle_unknown": true,
+    "bundle_unknown_field": true,
+    "bundle_verify": true,
+    "bundle_wrong_root": true,
+    "malformed": true,
+    "s_out_of_range": true,
+    "tamper_key": true,
+    "tamper_message": true,
+    "tamper_signature": true,
+    "text_message": true,
+    "vector_1": true,
+    "vector_2": true,
+    "vector_3": true
+  },
+  "passed": true
+}

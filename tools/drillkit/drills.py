@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.5.4"
+CORE_VERSION = "0.5.5"
 
 
 def _json_drill(
@@ -491,3 +491,7 @@ def ml_jobs() -> DrillResult:
 
 def constrained_runtime() -> DrillResult:
     return _json_drill("constrained-runtime", "constrained_runtime_drill.py")
+
+
+def release_gate() -> DrillResult:
+    return _json_drill("release-gate", "release_gate_drill.py")

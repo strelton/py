@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/ai_drill.py"
+  },
+  "details": "",
+  "drill_id": "ai",
+  "duration_ms": 112.17416400177171,
+  "invariants": {
+    "cached": true,
+    "content_off": true,
+    "content_opt_in": true,
+    "cost": true,
+    "error": true,
+    "error_span": true,
+    "event": true,
+    "finish": true,
+    "idempotent": true,
+    "response": true,
+    "span": true,
+    "stream": true,
+    "stream_type": true,
+    "tokens": true,
+    "wrapped": true
+  },
+  "passed": true
+}

@@ -172,6 +172,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-124 | PW9 Pyodide and Cloudflare Workers constrained runtime with fetch delivery (PCAP-D12, PW9) | done | `runtime/constrained.py`, `tools/drills/constrained_runtime_drill.py`, `docs/adr/0081-constrained-runtimes.md` |
 
+| P-125 | PW10 release gate with aligned versions, artifact audit, provenance, SBOM and size table (PCAP-M16, PW10) | done | `tools/release_gate.py`, `tools/drills/release_gate_drill.py`, `docs/adr/0082-release-gate.md`, `docs/release/` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

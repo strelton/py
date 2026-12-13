@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.5.5] - 2026-12-13
+
+### Added
+
+- `tools/release_gate.py` checking version alignment across the package,
+  `uv.lock`, drill-kit, changelog and tag, plus artifact metadata, `py.typed`,
+  `.pth` files and package-root metadata.
+- Generated release `SIZE.md`, `PROVENANCE.md`, SPDX `SBOM.json` and
+  `provenance.json` with artifact hashes and evidence counts.
+- `release-gate` drill covering clean artifacts and common packaging faults.
+
 ## [0.5.4] - 2026-12-13
 
 ### Added
@@ -285,6 +296,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.5.5]: https://github.com/strelton/py/releases/tag/v0.5.5
 [0.5.4]: https://github.com/strelton/py/releases/tag/v0.5.4
 [0.5.3]: https://github.com/strelton/py/releases/tag/v0.5.3
 [0.5.2]: https://github.com/strelton/py/releases/tag/v0.5.2

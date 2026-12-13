@@ -82,6 +82,7 @@ from .drills import (
     queues,
     redaction,
     relay,
+    release_gate,
     reloader,
     remote_config,
     remote_config_wiring,
@@ -633,6 +634,11 @@ REGISTRY = {
         "constrained-runtime",
         "Pyodide and Cloudflare Workers detection with fetch delivery",
         constrained_runtime,
+    ),
+    "release-gate": Drill(
+        "release-gate",
+        "Version alignment, artifact audit, provenance, SBOM and size table",
+        release_gate,
     ),
     "batch": Drill(
         "batch",

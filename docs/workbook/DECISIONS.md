@@ -97,3 +97,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0079](../adr/0079-gui-and-remote-profile.md) | GUI hooks and host-agent profiling | accepted | 2026-12-13 |
 | [0080](../adr/0080-cloud-ml-jobs.md) | Cloud ML job wrappers | accepted | 2026-12-13 |
 | [0081](../adr/0081-constrained-runtimes.md) | Constrained runtimes and fetch delivery | accepted | 2026-12-13 |
+| [0082](../adr/0082-release-gate.md) | Release gate, provenance and size table | accepted | 2026-12-13 |

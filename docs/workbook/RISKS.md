@@ -78,3 +78,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R73 | Bounded thread stress cannot prove absence of every race | med | med | Exact-count and timeout checks; long soak and race detector still required | open |
 | R74 | Huey and ARQ APIs have no standard header carrier | med | med | Publish spans always emitted; consumer continuation requires an application carrier | open |
 | R75 | Queue adapters are proxies and can be bypassed by original client references | med | low | Documented; spans only cover calls through the proxy | open |
+| R76 | Opt-in locals and source context increase privacy exposure | high | med | Off by default; allowlist, safe values, redaction and caps; documented | open |
+| R77 | Source bundle upload endpoint is unproven | med | med | Upload implemented with token guard; owner must verify against staging | open |

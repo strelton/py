@@ -278,6 +278,56 @@ def _config_show(_args: argparse.Namespace) -> dict[str, Any]:
     return {"ok": True, "config": config.redacted()}
 
 
+def _sourcebundle(args: argparse.Namespace) -> dict[str, Any]:
+    from .source_context import create_source_bundle
+
+    result = create_source_bundle(
+        [Path(item) for item in args.path],
+        Path(args.output),
+    )
+    payload: dict[str, Any] = {
+        "ok": True,
+        "path": str(result.path),
+        "files": len(result.files),
+        "bytes": result.bytes_written,
+    }
+    if args.upload:
+        token = os.environ.get("STRELTON_API_TOKEN", "")
+        url = args.url or os.environ.get("STRELTON_API_URL", "")
+        if not token:
+            raise _CLIError(
+                "source bundle upload requires a token",
+                "set STRELTON_API_TOKEN",
+            )
+        if not url:
+            raise _CLIError(
+                "source bundle upload requires a URL",
+                "pass --url or set STRELTON_API_URL",
+            )
+        payload["status"] = _upload_source_bundle(result.path, url, token)
+    return payload
+
+
+def _upload_source_bundle(path: Path, url: str, token: str) -> int:
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request(
+        url.rstrip("/") + "/source-bundles",
+        data=path.read_bytes(),
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/zip",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return int(response.status)
+    except (urllib.error.URLError, OSError) as exc:
+        raise _CLIError("source bundle upload failed", str(exc)) from exc
+
+
 def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
     if args.command == "login":
         return _login(args)
@@ -293,6 +343,8 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _run(args)
     if args.command == "config" and args.config_command == "show":
         return _config_show(args)
+    if args.command == "sourcebundle":
+        return _sourcebundle(args)
     raise _CLIError("unknown command", "run strelton --help")
 
 
@@ -340,6 +392,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     config_parser = subparsers.add_parser("config")
     config_sub = config_parser.add_subparsers(dest="config_command", required=True)
     config_sub.add_parser("show")
+    sourcebundle = subparsers.add_parser("sourcebundle")
+    sourcebundle.add_argument("--path", action="append", required=True)
+    sourcebundle.add_argument("--output", default="strelton-sourcebundle.zip")
+    sourcebundle.add_argument("--upload", action="store_true")
+    sourcebundle.add_argument("--url", default="")
     args = parser.parse_args(argv)
     try:
         result = _dispatch(args)

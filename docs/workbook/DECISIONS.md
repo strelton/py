@@ -55,3 +55,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0030](../adr/0030-database-spans.md) | Database spans and statement sanitisation | accepted | 2026-12-13 |
 | [0031](../adr/0031-concurrency-free-threaded.md) | Concurrency and free-threaded interpreter support | accepted | 2026-12-13 |
 | [0032](../adr/0032-queues.md) | Queue spans and trace continuation | accepted | 2026-12-13 |
+| [0033](../adr/0033-locals-source-context.md) | Opt-in locals, source context and source bundles | accepted | 2026-12-13 |

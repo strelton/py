@@ -46,6 +46,8 @@ Concurrency facts and stress helpers live in `strelton.concurrency`. The `concur
 
 Queue spans live in `strelton.queues`: publish/consume propagation, RQ/Dramatiq/Huey/ARQ/Kafka/RabbitMQ adapters. Verify with the `queues` drill.
 
+Locals and source context are opt-in in `strelton.source_context`; `strelton sourcebundle` creates tenant-secret ZIPs. Verify with the `source-context` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

@@ -31,6 +31,7 @@ from .drills import (
     scopes,
     serverless,
     sessions,
+    source_context,
     stack_capture,
     tracing,
     transport,
@@ -130,6 +131,11 @@ REGISTRY = {
         "queues",
         "Queue publish/consume spans, trace continuation and client adapters",
         queues,
+    ),
+    "source-context": Drill(
+        "source-context",
+        "Opt-in locals and source context with source bundles",
+        source_context,
     ),
     "reloader": Drill(
         "reloader",

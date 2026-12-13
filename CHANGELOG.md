@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.4.6] - 2026-12-13
+
+### Added
+
+- Cost per endpoint arithmetic from CPU milliseconds and an explicit price per
+  CPU hour.
+- `EndpointCostTable` merges requests by templated endpoint, bounds cardinality
+  and collapses the smallest endpoint into `other` when the table is full.
+- `normalise_endpoint` removes query strings and fragments and replaces UUIDs,
+  long hexadecimal values and numeric path segments with stable placeholders.
+- `calculate_endpoint_cost` and `endpoint_cost_event` return CPU hours, cost,
+  cost per thousand requests and stated assumptions.
+- `endpoint-cost` drill covering known CPU and price inputs, endpoint merging,
+  cardinality collapse, sanitisation, request accounting, event shape and reset.
+- Compatibility re-export for `strelton.endpoint_cost`.
+
 ## [0.4.5] - 2026-12-13
 
 ### Added
@@ -156,6 +172,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.4.6]: https://github.com/strelton/py/releases/tag/v0.4.6
 [0.4.5]: https://github.com/strelton/py/releases/tag/v0.4.5
 [0.4.4]: https://github.com/strelton/py/releases/tag/v0.4.4
 [0.4.3]: https://github.com/strelton/py/releases/tag/v0.4.3

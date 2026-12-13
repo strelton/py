@@ -14,7 +14,7 @@ The cloud contract is owned by the cloud (R-6). The SDK invents no wire fields.
 | CR-PY-06 | Configuration audit item type (booleans and classes only, never values) | PW4 | requested | |
 | CR-PY-07 | Performance records: `perf_finding`, `tuning_proposal`, `tuning_change`, `tuning_verification` (before/after distributions, sample sizes, effect size, CI, verdict) | PW4+ | requested | |
 | CR-PY-08 | Mergeable exponential histograms / sketch format for metrics and span durations | PW3 | requested | |
-| CR-PY-09 | Cost-per-endpoint aggregates (CPU seconds per 1k requests joined with instance price) | PW7 | requested | |
+| CR-PY-09 | Cost-per-endpoint aggregates (CPU seconds per 1k requests joined with instance price) | PW7 | requested | SDK-side arithmetic and assumptions implemented; cloud price join remains requested |
 | CR-PY-10 | Profile format for sampled Python stacks (function, module, line, thread, task) with span linking and flame aggregation | PW5 | requested | |
 | CR-PY-11 | Python-specific advisors: configuration audit, dependency risk, performance findings, cold start, memory growth | PW5+ | requested | |
 | CR-PY-12 | Shared conformance vector pack (redaction, fingerprints, sampling, grouping) published with contract artifacts | PW1 | requested | local copy in `vectors/conformance.json`, wired into the `vectors` drill; upstream pack still requested |

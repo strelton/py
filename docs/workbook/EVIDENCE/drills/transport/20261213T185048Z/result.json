@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/transport_drill.py"
+  },
+  "details": "",
+  "drill_id": "transport",
+  "duration_ms": 1119.0374249999877,
+  "invariants": {
+    "at_exit": true,
+    "breaker": true,
+    "dry_run": true,
+    "failed": true,
+    "inline": true,
+    "retry": true,
+    "sent": true,
+    "threaded": true
+  },
+  "passed": true
+}

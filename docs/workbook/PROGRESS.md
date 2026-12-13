@@ -146,6 +146,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-107 | PW7 tuning playbooks with canary, approval, receipts and undo (D-LOOP-014) | done | `ops/playbooks.py`, `tools/drills/playbooks_drill.py`, `docs/adr/0071-tuning-playbooks.md` |
 
+| P-108 | PW7 cost per endpoint arithmetic and assumptions (D-LOOP-015) | done | `observability/endpoint_cost.py`, `tools/drills/endpoint_cost_drill.py`, `docs/adr/0072-endpoint-cost.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

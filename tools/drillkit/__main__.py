@@ -32,6 +32,7 @@ from .drills import (
     diskqueue,
     doctor_manifest,
     ed25519,
+    endpoint_cost,
     exception_groups,
     exception_hooks,
     explain_inventory,
@@ -540,6 +541,11 @@ REGISTRY = {
         "deployment",
         "Serverless platform and frozen application detection",
         deployment,
+    ),
+    "endpoint-cost": Drill(
+        "endpoint-cost",
+        "CPU-seconds and money per endpoint with stated assumptions",
+        endpoint_cost,
     ),
     "timers": Drill(
         "timers",

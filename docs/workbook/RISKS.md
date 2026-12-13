@@ -126,3 +126,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R121 | Notebook or batch metadata carries source, outputs or data samples | high | low | Forbidden metadata keys, strict notebook privacy defaults, count-only batch metrics, drills | open |
 | R122 | Continuous profile windows grow without bound or expose source | med | low | Window ring, unique-stack cap, top-N cap, count-only summaries, deterministic drill | open |
 | R123 | Tuning playbook applies a harmful change without approval or rollback | high | low | Typed action allowlist, headroom and canary ceilings, named reviewer, automatic undo on regression, receipts | open |
+| R124 | Endpoint cost aggregation leaks identifiers or overstates money | med | low | Query and fragment stripping, identifier placeholders, cardinality bound, explicit price and assumptions, known-input drill | open |

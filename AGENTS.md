@@ -10,7 +10,7 @@ Work is tracked in `docs/workbook/PROGRESS.md`. Assurance comes from practical d
 
 Gate: `bash tools/verify.sh` (conformance, ruff, mypy).
 
-Drill: `PYTHONPATH=packages/strelton/src:tools python3 -m drillkit <name>`.
+Drill: `PYTHONPATH=packages:tools python3 -m drillkit <name>`.
 
 Redaction is always-on in `_facade._deliver`; configure it with `STRELTON_REDACTION_*` and verify it with the `redaction` drill.
 
@@ -104,6 +104,12 @@ AI token and cost budgets plus stream abort tracking live in `strelton.ai_budget
 
 Luigi, Kedro, Snakemake and dbt adapters plus dataset counts live in `strelton.orchestration`. Verify with the `orchestration` drill.
 
-Runtime modules are grouped by domain under `packages/strelton/src/strelton/`: `core`, `observability`, `runtime`, `integrations`, `ai` and `ops`. Put new code in the matching domain package. Compatibility shims for old top-level paths live in `packages/strelton/src/strelton/_compat/`; the package `__path__` includes it. Do not add logic there.
+Runtime modules are grouped by domain under `packages/strelton/`: `core`, `observability`, `runtime`, `integrations`, `ai` and `ops`. Put new code in the matching domain package. Compatibility shims for old top-level paths live in `packages/strelton/_compat/`; the package `__path__` includes it. Do not add logic there.
 
 Internal imports are absolute (`from strelton.observability.tracing import start_span`) except within one domain. Run `bash tools/verify.sh` and the full drill suite after any move.
+
+Training run summaries live in `strelton.ai.training_runs`: step time, throughput, checkpoint time, failure categories, restarts and status; no data or weights. Verify with the `training-runs` drill.
+
+Data loading bottlenecks live in `strelton.ai.data_loading`: GPU idle ratio, input wait time and worker starvation hints; no input contents. Verify with the `data-loading` drill.
+
+Opt-in threat pattern counters live in `strelton.ops.threat_signals`: SQL injection and SSRF-shaped counts with route and method totals; payloads are never stored. Verify with the `threat-signals` drill.

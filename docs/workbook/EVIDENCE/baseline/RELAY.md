@@ -2,7 +2,7 @@
 
 Date: 2026-12-13T16:39:07Z
 Item: P-037
-Drill: `PYTHONPATH=packages/strelton/src:tools python3 -m drillkit relay`
+Drill: `PYTHONPATH=packages:tools python3 -m drillkit relay`
 
 ## Result
 

@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.5.1] - 2026-12-13
+
+### Added
+
+- Training run summaries for step time, throughput, checkpoint time, failure
+  categories, restarts and status. No data, weights or exception messages.
+- Data loading bottleneck detection with GPU idle ratio, input wait time and
+  worker starvation hints. No input contents.
+- Opt-in SQL injection and SSRF-shaped pattern counters with route and method
+  totals. Patterns are counted; payloads are never stored.
+- `training-runs`, `data-loading` and `threat-signals` drills.
+
+### Changed
+
+- Package source is flat at `packages/strelton/` instead of
+  `packages/strelton/src/strelton/`. Wheel force-includes the package root.
+- Drill and gate commands use `PYTHONPATH=packages:tools` and
+  `mypy packages/strelton`.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added
@@ -234,6 +253,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.5.1]: https://github.com/strelton/py/releases/tag/v0.5.1
 [0.5.0]: https://github.com/strelton/py/releases/tag/v0.5.0
 [0.4.9]: https://github.com/strelton/py/releases/tag/v0.4.9
 [0.4.8]: https://github.com/strelton/py/releases/tag/v0.4.8

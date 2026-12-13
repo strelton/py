@@ -17,7 +17,7 @@ Success: no issues found in 78 source files
 Run with:
 
 ```
-PYTHONPATH=packages/strelton/src:tools python3 -m drillkit \
+PYTHONPATH=packages:tools python3 -m drillkit \
   tail-sampling graphql grpc ai ai-agents security-signals orchestration \
   db-advisor concurrency-advisor verification profiling mcp azure-functions \
   data-apps replay

@@ -1,0 +1,22 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/coldstart_drill.py"
+  },
+  "details": "",
+  "drill_id": "coldstart",
+  "duration_ms": 102.15760499704629,
+  "invariants": {
+    "bad_input": true,
+    "bad_module": true,
+    "budget": true,
+    "capture": true,
+    "cli": true,
+    "cli_capture": true,
+    "errors": true,
+    "import_report": true,
+    "imports": true,
+    "no_records": true,
+    "phases": true
+  },
+  "passed": true
+}

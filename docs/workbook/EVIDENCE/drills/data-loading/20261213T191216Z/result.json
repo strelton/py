@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/data_loading_drill.py"
+  },
+  "details": "",
+  "drill_id": "data-loading",
+  "duration_ms": 109.54356499860296,
+  "invariants": {
+    "bottleneck": true,
+    "event": true,
+    "invalid": true,
+    "privacy": true,
+    "reset": true,
+    "single": true,
+    "starvation": true,
+    "summary": true
+  },
+  "passed": true
+}

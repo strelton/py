@@ -5,7 +5,7 @@ Run 2026-12-13 on CPython 3.13.15.
 ## Drill
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit serverless
+$ PYTHONPATH=packages:tools python3 -m drillkit serverless
 PASS serverless (705.9 ms)
 ```
 

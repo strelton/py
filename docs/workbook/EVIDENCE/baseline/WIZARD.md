@@ -5,9 +5,9 @@ Run 2026-12-13 on CPython 3.13.15.
 ## Drill
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit wizard
+$ PYTHONPATH=packages:tools python3 -m drillkit wizard
 PASS wizard
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit wizard-real
+$ PYTHONPATH=packages:tools python3 -m drillkit wizard-real
 PASS wizard-real
 ```
 

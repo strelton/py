@@ -21,12 +21,12 @@ Wheel: `sentry_sdk-3.1.0-py3-none-any.whl`, 475 KiB. Installed with `pip install
 Both packages were imported in a fresh interpreter. The harness records wall time around the import, `ru_maxrss` before and after the import, init time and 1,000 `capture_message` calls.
 
 ```
-$ PYTHONPATH=packages/strelton/src python3 /tmp/bench.py sentry
+$ PYTHONPATH=packages python3 /tmp/bench.py sentry
 {"capture_1000_ms": 283.094, "import_ms": 165.04, "init_ms": 3.559,
  "name": "sentry", "rss_after_kb": 33432, "rss_before_kb": 10368,
  "rss_delta_kb": 23064, "version": "3.1.0"}
 
-$ PYTHONPATH=packages/strelton/src python3 /tmp/bench.py strelton
+$ PYTHONPATH=packages python3 /tmp/bench.py strelton
 {"capture_1000_ms": 0.756, "import_ms": 2.966, "init_ms": 131.205,
  "name": "strelton", "rss_after_kb": 11136, "rss_before_kb": 10368,
  "rss_delta_kb": 768, "version": "0.0.1"}

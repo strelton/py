@@ -5,7 +5,7 @@ Run 2026-12-13 on CPython 3.13.15.
 ## Drill
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 tools/drills/frameworks_drill.py
+$ PYTHONPATH=packages:tools python3 tools/drills/frameworks_drill.py
 {"aiohttp": true, "detect": true, "error": true, "events": true,
  "real_aiohttp": true, "real_bottle": true, "real_events": true,
  "real_falcon": true, "real_litestar": true, "real_pyramid": true,

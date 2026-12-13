@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/training_runs_drill.py"
+  },
+  "details": "",
+  "drill_id": "training-runs",
+  "duration_ms": 138.64729500346584,
+  "invariants": {
+    "bounds": true,
+    "context": true,
+    "event": true,
+    "failure": true,
+    "invalid": true,
+    "privacy": true,
+    "reset": true,
+    "status": true,
+    "steps": true
+  },
+  "passed": true
+}

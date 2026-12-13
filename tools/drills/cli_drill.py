@@ -10,7 +10,7 @@ from ingest.simulator import IngestServer
 from strelton.connection import key_fingerprint
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "packages" / "strelton" / "src"
+SRC = ROOT / "packages"
 KEY = "bra_test_" + "f" * 24
 
 

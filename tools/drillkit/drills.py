@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.5.0"
+CORE_VERSION = "0.5.1"
 
 
 def _json_drill(
@@ -463,3 +463,15 @@ def supply_chain() -> DrillResult:
 
 def data_jobs() -> DrillResult:
     return _json_drill("data-jobs", "data_jobs_drill.py")
+
+
+def training_runs() -> DrillResult:
+    return _json_drill("training-runs", "training_runs_drill.py")
+
+
+def data_loading() -> DrillResult:
+    return _json_drill("data-loading", "data_loading_drill.py")
+
+
+def threat_signals() -> DrillResult:
+    return _json_drill("threat-signals", "threat_signals_drill.py")

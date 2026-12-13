@@ -3,7 +3,7 @@
 Run 2026-12-13 on CPython 3.13.15.
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit vectors
+$ PYTHONPATH=packages:tools python3 -m drillkit vectors
 PASS vectors (86.7 ms)
 ```
 

@@ -24,7 +24,7 @@ mypy strict:   164 ms (rc=0)
 Import self-time of the core package:
 
 ```
-$ PYTHONPATH=packages/strelton/src python3 -X importtime -c "import strelton"
+$ PYTHONPATH=packages python3 -X importtime -c "import strelton"
 import time:       123 |        123 | strelton
 ```
 
@@ -36,9 +36,9 @@ $ python3 tools/conformance.py /tmp/bad_style.py
 /tmp/bad_style.py:1: docstring
 conformance: 1 files, 2 problems
 
-$ python3 tools/conformance.py packages/strelton/src/strelton/_drill_bad.py
-packages/strelton/src/strelton/_drill_bad.py:6: forbidden call eval()
-packages/strelton/src/strelton/_drill_bad.py:3: third-party import 'requests' in runtime package
+$ python3 tools/conformance.py packages/strelton/_drill_bad.py
+packages/strelton/_drill_bad.py:6: forbidden call eval()
+packages/strelton/_drill_bad.py:3: third-party import 'requests' in runtime package
 conformance: 1 files, 2 problems
 ```
 

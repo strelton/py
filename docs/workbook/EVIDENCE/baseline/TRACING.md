@@ -5,7 +5,7 @@ Run 2026-12-13 on CPython 3.13.15.
 ## Drill
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit tracing
+$ PYTHONPATH=packages:tools python3 -m drillkit tracing
 PASS tracing (1212.7 ms)
 ```
 
@@ -26,7 +26,7 @@ urllib3 2.8.0
 httpx 0.29.0
 aiohttp 3.14.5
 
-$ PYTHONPATH=packages/strelton/src:tools /tmp/strelton-http-venv/bin/python tools/drills/tracing_drill.py
+$ PYTHONPATH=packages:tools /tmp/strelton-http-venv/bin/python tools/drills/tracing_drill.py
 {"asgi": true, "config": true, "context": true, "core": true,
  "decorators": true, "disabled": true, "error": true, "facade": true,
  "http": true, "optional": true, "patched": true,

@@ -5,7 +5,7 @@ Run 2026-12-13 on CPython 3.13.15.
 ## Drill
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit metrics
+$ PYTHONPATH=packages:tools python3 -m drillkit metrics
 PASS metrics (715.0 ms)
 ```
 

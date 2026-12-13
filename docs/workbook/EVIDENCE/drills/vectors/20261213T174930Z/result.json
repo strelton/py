@@ -2,7 +2,7 @@
   "artifacts": {
     "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/vectors_drill.py"
   },
-  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/vectors_drill.py\", line 6, in <module>\n    from strelton.tracing import _sample, configure_tracing\nImportError: cannot import name '_sample' from 'strelton.tracing' (/workspace/project/packages/strelton/src/strelton/tracing.py)",
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/vectors_drill.py\", line 6, in <module>\n    from strelton.tracing import _sample, configure_tracing\nImportError: cannot import name '_sample' from 'strelton.tracing' (/workspace/project/packages/strelton/tracing.py)",
   "drill_id": "vectors",
   "duration_ms": 86.10782799951266,
   "invariants": {},

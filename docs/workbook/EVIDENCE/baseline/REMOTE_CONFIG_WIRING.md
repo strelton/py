@@ -2,7 +2,7 @@
 
 Date: 2026-12-13T17:05:00Z
 Item: P-058
-Drill: `PYTHONPATH=packages/strelton/src:tools python3 -m drillkit remote-config-wiring`
+Drill: `PYTHONPATH=packages:tools python3 -m drillkit remote-config-wiring`
 
 ## Result
 

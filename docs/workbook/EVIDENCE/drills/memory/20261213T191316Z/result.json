@@ -1,0 +1,22 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/memory_drill.py"
+  },
+  "details": "",
+  "drill_id": "memory",
+  "duration_ms": 64.0522130051977,
+  "invariants": {
+    "cgroup": true,
+    "clear": true,
+    "growth": true,
+    "high": true,
+    "invalid": true,
+    "limit": true,
+    "low": true,
+    "medium": true,
+    "rss": true,
+    "snapshot": true,
+    "unknown": true
+  },
+  "passed": true
+}

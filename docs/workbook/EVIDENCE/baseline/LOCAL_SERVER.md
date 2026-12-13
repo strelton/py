@@ -5,7 +5,7 @@ Run 2026-12-13 on CPython 3.13.15.
 ## Drill
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit local-server
+$ PYTHONPATH=packages:tools python3 -m drillkit local-server
 PASS local-server (618.5 ms)
 ```
 

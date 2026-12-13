@@ -17,7 +17,7 @@ Success: no issues found in 86 source files
 Full suite:
 
 ```
-PYTHONPATH=packages/strelton/src:tools python3 -m drillkit all
+PYTHONPATH=packages:tools python3 -m drillkit all
 ```
 
 Result: `88 passed, 0 failed`, exit `0`.

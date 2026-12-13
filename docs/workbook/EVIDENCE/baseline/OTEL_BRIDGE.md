@@ -3,7 +3,7 @@
 Run 2026-12-13 on CPython 3.13.15.
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit otel-bridge
+$ PYTHONPATH=packages:tools python3 -m drillkit otel-bridge
 PASS otel-bridge (45.7 ms)
 ```
 

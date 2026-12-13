@@ -141,7 +141,7 @@ def main() -> int:
             "PYTHONPATH": os.pathsep.join(
                 [
                     str(root),
-                    str(Path(__file__).resolve().parents[2] / "packages" / "strelton" / "src"),
+                    str(Path(__file__).resolve().parents[2] / "packages"),
                     os.environ.get("PYTHONPATH", ""),
                 ]
             ),

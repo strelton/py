@@ -4,7 +4,7 @@ Run 2026-12-13 on CPython 3.13.15 with Django 6.1.4, Flask 3.1.3,
 FastAPI 0.168.0 and Starlette 1.10.0.
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit framework-integrations
+$ PYTHONPATH=packages:tools python3 -m drillkit framework-integrations
 PASS framework-integrations (671.7 ms)
 ```
 

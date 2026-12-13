@@ -5,7 +5,7 @@ Date: 2026-12-13
 ## Layout
 
 ```
-packages/strelton/src/strelton/
+packages/strelton/
 ├── __init__.py
 ├── __main__.py
 ├── _facade.py
@@ -35,7 +35,7 @@ Success: no issues found in 170 source files
 
 ## Drills
 
-`PYTHONPATH=packages/strelton/src:tools python3 -m drillkit all`
+`PYTHONPATH=packages:tools python3 -m drillkit all`
 
 Result: `88 passed, 0 failed`, exit `0`.
 

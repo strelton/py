@@ -131,3 +131,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R126 | Vector payloads or ML tensors leak through telemetry | high | low | Count-only vector spans, content-free events, import-free runtime detection, byte summaries for OOM, leak checks in drills | open |
 | R127 | Supply-chain checks read package files or trust unsigned names | med | low | Metadata-only scan, injected trusted list, no file contents, bounded findings, heuristic warnings | open |
 | R128 | Data operation or job telemetry retains rows, schemas or payloads | high | low | Count-only events, opt-in sampling, row counts from result size, bounded retention, privacy checks in drill | open |
+| R129 | Training, loading or threat telemetry retains data, weights, URLs or statements | high | low | Numeric and category-only events, allowlisted failure causes, opt-in pattern counters, no payload storage, bounded routes, privacy checks in drills | open |
+| R130 | Flat package layout breaks imports, wheel contents or drill paths | med | low | Wheel build inspection, conformance, mypy, full drill suite, explicit force-include entries | open |

@@ -22,7 +22,7 @@ Workbook DEC-P10 and items P-004/P-005 require a build backend, an environment t
 |---|---|---|
 | `tools/conformance.py` | 51 ms | 0 problems |
 | `ruff check .` | 29 ms | All checks passed |
-| `mypy packages/strelton/src` | 164 ms | no issues in 1 file |
+| `mypy packages/strelton` | 164 ms | no issues in 1 file |
 | `import strelton` self-time | 123 us | - |
 | `tools/verify.sh` total | 246 ms | rc=0 |
 

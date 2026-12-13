@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "strelton"
-version = "0.5.0"
+version = "0.5.1"
 description = "Strelton Python SDK core"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -26,8 +26,21 @@ fastapi = ["fastapi>=0.100"]
 celery = ["celery>=5.3"]
 openai = ["openai>=1.0"]
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/strelton"]
+[tool.hatch.build.targets.wheel.force-include]
+"__init__.py" = "strelton/__init__.py"
+"__main__.py" = "strelton/__main__.py"
+"_facade.py" = "strelton/_facade.py"
+"cli.py" = "strelton/cli.py"
+"py.typed" = "strelton/py.typed"
+"_compat" = "strelton/_compat"
+"_remote" = "strelton/_remote"
+"ai" = "strelton/ai"
+"core" = "strelton/core"
+"integrations" = "strelton/integrations"
+"observability" = "strelton/observability"
+"ops" = "strelton/ops"
+"runtime" = "strelton/runtime"
 
 [tool.hatch.build.targets.sdist]
-include = ["src/strelton", "README.md", "pyproject.toml"]
+include = ["**/*.py", "**/*.typed", "README.md", "pyproject.toml"]
+exclude = ["dist", "**/__pycache__", ".mypy_cache", ".ruff_cache"]

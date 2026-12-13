@@ -5,7 +5,7 @@ Run 2026-12-13 on CPython 3.13.15.
 ## Drill
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit exception-groups
+$ PYTHONPATH=packages:tools python3 -m drillkit exception-groups
 PASS exception-groups (59.6 ms)
 ```
 

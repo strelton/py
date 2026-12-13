@@ -4,7 +4,7 @@ Run 2026-12-13 on CPython 3.12.16 with gunicorn 27.0.1, uvicorn 0.56.0,
 uWSGI 2.0.31, hypercorn and daphne 4.2.3.
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit launchers
+$ PYTHONPATH=packages:tools python3 -m drillkit launchers
 PASS launchers (4445.5 ms)
 ```
 

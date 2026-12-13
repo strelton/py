@@ -2,7 +2,7 @@
 
 Date: 2026-12-13T16:39:07Z
 Item: P-043
-Drill: `PYTHONPATH=packages/strelton/src:tools python3 -m drillkit contract`
+Drill: `PYTHONPATH=packages:tools python3 -m drillkit contract`
 
 ## Result
 

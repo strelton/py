@@ -5,7 +5,7 @@ Run 2026-12-13 on CPython 3.13.15 (GIL enabled) and CPython 3.13.18 free-threade
 ## GIL build
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit concurrency
+$ PYTHONPATH=packages:tools python3 -m drillkit concurrency
 PASS concurrency
 ```
 
@@ -13,7 +13,7 @@ PASS concurrency
 
 ```
 $ uv python install 3.13t
-$ PYTHONPATH=packages/strelton/src:tools \
+$ PYTHONPATH=packages:tools \
     uv run --no-project --python 3.13t python tools/drills/concurrency_drill.py
 {"capture_threads": true, "counter": true, "detection": true,
  "free_threaded_probe": true, "init": true, "isolation": true,
@@ -22,7 +22,7 @@ $ PYTHONPATH=packages/strelton/src:tools \
 ```
 
 ```
-$ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit concurrency-free-threaded
+$ PYTHONPATH=packages:tools python3 -m drillkit concurrency-free-threaded
 PASS concurrency-free-threaded
 ```
 

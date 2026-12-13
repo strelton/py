@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/privacy_process_drill.py"
+  },
+  "details": "",
+  "drill_id": "privacy-process",
+  "duration_ms": 62.71057300182292,
+  "invariants": {
+    "consent": true,
+    "process": true,
+    "redaction": true,
+    "stats": true,
+    "withdraw": true
+  },
+  "passed": true
+}

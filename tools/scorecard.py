@@ -11,7 +11,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKBOOK = ROOT / "STRELTON_PY_ULTIMATE_SDK_WORKBOOK.txt"
-RUNTIME = ROOT / "packages" / "strelton" / "src" / "strelton"
+RUNTIME = ROOT / "packages" / "strelton"
 OUT_JSON = ROOT / "docs" / "workbook" / "EVIDENCE" / "scorecard" / "scorecard.json"
 OUT_MD = ROOT / "docs" / "workbook" / "SCORECARD.md"
 

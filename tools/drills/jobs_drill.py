@@ -141,7 +141,7 @@ def _cli_checks(server: IngestServer, dsn: str) -> dict[str, bool]:
         env["PYTHONPATH"] = os.pathsep.join(
             (
                 str(base),
-                str(REPO / "packages" / "strelton" / "src"),
+                str(REPO / "packages"),
                 str(REPO / "tools"),
             )
         )

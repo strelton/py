@@ -6,7 +6,7 @@ import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNTIME_ROOT = ROOT / "packages" / "strelton" / "src"
+RUNTIME_ROOT = ROOT / "packages" / "strelton"
 SKIP_DIRS = {
     ".git",
     ".secrets",

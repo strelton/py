@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/ml_runtime_drill.py"
+  },
+  "details": "",
+  "drill_id": "ml-runtime",
+  "duration_ms": 108.96720500022639,
+  "invariants": {
+    "bounded": true,
+    "detect": true,
+    "event": true,
+    "invalid": true,
+    "last_oom": true,
+    "oom": true,
+    "record": true,
+    "reset": true
+  },
+  "passed": true
+}

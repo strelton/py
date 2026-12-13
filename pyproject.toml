@@ -1,0 +1,30 @@
+[project]
+name = "strelton-workspace"
+version = "0.0.0"
+description = "Strelton Python SDK monorepo"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "TID", "RUF"]
+ignore = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["strelton"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+warn_unreachable = true
+show_error_codes = true
+exclude = ["(^|/)tools/"]

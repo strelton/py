@@ -24,3 +24,5 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | ADR | Title | Status | Date |
 |---|---|---|---|
 | [0001](../adr/0001-rebrand-to-strelton.md) | Rebrand Brasier to Strelton | accepted | 2026-12-13 |
+| [0002](../adr/0002-repository-layout.md) | Repository layout (uv workspace, src core) | accepted | 2026-12-13 |
+| [0003](../adr/0003-tooling-and-gates.md) | Tooling and gates (hatchling, uv, ruff, mypy, conformance) | accepted | 2026-12-13 |

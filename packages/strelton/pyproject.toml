@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "strelton"
+version = "0.0.1"
+description = "Strelton Python SDK core"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+authors = [{ name = "Strelton" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+django = ["django>=4.2"]
+fastapi = ["fastapi>=0.100"]
+celery = ["celery>=5.3"]
+openai = ["openai>=1.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/strelton"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/strelton", "README.md", "pyproject.toml"]

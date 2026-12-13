@@ -19,8 +19,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-001 | `agent.md` with R-1..R-15; pointer in `AGENTS.md`; commit first | done | `agent.md`, `AGENTS.md` |
 | P-002 | Ledgers and `docs/workbook` structure | done | `docs/workbook/` |
 | P-003 | Discovery of section 1.1 recorded in `EVIDENCE/baseline/` | done | `docs/workbook/EVIDENCE/baseline/` |
-| P-004 | ADRs for repository layout and tooling | todo | `docs/adr/` |
-| P-005 | Conformance tool (tokenize-based) as first gate | todo | |
+| P-004 | ADRs for repository layout and tooling | done | `docs/adr/0002-repository-layout.md`, `0003-tooling-and-gates.md` |
+| P-005 | Conformance tool (tokenize-based) as first gate | done | `tools/conformance.py`, `tools/verify.sh`, `EVIDENCE/baseline/TOOLING.md` |
 | P-006 | Drill-kit (runner, evidence writer, venv sandboxes, canary, probes) | todo | |
 | P-007 | Fault ingest simulator + Python adapter | todo | |
 | P-008 | Build Sentry Python packages for baseline | blocked | Sentry clone absent |

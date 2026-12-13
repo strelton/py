@@ -22,4 +22,4 @@ Generated and kept current as drills run. An entry is `proven` only when a drill
 
 ## Notes
 
-Workbook DEC-P3 recommends a Python 3.9 floor for the first stable line; confirm with owner (Q-P2). This table is replaced by generated output once the drill-kit (P-006) exists.
+Workbook DEC-P3 recommends a Python 3.9 floor for the first stable line; confirm with owner (Q-P2). Dev tooling (mypy) requires 3.10+, so 3.9 compatibility is enforced by ruff's py39 target and interpreter drills, not mypy. This table is replaced by generated output once the drill-kit (P-006) exists.

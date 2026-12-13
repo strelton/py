@@ -50,7 +50,7 @@ The default `STRELTON_CONTROL_FLOW=drop` suppresses:
 
 ### Ordering
 
-`_deliver` applies, in order: enrichment, ignore/control-flow classification, exception deduplication, consent, redaction, handler, transport. Ignored and suppressed events are returned to the caller with an event id but are never handed to the handler or transport.
+`_deliver` applies, in order: enrichment, ignore/control-flow classification, recursive group-child pruning, exception deduplication, consent, redaction, handler, transport. Ignored and suppressed events are returned to the caller with an event id but are never handed to the handler or transport.
 
 ## Consequences and limits
 

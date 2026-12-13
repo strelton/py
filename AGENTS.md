@@ -22,6 +22,8 @@ Breadcrumbs are bounded and redacted in `strelton.breadcrumbs`; `init` installs 
 
 Ignore lists and control-flow policy live in `strelton.filters`; deduplication and local fingerprints live in `strelton.dedupe`. `_deliver` applies them before consent and redaction. Verify with the `filters` drill.
 
+ExceptionGroup trees and `__notes__` are captured by `strelton.stack` with bounded breadth, depth and notes. The `exceptions` and `notes` keys are provisional until CR-PY-02. Verify with the `exception-groups` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

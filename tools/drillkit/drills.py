@@ -100,6 +100,10 @@ def exception_hooks() -> DrillResult:
     return _json_drill("exception-hooks", "hooks_drill.py")
 
 
+def exception_groups() -> DrillResult:
+    return _json_drill("exception-groups", "exception_groups_drill.py")
+
+
 def scopes() -> DrillResult:
     return _json_drill("scopes", "scopes_drill.py")
 

@@ -1,6 +1,6 @@
 import fnmatch
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Optional
 
 _CONTROL_FLOW_TYPES = frozenset(
     {
@@ -116,6 +116,25 @@ class ErrorFilter:
                 if fnmatch.fnmatchcase(folded, pattern.casefold()):
                     return FilterDecision(True, "message")
         return FilterDecision(False)
+
+    def prune_groups(self, event: dict[str, Any]) -> Optional[dict[str, Any]]:
+        children = event.get("exceptions")
+        if not isinstance(children, list):
+            return event
+        kept: list[dict[str, Any]] = []
+        for child in children:
+            if not isinstance(child, dict):
+                continue
+            if self.classify(child).drop:
+                continue
+            pruned = self.prune_groups(child)
+            if pruned is not None:
+                kept.append(pruned)
+        if not kept:
+            return None
+        result = dict(event)
+        result["exceptions"] = kept
+        return result
 
 
 def _simple_type(type_name: str) -> str:

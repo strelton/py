@@ -1,3 +1,4 @@
+import builtins
 import os
 import re
 import sysconfig
@@ -9,6 +10,10 @@ from .safe_value import DEFAULT_POLICY, SafeValuePolicy, sanitize
 
 DEFAULT_MAX_FRAMES = 50
 DEFAULT_MAX_CHAIN = 8
+DEFAULT_MAX_GROUP_CHILDREN = 10
+DEFAULT_MAX_GROUP_TOTAL = 24
+DEFAULT_MAX_NOTES = 16
+_NOTE_LIMIT = 512
 
 _ADDRESS = re.compile(r"0x[0-9a-fA-F]+")
 _UUID = re.compile(
@@ -46,6 +51,9 @@ def capture_exception(
     max_frames: int = DEFAULT_MAX_FRAMES,
     max_chain: int = DEFAULT_MAX_CHAIN,
     policy: Optional[SafeValuePolicy] = None,
+    max_group_children: int = DEFAULT_MAX_GROUP_CHILDREN,
+    max_group_total: int = DEFAULT_MAX_GROUP_TOTAL,
+    max_notes: int = DEFAULT_MAX_NOTES,
 ) -> dict[str, Any]:
     active = policy if policy is not None else DEFAULT_POLICY
     resolved = _resolve_roots(roots)
@@ -56,6 +64,10 @@ def capture_exception(
         max(1, max_chain),
         active,
         0,
+        max(1, max_group_children),
+        [max(1, max_group_total)],
+        set(),
+        max(0, max_notes),
     )
 
 
@@ -72,6 +84,10 @@ def _snapshot(
     max_chain: int,
     policy: SafeValuePolicy,
     depth: int,
+    max_group_children: int,
+    group_budget: list[int],
+    active: set[int],
+    max_notes: int,
 ) -> dict[str, Any]:
     type_name, message = _safe_type_and_message(exc, policy)
     frames, frames_truncated = _frames(exc, roots, max_frames)
@@ -86,39 +102,86 @@ def _snapshot(
         "frames_truncated": frames_truncated,
         "suppressed_context": suppressed,
     }
-    if depth >= max_chain:
-        result["chain_truncated"] = True
+    notes, notes_truncated = _notes(exc, policy, max_notes)
+    if notes:
+        result["notes"] = notes
+    if notes_truncated:
+        result["notes_truncated"] = True
+    if id(exc) in active:
+        result["cycle"] = True
         return result
-    cause = _get_exception_attr(exc, "__cause__")
-    context = _get_exception_attr(exc, "__context__")
-    relation = ""
-    chained: Optional[BaseException] = None
-    if cause is not None:
-        relation = "cause"
-        chained = cause
-    elif context is not None and not suppressed:
-        relation = "context"
-        chained = context
-    if chained is not None:
-        if depth + 1 >= max_chain:
+    active.add(id(exc))
+    try:
+        if depth >= max_chain:
             result["chain_truncated"] = True
-        else:
-            result["relation"] = relation
-            result["chained"] = _snapshot(
-                chained,
-                roots,
-                max_frames,
-                max_chain,
-                policy,
-                depth + 1,
-            )
-    return result
+            return result
+        children = _group_children(exc)
+        if children is not None:
+            selected = children[:max_group_children]
+            exceptions: list[dict[str, Any]] = []
+            truncated = len(children) > len(selected)
+            for child in selected:
+                if group_budget[0] <= 0:
+                    truncated = True
+                    break
+                group_budget[0] -= 1
+                exceptions.append(
+                    _snapshot(
+                        child,
+                        roots,
+                        max_frames,
+                        max_chain,
+                        policy,
+                        depth + 1,
+                        max_group_children,
+                        group_budget,
+                        active,
+                        max_notes,
+                    )
+                )
+            if exceptions:
+                result["exceptions"] = exceptions
+            if truncated:
+                result["exceptions_truncated"] = True
+        cause = _get_exception_attr(exc, "__cause__")
+        context = _get_exception_attr(exc, "__context__")
+        relation = ""
+        chained: Optional[BaseException] = None
+        if cause is not None:
+            relation = "cause"
+            chained = cause
+        elif context is not None and not suppressed:
+            relation = "context"
+            chained = context
+        if chained is not None:
+            if depth + 1 >= max_chain:
+                result["chain_truncated"] = True
+            else:
+                result["relation"] = relation
+                result["chained"] = _snapshot(
+                    chained,
+                    roots,
+                    max_frames,
+                    max_chain,
+                    policy,
+                    depth + 1,
+                    max_group_children,
+                    group_budget,
+                    active,
+                    max_notes,
+                )
+        return result
+    finally:
+        active.discard(id(exc))
 
 
 def _safe_type_and_message(
     exc: BaseException,
     policy: SafeValuePolicy,
 ) -> tuple[str, str]:
+    if _is_group(exc):
+        message = _group_message(exc)
+        return _type_name(type(exc)), normalize_message(message, policy.max_string)
     snapshot = sanitize(exc, policy)
     if not isinstance(snapshot, dict):
         return "unavailable", ""
@@ -129,6 +192,66 @@ def _safe_type_and_message(
     if not isinstance(message, str):
         message = ""
     return type_name, normalize_message(message, policy.max_string)
+
+
+def _group_type() -> Optional[type[BaseException]]:
+    candidate = getattr(builtins, "BaseExceptionGroup", None)
+    return candidate if isinstance(candidate, type) else None
+
+
+def _is_group(exc: BaseException) -> bool:
+    group_type = _group_type()
+    return group_type is not None and isinstance(exc, group_type)
+
+
+def _group_children(exc: BaseException) -> Optional[tuple[BaseException, ...]]:
+    if not _is_group(exc):
+        return None
+    try:
+        raw = getattr(exc, "exceptions", None)
+    except Exception:
+        return ()
+    if not isinstance(raw, (list, tuple)):
+        return ()
+    return tuple(item for item in raw if isinstance(item, BaseException))
+
+
+def _group_message(exc: BaseException) -> str:
+    try:
+        value = getattr(exc, "message", "")
+    except Exception:
+        return ""
+    return value if isinstance(value, str) else ""
+
+
+def _notes(
+    exc: BaseException,
+    policy: SafeValuePolicy,
+    max_notes: int,
+) -> tuple[list[str], bool]:
+    try:
+        raw = getattr(exc, "__notes__", None)
+    except Exception:
+        return [], False
+    if not isinstance(raw, (list, tuple)):
+        return [], False
+    notes: list[str] = []
+    limit = min(policy.max_string, _NOTE_LIMIT)
+    for item in raw[:max_notes]:
+        if isinstance(item, str):
+            notes.append(normalize_message(item, limit))
+    return notes, len(raw) > max_notes
+
+
+def _type_name(tp: type[BaseException]) -> str:
+    try:
+        module = tp.__module__
+        qualname = tp.__qualname__
+    except Exception:
+        return "unavailable"
+    if isinstance(module, str) and module and module != "builtins":
+        return f"{module}.{qualname}"
+    return qualname if isinstance(qualname, str) else "unavailable"
 
 
 def _frames(
@@ -217,6 +340,9 @@ def _get_exception_attr(exc: BaseException, name: str) -> Optional[BaseException
 __all__ = [
     "DEFAULT_MAX_CHAIN",
     "DEFAULT_MAX_FRAMES",
+    "DEFAULT_MAX_GROUP_CHILDREN",
+    "DEFAULT_MAX_GROUP_TOTAL",
+    "DEFAULT_MAX_NOTES",
     "capture_exception",
     "normalize_message",
 ]

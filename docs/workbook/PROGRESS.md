@@ -46,6 +46,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-031 | Breadcrumbs, logging handler, release and environment detection (PCAP-E30, L02, C05, C06) | done | `packages/strelton/src/strelton/breadcrumbs.py`, `logging_bridge.py`, `environment.py`, `tools/drills/breadcrumbs_drill.py`, `EVIDENCE/baseline/BREADCRUMBS.md` |
 | P-038 | Storm collapse and deduplication, ignore lists, control-flow policy (PCAP-E15, E16, E22, E23) | done | `packages/strelton/src/strelton/filters.py`, `dedupe.py`, `tools/drills/filters_drill.py`, `EVIDENCE/baseline/FILTERS.md` |
 | P-021 | Exception hooks: excepthook, threading, unraisable, asyncio, chained | done | `packages/strelton/src/strelton/hooks.py`, `tools/drills/hooks_drill.py`, `EVIDENCE/baseline/EXCEPTION-HOOKS.md` |
+| P-041 | ExceptionGroup trees, `__notes__` and `except*` handling with bounded traversal | done | `packages/strelton/src/strelton/stack.py`, `tools/drills/exception_groups_drill.py`, `EVIDENCE/baseline/EXCEPTION-GROUPS.md` |
 
 ## Checkpoints
 

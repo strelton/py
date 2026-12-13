@@ -266,6 +266,10 @@ def _deliver(
     decision = state.error_filter.classify(enriched)
     if decision.drop:
         return enriched
+    pruned = state.error_filter.prune_groups(enriched)
+    if pruned is None:
+        return enriched
+    enriched = pruned
     if enriched.get("event_type") == "exception":
         fingerprint = event_fingerprint(enriched)
         result = state.deduplicator.check(fingerprint)

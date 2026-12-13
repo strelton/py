@@ -9,6 +9,7 @@ from .drills import (
     connection,
     consent,
     ed25519,
+    exception_groups,
     exception_hooks,
     facade,
     filters,
@@ -53,6 +54,11 @@ REGISTRY = {
         "exception-hooks",
         "Chain excepthook, threading, unraisable and asyncio handlers without raising",
         exception_hooks,
+    ),
+    "exception-groups": Drill(
+        "exception-groups",
+        "ExceptionGroup trees, notes, except* and bounded traversal",
+        exception_groups,
     ),
     "scopes": Drill(
         "scopes",

@@ -54,3 +54,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R48 | The local fingerprint can collapse distinct errors with the same type and message | med | med | Include in-app frames; replace with shared grouping vectors in P-016; expose counts | open |
 | R49 | Capturing control-flow exceptions can create noisy or misleading events | low | med | Drop is the default; capture is opt-in and explicit | open |
 | R50 | The provisional `dedupe` event block may not match the cloud wire schema | med | med | Emit only when counts exist; contract review and schema validation before release | open |
+| R51 | The provisional `exceptions` and `notes` event keys may not match the cloud schema | med | med | Bounded local shape, contract request CR-PY-02, schema review before release | open |
+| R52 | Group traversal truncates deep or wide trees | low | med | Explicit `exceptions_truncated` and `chain_truncated` flags; caps are configurable | open |

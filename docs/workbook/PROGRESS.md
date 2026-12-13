@@ -75,7 +75,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-060 | Crash-safe disk queue with optional encryption | done | `packages/strelton/src/strelton/diskqueue.py`, `tools/drills/diskqueue_drill.py`, `EVIDENCE/baseline/DISKQUEUE.md` |
 | P-066 | Feature flags and OpenFeature-style resolution | partial | `packages/strelton/src/strelton/feature_flags.py`, `tools/drills/feature_flags_drill.py`, `EVIDENCE/baseline/FEATURE_FLAGS.md`; no remote provider |
 | P-068 | Pool saturation signals | done | `packages/strelton/src/strelton/pools.py`, `tools/drills/pools_drill.py`, `EVIDENCE/baseline/POOLS.md`; SQLAlchemy adapter optional |
-| P-062 | Loop stall sampler | partial | `packages/strelton/src/strelton/loopwatch.py`, `tools/drills/loopwatch_drill.py`, `EVIDENCE/baseline/LOOPWATCH.md`; no asyncio instrumentation |
+| P-062 | Loop stall sampler | done | `packages/strelton/src/strelton/loopwatch.py`, `tools/drills/loopwatch_drill.py`, `EVIDENCE/baseline/LOOPWATCH.md`; thread and asyncio heartbeats |
 | P-061 | Per-request CPU and allocation accounting | done | `packages/strelton/src/strelton/accounting.py`, `tools/drills/accounting_drill.py`, `EVIDENCE/baseline/ACCOUNTING.md` |
 | P-063 | Memory growth, OOM prediction and health snapshots | done | `packages/strelton/src/strelton/memory.py`, `tools/drills/memory_drill.py`, `EVIDENCE/baseline/MEMORY.md`; cgroup detection opt-in |
 | P-065 | OpenTelemetry bridge | partial | `packages/strelton/src/strelton/otel_bridge.py`, `tools/drills/otel_bridge_drill.py`, `EVIDENCE/baseline/OTEL_BRIDGE.md`; mapping only, no OTel dependency |

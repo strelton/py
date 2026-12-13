@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 import threading
 import time
 from collections import deque
@@ -43,6 +45,11 @@ class LoopStallSampler:
         init=False,
         repr=False,
     )
+    _task: Optional[asyncio.Task[None]] = field(
+        default=None,
+        init=False,
+        repr=False,
+    )
 
     def __post_init__(self) -> None:
         if self.threshold <= 0:
@@ -78,6 +85,25 @@ class LoopStallSampler:
         )
         self._thread.start()
         return self
+
+    async def _run_async(self) -> None:
+        while not self._stop.is_set():
+            self.beat()
+            await asyncio.sleep(self.interval)
+
+    def start_async(self) -> asyncio.Task[None]:
+        self._stop.clear()
+        self._task = asyncio.get_running_loop().create_task(self._run_async())
+        return self._task
+
+    async def stop_async(self) -> None:
+        self._stop.set()
+        task = self._task
+        self._task = None
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
 
     def stop(self) -> None:
         self._stop.set()

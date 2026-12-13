@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time
 
@@ -35,6 +36,15 @@ def main() -> int:
     time.sleep(0.08)
     sampler.stop()
     checks["thread"] = sampler._thread is None
+
+    async def run_async() -> LoopStallSampler:
+        async_sampler = LoopStallSampler(threshold=0.01, interval=0.005)
+        async_sampler.start_async()
+        await asyncio.sleep(0.03)
+        await async_sampler.stop_async()
+        return async_sampler
+
+    checks["async"] = asyncio.run(run_async())._task is None
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
 

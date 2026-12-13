@@ -1,8 +1,11 @@
+import atexit
 import builtins
 import importlib.metadata
+import json
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Callable, Optional, cast
 
 
@@ -64,6 +67,34 @@ class ImportTimer:
         ]
 
 
+@dataclass
+class ImportSnapshot:
+    baseline: frozenset[str] = field(
+        default_factory=lambda: frozenset(sys.modules),
+    )
+
+    def new_modules(self) -> list[str]:
+        return sorted(set(sys.modules) - self.baseline)
+
+    def report(self, timer: Optional[ImportTimer] = None) -> dict[str, Any]:
+        data = import_inventory(timer)
+        data["new_modules"] = self.new_modules()
+        return data
+
+
+def install_exit_hook(path: str) -> ImportSnapshot:
+    snapshot = ImportSnapshot()
+
+    def write() -> None:
+        Path(path).write_text(
+            json.dumps(snapshot.report(), sort_keys=True),
+            encoding="utf-8",
+        )
+
+    atexit.register(write)
+    return snapshot
+
+
 def import_inventory(timer: Optional[ImportTimer] = None) -> dict[str, Any]:
     distributions, available = _loaded_distributions()
     return {
@@ -100,4 +131,10 @@ def _loaded_distributions() -> tuple[list[dict[str, Any]], bool]:
     return result, True
 
 
-__all__ = ["ImportRecord", "ImportTimer", "import_inventory"]
+__all__ = [
+    "ImportRecord",
+    "ImportSnapshot",
+    "ImportTimer",
+    "import_inventory",
+    "install_exit_hook",
+]

@@ -1,12 +1,14 @@
 import contextlib
 import io
 import json
+import sys
 import tempfile
+import types
 from pathlib import Path
 
 from strelton import cli
 from strelton.explain import explain_event, explain_text
-from strelton.inventory import ImportTimer, import_inventory
+from strelton.inventory import ImportSnapshot, ImportTimer, import_inventory
 
 
 def main() -> int:
@@ -50,6 +52,16 @@ def main() -> int:
         and inventory["metadata_available"] is True
         and inventory["module_count"] > 0
     )
+
+    snapshot = ImportSnapshot()
+    sys.modules["strelton_snapshot_probe"] = types.ModuleType(
+        "strelton_snapshot_probe"
+    )
+    checks["snapshot"] = (
+        "strelton_snapshot_probe" in snapshot.new_modules()
+        and "new_modules" in snapshot.report()
+    )
+    del sys.modules["strelton_snapshot_probe"]
 
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "event.json"

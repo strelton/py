@@ -70,3 +70,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R65 | Cardinality guard is process-local | med | low | Overflow bucket and counts are sent; no global registry | open |
 | R66 | Process crash detection only occurs on the next start | med | low | Marker is documented; stale markers emit a crashed session | open |
 | R67 | Concurrent process sessions with the same marker name overwrite state | med | low | Unique process names required; marker format includes pid | open |
+| R68 | Crash directory may be world-writable or owned by another user | high | low | Directory permission and ownership checks; delivery is skipped on failure | open |
+| R69 | Crash files contain local frame paths | med | low | Raw text is bounded and redacted in delivery; no locals are written | open |

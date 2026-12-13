@@ -166,6 +166,10 @@ def init(
     set_span_sink(lambda event: _deliver(state, event, Priority.DEFAULT))
     if config.tracing_enabled:
         instrument_http()
+    with contextlib.suppress(Exception):
+        from .crashfiles import deliver_crash_files
+
+        deliver_crash_files()
     return True
 
 

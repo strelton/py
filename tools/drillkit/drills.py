@@ -178,3 +178,5 @@ def metrics() -> DrillResult:
     return _json_drill("metrics", "metrics_drill.py")
 def sessions() -> DrillResult:
     return _json_drill("sessions", "sessions_drill.py")
+def crashfiles() -> DrillResult:
+    return _json_drill("crashfiles", "crashfiles_drill.py")

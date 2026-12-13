@@ -38,6 +38,8 @@ Metrics live in `strelton.metrics`: counters, gauges, sets, mergeable exponentia
 
 Sessions live in `strelton.sessions`: request and process modes, stale-marker crash detection, sampling and consent gating. Verify with the `sessions` drill.
 
+Crash files live in `strelton.crashfiles`: faulthandler enablement, bounded crash-file parsing and delivery, watchdog dumps and exit classification. Verify with the `crashfiles` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

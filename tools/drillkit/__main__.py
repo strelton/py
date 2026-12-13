@@ -8,6 +8,7 @@ from .drills import (
     config,
     connection,
     consent,
+    crashfiles,
     ed25519,
     exception_groups,
     exception_hooks,
@@ -106,6 +107,11 @@ REGISTRY = {
         "sessions",
         "Request and process sessions, crash markers, sampling and consent",
         sessions,
+    ),
+    "crashfiles": Drill(
+        "crashfiles",
+        "faulthandler crash files, watchdog dumps and exit classification",
+        crashfiles,
     ),
     "reloader": Drill(
         "reloader",

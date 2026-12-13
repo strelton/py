@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/logs_drill.py"
+  },
+  "details": "",
+  "drill_id": "logs",
+  "duration_ms": 718.4070590010379,
+  "invariants": {
+    "allowlist": true,
+    "exception_promoted": true,
+    "handler": true,
+    "handler_idempotent": true,
+    "init": true,
+    "json": true,
+    "loguru": true,
+    "public": true,
+    "public_event": true,
+    "sample_drop": true,
+    "structlog": true,
+    "template": true,
+    "template_extract": true
+  },
+  "passed": true
+}

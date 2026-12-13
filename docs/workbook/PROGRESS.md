@@ -64,7 +64,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-056 | N+1 detection and slow span enrichment | done | `packages/strelton/src/strelton/n_plus_one.py`, `tools/drills/n_plus_one_drill.py`, `EVIDENCE/baseline/N_PLUS_ONE.md` |
 | P-057 | Interactive explain and import-time inventory | partial | `packages/strelton/src/strelton/explain.py`, `inventory.py`, `EVIDENCE/baseline/EXPLAIN_INVENTORY.md`; no remote event lookup or automatic startup hook |
 | P-055 | Scheduler adapters and catch-up policy | partial | `packages/strelton/src/strelton/schedulers.py`, `tools/drills/schedulers_drill.py`, `EVIDENCE/baseline/SCHEDULERS.md`; real libraries not installed |
-| P-050 | Additional frameworks | partial | `packages/strelton/src/strelton/frameworks.py`, `tools/drills/frameworks_drill.py`, `EVIDENCE/baseline/FRAMEWORKS.md`; fake framework apps, real packages not installed |
+| P-050 | Additional frameworks | partial | `packages/strelton/src/strelton/frameworks.py`, `tools/drills/frameworks_drill.py`, `EVIDENCE/baseline/FRAMEWORKS.md`; real Falcon/Bottle/Pyramid tested, ASGI/aiohttp/Tornado fake |
 | P-040 | Local server v0 and inspector | partial | `packages/strelton/src/strelton/local.py`, `tools/drills/local_server_drill.py`, `EVIDENCE/baseline/LOCAL_SERVER.md`; trace/log/metric JSON endpoints, no UI tabs |
 | P-039 | Wizard v1 for Django, Flask, FastAPI, Celery and Lambda | partial | `packages/strelton/src/strelton/wizard.py`, `tools/drills/wizard_drill.py`, `EVIDENCE/baseline/WIZARD.md`; append-only recipes, content verification |
 | P-043 | Framework and wizard drills | partial | `tools/drills/frameworks_drill.py`, `tools/drills/wizard_drill.py`; fake apps, no real scaffolds |

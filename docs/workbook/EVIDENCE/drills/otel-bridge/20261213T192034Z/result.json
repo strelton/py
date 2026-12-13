@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 --with=opentelemetry-sdk python /workspace/project/tools/drills/otel_bridge_drill.py"
+  },
+  "details": "",
+  "drill_id": "otel-bridge",
+  "duration_ms": 120.51173100189772,
+  "invariants": {
+    "bridge": true,
+    "convert": true,
+    "internal": true,
+    "invalid": true,
+    "many": true,
+    "no_parent": true,
+    "object": true,
+    "otel_sdk": true,
+    "otel_sdk_span": true
+  },
+  "passed": true
+}

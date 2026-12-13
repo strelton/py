@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.5.2] - 2026-12-13
+
+### Added
+
+- GUI exception hooks for Qt (PySide and PyQt), Tkinter, Kivy and wxPython.
+  Hooks cover `sys.excepthook`, Tkinter callback errors and Qt `notify` without
+  importing GUI libraries. The default event is metadata-only.
+- Host-agent out-of-process profiling requests with an explicit approval id,
+  bounded sample counts, stack-only results and denied/error statuses.
+- `gui-frameworks` and `remote-profile` drills.
+
 ## [0.5.1] - 2026-12-13
 
 ### Added
@@ -253,6 +264,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.5.2]: https://github.com/strelton/py/releases/tag/v0.5.2
 [0.5.1]: https://github.com/strelton/py/releases/tag/v0.5.1
 [0.5.0]: https://github.com/strelton/py/releases/tag/v0.5.0
 [0.4.9]: https://github.com/strelton/py/releases/tag/v0.4.9

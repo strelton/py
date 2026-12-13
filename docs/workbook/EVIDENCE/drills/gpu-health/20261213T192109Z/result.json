@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/gpu_health_drill.py"
+  },
+  "details": "",
+  "drill_id": "gpu-health",
+  "duration_ms": 128.4679509990383,
+  "invariants": {
+    "clamped": true,
+    "count": true,
+    "default": true,
+    "event": true,
+    "first": true
+  },
+  "passed": true
+}

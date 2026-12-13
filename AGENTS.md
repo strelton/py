@@ -113,3 +113,7 @@ Training run summaries live in `strelton.ai.training_runs`: step time, throughpu
 Data loading bottlenecks live in `strelton.ai.data_loading`: GPU idle ratio, input wait time and worker starvation hints; no input contents. Verify with the `data-loading` drill.
 
 Opt-in threat pattern counters live in `strelton.ops.threat_signals`: SQL injection and SSRF-shaped counts with route and method totals; payloads are never stored. Verify with the `threat-signals` drill.
+
+GUI exception hooks live in `strelton.integrations.gui`: detection by loaded module names, `sys.excepthook`, Tkinter callback and Qt notify wrappers, metadata-only by default. Verify with the `gui-frameworks` drill.
+
+Host-agent out-of-process profiling lives in `strelton.observability.remote_profile`: explicit approval id, injected sender, bounded stack-only samples, denied and error statuses. Verify with the `remote-profile` drill.

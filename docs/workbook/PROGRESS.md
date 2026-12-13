@@ -165,6 +165,9 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-119 | PW8 opt-in SQL injection and SSRF pattern counters without payloads (PCAP-X10) | done | `ops/threat_signals.py`, `tools/drills/threat_signals_drill.py`, `docs/adr/0078-pw8-training-data-threats.md` |
 | P-120 | PW8 flat package source at `packages/strelton` with wheel force-include | done | `packages/strelton/pyproject.toml`, `tools/verify.sh`, `tools/drillkit/sandbox.py`, `docs/adr/0077-flat-package-layout.md` |
 
+| P-121 | PW8 GUI framework exception hooks with metadata-only privacy (PW8 GUI scope) | done | `integrations/gui.py`, `tools/drills/gui_frameworks_drill.py`, `docs/adr/0079-gui-and-remote-profile.md` |
+| P-122 | PW8 host-agent out-of-process profiling with approval and stack-only results (PCAP-P10) | done | `observability/remote_profile.py`, `tools/drills/remote_profile_drill.py`, `docs/adr/0079-gui-and-remote-profile.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

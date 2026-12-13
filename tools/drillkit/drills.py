@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.5.1"
+CORE_VERSION = "0.5.2"
 
 
 def _json_drill(
@@ -475,3 +475,11 @@ def data_loading() -> DrillResult:
 
 def threat_signals() -> DrillResult:
     return _json_drill("threat-signals", "threat_signals_drill.py")
+
+
+def gui_frameworks() -> DrillResult:
+    return _json_drill("gui-frameworks", "gui_frameworks_drill.py")
+
+
+def remote_profile() -> DrillResult:
+    return _json_drill("remote-profile", "remote_profile_drill.py")

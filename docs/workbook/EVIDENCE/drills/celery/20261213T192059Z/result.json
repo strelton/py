@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 --with=celery python /workspace/project/tools/drills/celery_drill.py"
+  },
+  "details": "",
+  "drill_id": "celery",
+  "duration_ms": 250.67323399707675,
+  "invariants": {
+    "direct": true,
+    "eager_result": true,
+    "failure_event": true,
+    "same_instrumentation": true,
+    "success_event": true,
+    "trace_continuation": true,
+    "wrapped_event": true,
+    "wrapped_result": true
+  },
+  "passed": true
+}

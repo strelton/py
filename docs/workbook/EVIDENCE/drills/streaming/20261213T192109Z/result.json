@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/streaming_drill.py"
+  },
+  "details": "",
+  "drill_id": "streaming",
+  "duration_ms": 181.86420200072462,
+  "invariants": {
+    "async": true,
+    "async_event": true,
+    "stream_error": true,
+    "sync": true,
+    "sync_event": true,
+    "websocket": true
+  },
+  "passed": true
+}

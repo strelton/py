@@ -47,6 +47,7 @@ from .drills import (
     gpu_health,
     graphql,
     grpc,
+    gui_frameworks,
     health,
     health_alarms,
     hello,
@@ -82,6 +83,7 @@ from .drills import (
     reloader,
     remote_config,
     remote_config_wiring,
+    remote_profile,
     replay,
     safe_values,
     schedulers,
@@ -609,6 +611,16 @@ REGISTRY = {
         "threat-signals",
         "SQL injection and SSRF pattern counts without payloads",
         threat_signals,
+    ),
+    "gui-frameworks": Drill(
+        "gui-frameworks",
+        "Qt, Tkinter, Kivy and wx exception hooks with metadata-only privacy",
+        gui_frameworks,
+    ),
+    "remote-profile": Drill(
+        "remote-profile",
+        "Host-agent out-of-process sampling with approval and stack-only results",
+        remote_profile,
     ),
     "batch": Drill(
         "batch",

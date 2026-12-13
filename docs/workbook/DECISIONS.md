@@ -94,3 +94,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0076](../adr/0076-data-jobs.md) | Data operations and distributed job summaries | accepted | 2026-12-13 |
 | [0077](../adr/0077-flat-package-layout.md) | Flat package source under packages | accepted | 2026-12-13 |
 | [0078](../adr/0078-pw8-training-data-threats.md) | Training runs, data loading and threat signals | accepted | 2026-12-13 |
+| [0079](../adr/0079-gui-and-remote-profile.md) | GUI hooks and host-agent profiling | accepted | 2026-12-13 |

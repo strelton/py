@@ -178,6 +178,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-127 | Version 1.0.0 release: README, licence, package metadata, launcher exit-code fidelity, release bundle and tag | done | `README.md`, `LICENSE`, `tools/pack_release.py`, `docs/adr/0084-v1-release.md`, `CHANGELOG.md` |
 
+| P-128 | Close DEC-P1..DEC-P10 in the decision ledger with accepted ADR links | done | `docs/workbook/DECISIONS.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

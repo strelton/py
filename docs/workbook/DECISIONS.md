@@ -4,20 +4,21 @@ Architecture Decision Records live in `docs/adr/`. Each file is `NNNN-short-titl
 
 ## Owner decisions from the workbook (section 1.2)
 
-Each must be recorded as an ADR. Status `pending` means recorded in this index but no ADR file yet.
+Each is accepted and recorded in an existing ADR. The links below point to the
+implementation record; no duplicate ADR files were created.
 
 | ID | Decision | ADR | Status |
 |---|---|---|---|
-| DEC-P1 | One cloud, one contract shared with the JavaScript SDK | — | pending |
-| DEC-P2 | One pure-Python core wheel (`strelton`), companion distributions | — | pending |
-| DEC-P3 | Support Python 3.9+ for the first stable line; 3.13/3.14 free-threaded first-class from Wave 3 | — | pending |
-| DEC-P4 | Transport uses the standard library in a worker thread | — | pending |
-| DEC-P5 | Pure-Python Ed25519 verifier, no hard dependency | — | pending |
-| DEC-P6 | `contextvars` as the context mechanism on every version | — | pending |
-| DEC-P7 | Performance product is a first-class deliverable | — | pending |
-| DEC-P8 | Source context off by default; locals never collected by default | — | pending |
-| DEC-P9 | No-docstring rule is deliberate; docs generated from type hints/schemas | — | pending |
-| DEC-P10 | Monorepo `strelton-py`, hatchling, uv, ruff (no suppressions), strict type checker, tokenize conformance tool | — | pending |
+| DEC-P1 | One cloud, one contract shared with the JavaScript SDK | [0053](../adr/0053-cloud-contract-alignment.md) | accepted |
+| DEC-P2 | One pure-Python core wheel (`strelton`), companion distributions | [0002](../adr/0002-repository-layout.md) | accepted |
+| DEC-P3 | Support Python 3.9+ for the first stable line; 3.13/3.14 free-threaded first-class from Wave 3 | [0083](../adr/0083-python39-compat.md) | accepted |
+| DEC-P4 | Transport uses the standard library in a worker thread | [0009](../adr/0009-transport.md) | accepted |
+| DEC-P5 | Pure-Python Ed25519 verifier, no hard dependency | [0018](../adr/0018-ed25519-key-bundle.md) | accepted |
+| DEC-P6 | `contextvars` as the context mechanism on every version | [0007](../adr/0007-scope-stack.md) | accepted |
+| DEC-P7 | Performance product is a first-class deliverable | [0064](../adr/0064-profiler-and-platform-breadth.md) | accepted |
+| DEC-P8 | Source context off by default; locals never collected by default | [0033](../adr/0033-locals-source-context.md) | accepted |
+| DEC-P9 | No-docstring rule is deliberate; docs generated from type hints/schemas | [0003](../adr/0003-tooling-and-gates.md) | accepted |
+| DEC-P10 | Monorepo `strelton-py`, hatchling, uv, ruff (no suppressions), strict type checker, tokenize conformance tool | [0002](../adr/0002-repository-layout.md) | accepted |
 
 ## ADRs created
 

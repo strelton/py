@@ -1,5 +1,7 @@
+import json
 import os
 import socket
+import stat
 from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -141,6 +143,39 @@ class HostAgentLink:
         }
 
 
+class SocketSender:
+    def __init__(
+        self,
+        path: str,
+        *,
+        timeout: float = 1.0,
+        max_bytes: int = 1024 * 1024,
+    ) -> None:
+        if not path:
+            raise HostAgentError("socket path is required")
+        self.path = path
+        self.timeout = timeout
+        self.max_bytes = max(1, int(max_bytes))
+
+    def __call__(self, envelope: dict[str, Any]) -> None:
+        info = os.stat(self.path)
+        if not stat.S_ISSOCK(info.st_mode):
+            raise HostAgentError("host agent path is not a socket")
+        if info.st_mode & 0o077:
+            raise HostAgentError("host agent socket permissions are too open")
+        payload = json.dumps(
+            envelope,
+            sort_keys=True,
+            default=str,
+        ).encode("utf-8") + b"\n"
+        if len(payload) > self.max_bytes:
+            raise HostAgentError("host agent envelope is too large")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(self.timeout)
+            client.connect(self.path)
+            client.sendall(payload)
+
+
 def new_identity(
     *,
     deploy_id: Optional[str] = None,
@@ -199,5 +234,6 @@ __all__ = [
     "HostAgentError",
     "HostAgentLink",
     "HostIdentity",
+    "SocketSender",
     "new_identity",
 ]

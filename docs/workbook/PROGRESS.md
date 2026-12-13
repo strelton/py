@@ -80,7 +80,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-061 | Per-request CPU and allocation accounting | done | `packages/strelton/src/strelton/accounting.py`, `tools/drills/accounting_drill.py`, `EVIDENCE/baseline/ACCOUNTING.md` |
 | P-063 | Memory growth, OOM prediction and health snapshots | done | `packages/strelton/src/strelton/memory.py`, `tools/drills/memory_drill.py`, `EVIDENCE/baseline/MEMORY.md`; cgroup detection opt-in |
 | P-065 | OpenTelemetry bridge | done | `packages/strelton/src/strelton/otel_bridge.py`, `tools/drills/otel_bridge_drill.py`, `EVIDENCE/baseline/OTEL_BRIDGE.md`; real SDK span export, optional dependency |
-| P-059 | Host agent link: identity, correlation and deploy ids | partial | `packages/strelton/src/strelton/hostagent.py`, `tools/drills/hostagent_drill.py`, `EVIDENCE/baseline/HOSTAGENT.md`; sender callback, no socket |
+| P-059 | Host agent link: identity, correlation and deploy ids | done | `packages/strelton/src/strelton/hostagent.py`, `tools/drills/hostagent_drill.py`, `EVIDENCE/baseline/HOSTAGENT.md`; Unix socket sender with permission checks |
 
 ## Checkpoints
 

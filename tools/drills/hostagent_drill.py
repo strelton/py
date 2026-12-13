@@ -1,10 +1,16 @@
 import json
+import os
+import socket
+import tempfile
+import threading
+from pathlib import Path
 
 from strelton.hostagent import (
     CorrelationBlock,
     HostAgentError,
     HostAgentLink,
     HostIdentity,
+    SocketSender,
     new_identity,
 )
 
@@ -76,6 +82,61 @@ def main() -> int:
         and generated.process_id > 0
         and bool(generated.deploy_id)
     )
+    with tempfile.TemporaryDirectory() as directory:
+        path = str(Path(directory) / "host.sock")
+        server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        server.bind(path)
+        os.chmod(path, 0o600)
+        server.listen(1)
+        server.settimeout(2)
+        received: list[dict[str, object]] = []
+
+        def serve() -> None:
+            connection, _ = server.accept()
+            data = b""
+            with connection:
+                while not data.endswith(b"\n"):
+                    chunk = connection.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+            if data:
+                received.append(json.loads(data))
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        socket_link = HostAgentLink(identity, sender=SocketSender(path), max_queue=2)
+        try:
+            socket_link.enqueue({"message": "over-socket"}, correlation)
+            checks["socket_flush"] = socket_link.flush() == 1
+            thread.join(2.0)
+        finally:
+            server.close()
+        checks["socket_payload"] = (
+            len(received) == 1
+            and received[0]["event"] == {"message": "over-socket"}
+            and received[0]["deploy_id"] == "deploy-1"
+            and received[0]["correlation"]["trace_id"] == "a" * 32
+        )
+
+        open_path = str(Path(directory) / "open.sock")
+        open_server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        open_server.bind(open_path)
+        os.chmod(open_path, 0o666)
+        open_server.listen(1)
+        try:
+            checks["socket_permissions"] = _raises(
+                lambda: SocketSender(open_path)({"type": "host-event"})
+            )
+        finally:
+            open_server.close()
+
+        regular = Path(directory) / "not-a-socket"
+        regular.write_text("x", encoding="utf-8")
+        checks["socket_type"] = _raises(
+            lambda: SocketSender(str(regular))({"type": "host-event"})
+        )
+
     checks["invalid"] = all(
         (
             _raises(

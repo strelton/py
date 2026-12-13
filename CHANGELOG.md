@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.4.9] - 2026-12-13
+
+### Added
+
+- Supply-chain audit for duplicate distribution names, missing metadata,
+  typosquat candidates against a trusted name list and top-level site-packages
+  entries not owned by an installed distribution.
+- `audit_distributions` works on injected metadata; `scan_installed` reads
+  distribution metadata and optional directory entry names without reading file
+  contents.
+- Findings are bounded by `max_findings`, report truncation, and emit a
+  `supply_chain` event with names, versions and kinds only.
+- `supply-chain` drill covering normalisation, duplicate names, typosquat
+  detection, missing metadata, unowned entries, truncation and installed scan.
+- Compatibility re-export for `strelton.supply_chain`.
+
 ## [0.4.8] - 2026-12-13
 
 ### Added
@@ -204,6 +220,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.4.9]: https://github.com/strelton/py/releases/tag/v0.4.9
 [0.4.8]: https://github.com/strelton/py/releases/tag/v0.4.8
 [0.4.7]: https://github.com/strelton/py/releases/tag/v0.4.7
 [0.4.6]: https://github.com/strelton/py/releases/tag/v0.4.6

@@ -90,3 +90,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0072](../adr/0072-endpoint-cost.md) | Cost per endpoint method and assumptions | accepted | 2026-12-13 |
 | [0073](../adr/0073-ai-safety-evaluation-resilience.md) | AI safety, evaluation and resilience signals | accepted | 2026-12-13 |
 | [0074](../adr/0074-vector-stores-ml-runtime.md) | Vector stores and ML runtime facts | accepted | 2026-12-13 |
+| [0075](../adr/0075-supply-chain-checks.md) | Supply-chain metadata checks | accepted | 2026-12-13 |

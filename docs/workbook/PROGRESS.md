@@ -155,6 +155,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-112 | PW7 vector database spans with counts and latencies only (PCAP-A10) | done | `ai/vector_stores.py`, `tools/drills/vector_stores_drill.py`, `docs/adr/0074-vector-stores-ml-runtime.md` |
 | P-113 | PW7 PyTorch, TensorFlow and JAX runtime facts without heavy imports (PCAP-A14) | done | `ai/ml_runtime.py`, `tools/drills/ml_runtime_drill.py`, `docs/adr/0074-vector-stores-ml-runtime.md` |
 
+| P-114 | PW7 supply-chain metadata checks for duplicates, typosquats and unowned entries (PCAP-X08) | done | `ops/supply_chain.py`, `tools/drills/supply_chain_drill.py`, `docs/adr/0075-supply-chain-checks.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

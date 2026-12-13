@@ -21,9 +21,9 @@
     "drills_total": 108,
     "plan_items_total": 70
   },
-  "generated_at": "2026-12-13T18:56:46Z",
+  "generated_at": "2026-12-13T18:59:27Z",
   "implemented": {
-    "public_symbols": 560
+    "public_symbols": 567
   },
   "notes": [
     "Sentry baseline recorded in EVIDENCE/comparison/baseline/SENTRY.md (P-008 complete).",

@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/supply_chain_drill.py"
+  },
+  "details": "",
+  "drill_id": "supply-chain",
+  "duration_ms": 63.69797300430946,
+  "invariants": {
+    "event": true,
+    "findings": true,
+    "installed": true,
+    "invalid": true,
+    "normalise": true,
+    "truncated": true
+  },
+  "passed": true
+}

@@ -1,0 +1,27 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/consent_drill.py"
+  },
+  "details": "",
+  "drill_id": "consent",
+  "duration_ms": 718.5701000053086,
+  "invariants": {
+    "allowed": true,
+    "config": true,
+    "facade_purge": true,
+    "init": true,
+    "invalid": true,
+    "purge_event": true,
+    "purge_identifiers": true,
+    "region_default": true,
+    "region_strict": true,
+    "scope_denied": true,
+    "scope_inside": true,
+    "scope_outside": true,
+    "span_denied": true,
+    "transport_purge": true,
+    "withdraw": true,
+    "withdraw_all": true
+  },
+  "passed": true
+}

@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/diskqueue_drill.py"
+  },
+  "details": "",
+  "drill_id": "diskqueue",
+  "duration_ms": 68.5948520040256,
+  "invariants": {
+    "ack": true,
+    "bytes": true,
+    "encrypted": true,
+    "enqueue": true,
+    "full": true,
+    "invalid": true,
+    "order": true,
+    "purge": true,
+    "recover": true
+  },
+  "passed": true
+}

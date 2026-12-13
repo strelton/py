@@ -92,6 +92,7 @@ from .drills import (
     source_context,
     stack_capture,
     streaming,
+    supply_chain,
     tail_sampling,
     timers,
     tracing,
@@ -449,6 +450,11 @@ REGISTRY = {
         "ai-agents",
         "Agent runs, tools, retrievers and chains",
         ai_agents,
+    ),
+    "supply-chain": Drill(
+        "supply-chain",
+        "Duplicate distributions, typosquat candidates and unowned site entries",
+        supply_chain,
     ),
     "security-signals": Drill(
         "security-signals",

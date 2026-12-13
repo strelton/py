@@ -1,0 +1,25 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/reloader_drill.py"
+  },
+  "details": "",
+  "drill_id": "reloader",
+  "duration_ms": 189.17857899941737,
+  "invariants": {
+    "closed": true,
+    "django_child": true,
+    "django_noreload": true,
+    "django_parent": true,
+    "duplicate_detected": true,
+    "facade_child_init": true,
+    "facade_parent_skip": true,
+    "flask_child": true,
+    "flask_fd": true,
+    "flask_parent": true,
+    "none": true,
+    "uvicorn_child": true,
+    "uvicorn_no_reload": true,
+    "uvicorn_parent": true
+  },
+  "passed": true
+}

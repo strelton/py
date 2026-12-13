@@ -8,7 +8,6 @@ from typing import Any
 from ingest.simulator import IngestServer
 
 import strelton
-import strelton.logging_bridge as logging_bridge
 from strelton.breadcrumbs import (
     add_breadcrumb,
     clear_breadcrumbs,
@@ -19,6 +18,7 @@ from strelton.breadcrumbs import (
 )
 from strelton.environment import detect
 from strelton.logging_bridge import install_logging, uninstall_logging
+from strelton.observability import logging_bridge
 from strelton.redaction import Redactor
 
 KEY = "bra_test_" + "f" * 24

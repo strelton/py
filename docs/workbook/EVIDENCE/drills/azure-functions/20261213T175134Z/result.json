@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/azure_functions_drill.py"
+  },
+  "details": "",
+  "drill_id": "azure-functions",
+  "duration_ms": 182.60222699609585,
+  "invariants": {
+    "async": true,
+    "detect": true,
+    "errors": true,
+    "not_lambda": true,
+    "sync": true
+  },
+  "passed": true
+}

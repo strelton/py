@@ -7,30 +7,31 @@ import uuid
 from collections.abc import Callable, Iterable
 from typing import Any, Optional
 
-from . import __version__, telemetry
-from .breadcrumbs import add_breadcrumb as breadcrumb_add
-from .breadcrumbs import clear_breadcrumbs as breadcrumb_clear
-from .breadcrumbs import configure_breadcrumbs
-from .breadcrumbs import get_breadcrumbs as breadcrumb_snapshot
-from .config import Config, debug_logger
-from .consent import allows, default_for_region, set_default_consent
-from .consent import get_consent as consent_snapshot
-from .consent import set_consent as consent_set
-from .consent import withdraw_consent as consent_withdraw
-from .dedupe import Deduplicator, event_fingerprint
-from .filters import ErrorFilter
-from .hooks import Hooks, install_hooks
-from .hooks import capture_message as message_snapshot
-from .inventory import install_exit_hook
-from .logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
-from .process import process_identity
-from .redaction import Redactor
-from .reloader import detect_reloader
-from .remote_config import RemoteConfig
-from .safe_value import sanitize
-from .scopes import clear_identifiers, configure_global, merged
-from .stack import capture_exception as exception_snapshot
-from .transport import Priority, Transport, TransportConfig
+from . import __version__
+from .core import telemetry
+from .core.breadcrumbs import add_breadcrumb as breadcrumb_add
+from .core.breadcrumbs import clear_breadcrumbs as breadcrumb_clear
+from .core.breadcrumbs import configure_breadcrumbs
+from .core.breadcrumbs import get_breadcrumbs as breadcrumb_snapshot
+from .core.config import Config, debug_logger
+from .core.consent import allows, default_for_region, set_default_consent
+from .core.consent import get_consent as consent_snapshot
+from .core.consent import set_consent as consent_set
+from .core.consent import withdraw_consent as consent_withdraw
+from .core.dedupe import Deduplicator, event_fingerprint
+from .core.filters import ErrorFilter
+from .core.hooks import Hooks, install_hooks
+from .core.hooks import capture_message as message_snapshot
+from .core.redaction import Redactor
+from .core.safe_value import sanitize
+from .core.scopes import clear_identifiers, configure_global, merged
+from .core.stack import capture_exception as exception_snapshot
+from .observability.logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
+from .observability.transport import Priority, Transport, TransportConfig
+from .ops.inventory import install_exit_hook
+from .ops.remote_config import RemoteConfig
+from .runtime.process import process_identity
+from .runtime.reloader import detect_reloader
 
 _LOCK = threading.Lock()
 _state: Optional["_State"] = None
@@ -182,14 +183,14 @@ def init(
                 uninstall_logging(previous.breadcrumb_handler)
             previous.transport.close()
     logger.debug("strelton initialised")
-    from .tracing import configure_tracing, instrument_http, set_span_sink
+    from .observability.tracing import configure_tracing, instrument_http, set_span_sink
 
     configure_tracing(config.tracing_enabled, effective_traces)
     set_span_sink(lambda event: _deliver(state, event, Priority.DEFAULT))
     if config.tracing_enabled:
         instrument_http()
     with contextlib.suppress(Exception):
-        from .crashfiles import deliver_crash_files
+        from .runtime.crashfiles import deliver_crash_files
 
         deliver_crash_files()
     return True
@@ -294,7 +295,7 @@ def flush(timeout: Optional[float] = None) -> bool:
 
 def close(timeout: Optional[float] = None) -> None:
     global _state
-    from .tracing import configure_tracing, set_span_sink
+    from .observability.tracing import configure_tracing, set_span_sink
 
     set_span_sink(None)
     configure_tracing(False)
@@ -334,8 +335,8 @@ def apply_remote_config(remote: RemoteConfig) -> bool:
     state = _state
     if state is None or remote.expired():
         return False
-    from .breadcrumbs import configure_breadcrumbs
-    from .tracing import configure_tracing
+    from .core.breadcrumbs import configure_breadcrumbs
+    from .observability.tracing import configure_tracing
 
     state.remote = remote
     state.effective_sample_rate, state.effective_traces_sample_rate = _effective_rates(

@@ -82,3 +82,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0064](../adr/0064-profiler-and-platform-breadth.md) | Profiler breadth and platform integrations | accepted | 2026-12-13 |
 | [0065](../adr/0065-opt-in-capture.md) | Opt-in attachments and print capture | accepted | 2026-12-13 |
 | [0066](../adr/0066-operational-signals.md) | Streaming, SLO and operational health signals | accepted | 2026-12-13 |
+| [0067](../adr/0067-domain-packages.md) | Domain packages with compatibility re-exports | accepted | 2026-12-13 |

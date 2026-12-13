@@ -81,7 +81,7 @@ def _login(args: argparse.Namespace) -> dict[str, Any]:
         _config_dir() / "credentials.json",
         {"token": token, "kind": kind, "project": args.project},
     )
-    from .connection import key_fingerprint
+    from .core.connection import key_fingerprint
 
     return {
         "ok": True,
@@ -97,7 +97,7 @@ def _whoami(_args: argparse.Namespace) -> dict[str, Any]:
     token = credentials.get("token")
     if not isinstance(token, str) or not token:
         raise _CLIError("not logged in", "run strelton login --token ...")
-    from .connection import key_fingerprint
+    from .core.connection import key_fingerprint
 
     return {
         "ok": True,
@@ -109,7 +109,7 @@ def _whoami(_args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _init(args: argparse.Namespace) -> dict[str, Any]:
-    from .connection import parse_connection
+    from .core.connection import parse_connection
 
     dsn = args.dsn or os.environ.get("STRELTON_DSN", "")
     if not dsn:
@@ -127,7 +127,7 @@ def _init(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _doctor(_args: argparse.Namespace) -> dict[str, Any]:
-    from .doctor import run_doctor
+    from .ops.doctor import run_doctor
 
     return run_doctor(env=_environment())
 
@@ -245,20 +245,20 @@ def _exit_code(value: object) -> int:
 
 
 def _config_show(_args: argparse.Namespace) -> dict[str, Any]:
-    from .config import Config
+    from .core.config import Config
 
     config = Config.from_environment(_environment())
     return {"ok": True, "config": config.redacted()}
 
 
 def _manifest(_args: argparse.Namespace) -> dict[str, Any]:
-    from .manifest import data_manifest
+    from .core.manifest import data_manifest
 
     return {"ok": True, "manifest": data_manifest(env=_environment())}
 
 
 def _explain(args: argparse.Namespace) -> dict[str, Any]:
-    from .explain import event_url, explain_event, explain_text, fetch_event
+    from .ops.explain import event_url, explain_event, explain_text, fetch_event
 
     if args.remote:
         base = args.url or os.environ.get("STRELTON_API_URL", "")
@@ -306,7 +306,7 @@ def _explain(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _wizard(args: argparse.Namespace) -> dict[str, Any]:
-    from .wizard import WizardError, detect_project, plan_wizard, undo_last
+    from .ops.wizard import WizardError, detect_project, plan_wizard, undo_last
 
     try:
         if args.wizard_command == "detect":
@@ -343,11 +343,11 @@ def _wizard(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _deps_inventory(_args: argparse.Namespace) -> dict[str, Any]:
-    from .inventory import import_inventory
+    from .ops.inventory import import_inventory
 
     return {"ok": True, "inventory": import_inventory()}
 def _coldstart(args: argparse.Namespace) -> dict[str, Any]:
-    from .coldstart import analyze_importtime, capture_importtime
+    from .ops.coldstart import analyze_importtime, capture_importtime
 
     if args.capture_module:
         try:
@@ -363,13 +363,13 @@ def _coldstart(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _deps_audit(_args: argparse.Namespace) -> dict[str, Any]:
-    from .dependency_audit import dependency_report
+    from .ops.dependency_audit import dependency_report
 
     return dependency_report()
 
 
 def _sourcebundle(args: argparse.Namespace) -> dict[str, Any]:
-    from .source_context import create_source_bundle
+    from .ops.source_context import create_source_bundle
 
     result = create_source_bundle(
         [Path(item) for item in args.path],

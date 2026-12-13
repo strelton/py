@@ -103,3 +103,7 @@ Streaming and websocket spans live in `strelton.streaming`; SLO helpers in `stre
 AI token and cost budgets plus stream abort tracking live in `strelton.ai_budgets`. Provider feature flag adapters and flag change breadcrumbs live in `strelton.feature_flags`. Verify with the `ai-budgets` and `feature-flags` drills.
 
 Luigi, Kedro, Snakemake and dbt adapters plus dataset counts live in `strelton.orchestration`. Verify with the `orchestration` drill.
+
+Runtime modules are grouped by domain under `packages/strelton/src/strelton/`: `core`, `observability`, `runtime`, `integrations`, `ai` and `ops`. Put new code in the matching domain package. Compatibility shims for old top-level paths live in `packages/strelton/src/strelton/_compat/`; the package `__path__` includes it. Do not add logic there.
+
+Internal imports are absolute (`from strelton.observability.tracing import start_span`) except within one domain. Run `bash tools/verify.sh` and the full drill suite after any move.

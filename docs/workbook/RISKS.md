@@ -120,3 +120,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R115 | Disk walks can be slow or cross mount boundaries | med | low | Entry cap, no symlink following by default, errors counted, `truncated` flag | open |
 | R116 | SLO and alarm thresholds can be misread as cloud truth | med | med | Local window and counts, documented as estimates, cloud remains authoritative | open |
 | R117 | AI budget keys depend on caller-supplied hashes | med | med | Only hashed keys accepted, no raw ids stored, attribution namespace in key | open |
+| R118 | Compatibility shims drift from implementation exports | low | med | Shims are generated from each module's `__all__`; mypy checks every import; conformance rejects shim logic | open |

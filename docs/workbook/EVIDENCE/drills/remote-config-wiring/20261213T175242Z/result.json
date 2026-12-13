@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "/usr/local/bin/python3 /workspace/project/tools/drills/remote_config_wiring_drill.py"
+  },
+  "details": "",
+  "drill_id": "remote-config-wiring",
+  "duration_ms": 712.3054559997399,
+  "invariants": {
+    "ceiling": true,
+    "drop": true,
+    "init": true,
+    "reinit": true,
+    "resume": true
+  },
+  "passed": true
+}

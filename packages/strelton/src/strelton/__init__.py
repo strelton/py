@@ -1,7 +1,10 @@
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from pathlib import Path
 from typing import Any, Optional
 
 __version__ = "0.0.1"
+
+__path__.append(str(Path(__file__).with_name("_compat")))
 
 _LAZY = {
     "CheckInError": ("jobs", "CheckInError"),
@@ -87,7 +90,7 @@ def capture_check_in(
     status: str,
     **options: Any,
 ) -> Optional[str]:
-    from .jobs import capture_check_in as _capture_check_in
+    from .runtime.jobs import capture_check_in as _capture_check_in
 
     return _capture_check_in(check_in_id, status, **options)
 
@@ -97,13 +100,13 @@ def monitor(
     schedule: Optional[str] = None,
     environment: Optional[str] = None,
 ) -> Any:
-    from .jobs import monitor as _monitor
+    from .runtime.jobs import monitor as _monitor
 
     return _monitor(name, schedule, environment)
 
 
 def manifest() -> dict[str, Any]:
-    from .manifest import data_manifest
+    from .core.manifest import data_manifest
 
     return data_manifest()
 
@@ -113,7 +116,7 @@ def lambda_handler(
     *,
     flush_timeout: Optional[float] = 2.0,
 ) -> Any:
-    from .serverless import lambda_handler as _lambda_handler
+    from .integrations.serverless import lambda_handler as _lambda_handler
 
     return _lambda_handler(function, flush_timeout=flush_timeout)
 
@@ -123,7 +126,7 @@ def azure_function_handler(
     *,
     flush_timeout: Optional[float] = 2.0,
 ) -> Any:
-    from .serverless import azure_function_handler as _azure_function_handler
+    from .integrations.serverless import azure_function_handler as _azure_function_handler
 
     return _azure_function_handler(function, flush_timeout=flush_timeout)
 
@@ -133,7 +136,7 @@ def capture_log(
     level: str = "info",
     **kwargs: Any,
 ) -> Optional[str]:
-    from .logs import capture_log as _capture_log
+    from .observability.logs import capture_log as _capture_log
 
     return _capture_log(message, level, **kwargs)
 
@@ -143,7 +146,7 @@ def capture_session(
     status: str,
     **kwargs: Any,
 ) -> Optional[str]:
-    from .sessions import capture_session as _capture_session
+    from .observability.sessions import capture_session as _capture_session
 
     return _capture_session(name, status, **kwargs)
 
@@ -152,7 +155,7 @@ def request_session(
     name: str,
     **kwargs: Any,
 ) -> Any:
-    from .sessions import request_session as _request_session
+    from .observability.sessions import request_session as _request_session
 
     return _request_session(name, **kwargs)
 
@@ -161,7 +164,7 @@ def process_session(
     name: str,
     **kwargs: Any,
 ) -> Any:
-    from .sessions import process_session as _process_session
+    from .observability.sessions import process_session as _process_session
 
     return _process_session(name, **kwargs)
 
@@ -261,13 +264,13 @@ def is_initialized() -> bool:
 
 
 def instrument_http() -> list[str]:
-    from .tracing import instrument_http as _instrument_http
+    from .observability.tracing import instrument_http as _instrument_http
 
     return _instrument_http()
 
 
 def redact(value: Any, policy: Optional[Any] = None) -> Any:
-    from .redaction import redact as _redact
+    from .core.redaction import redact as _redact
 
     return _redact(value, policy)
 
@@ -279,7 +282,7 @@ def start_span(
     links: Optional[Sequence[Mapping[str, Any]]] = None,
     sampled: Optional[bool] = None,
 ) -> Any:
-    from .tracing import start_span as _start_span
+    from .observability.tracing import start_span as _start_span
 
     return _start_span(
         name,
@@ -298,7 +301,7 @@ def start_transaction(
     trace_context: Optional[Any] = None,
     sampled: Optional[bool] = None,
 ) -> Any:
-    from .tracing import start_transaction as _start_transaction
+    from .observability.tracing import start_transaction as _start_transaction
 
     return _start_transaction(
         name,
@@ -311,7 +314,7 @@ def start_transaction(
 
 
 def continue_trace(headers: Mapping[str, Any]) -> Any:
-    from .tracing import continue_trace as _continue_trace
+    from .observability.tracing import continue_trace as _continue_trace
 
     return _continue_trace(headers)
 
@@ -320,7 +323,7 @@ def trace(
     name: Optional[str] = None,
     op: str = "function",
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    from .tracing import trace as _trace
+    from .observability.tracing import trace as _trace
 
     return _trace(name, op)
 

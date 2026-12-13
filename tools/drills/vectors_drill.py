@@ -2,8 +2,8 @@ import json
 from pathlib import Path
 
 from strelton.dedupe import event_fingerprint
+from strelton.observability.tracing import _sample, configure_tracing
 from strelton.redaction import redact
-from strelton.tracing import _sample, configure_tracing
 
 VECTORS = Path(__file__).resolve().parents[2] / "vectors" / "conformance.json"
 

@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/breadcrumbs_drill.py"
+  },
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/breadcrumbs_drill.py\", line 200, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"/workspace/project/tools/drills/breadcrumbs_drill.py\", line 63, in main\n    logging_bridge._LOCAL.active = True\n    ^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'strelton.logging_bridge' has no attribute '_LOCAL'",
+  "drill_id": "breadcrumbs",
+  "duration_ms": 99.9832880042959,
+  "invariants": {},
+  "passed": false
+}

@@ -128,6 +128,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-095 | Token and cost budgets with per-user attribution and stream abort tracking (PCAP-A07, A08) | done | `packages/strelton/src/strelton/ai_budgets.py`, `tools/drills/ai_budgets_drill.py` |
 | P-096 | Luigi, Kedro, Snakemake and dbt adapters plus dataset counts (PCAP-J05, J07) | done | `packages/strelton/src/strelton/orchestration.py`, `tools/drills/orchestration_drill.py` |
 
+| P-097 | Domain package layout with compatibility re-exports (P-001, P-003) | done | `packages/strelton/src/strelton/{core,observability,runtime,integrations,ai,ops}`, `docs/adr/0067-domain-packages.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

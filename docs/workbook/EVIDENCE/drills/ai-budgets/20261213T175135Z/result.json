@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/ai_budgets_drill.py"
+  },
+  "details": "",
+  "drill_id": "ai-budgets",
+  "duration_ms": 172.18808499455918,
+  "invariants": {
+    "abort": true,
+    "alert": true,
+    "alert_once": true,
+    "async": true,
+    "async_ok": true,
+    "attribution": true,
+    "exceeded": true,
+    "isolated": true,
+    "manual_abort": true,
+    "snapshot": true,
+    "stream": true,
+    "stream_ok": true,
+    "tenant": true
+  },
+  "passed": true
+}

@@ -24,7 +24,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-006 | Drill-kit (runner, evidence writer, venv sandboxes, canary, probes) | done | `tools/drillkit/`, `EVIDENCE/drills/hello/` |
 | P-007 | Fault ingest simulator + Python adapter | done | `tools/ingest/`, `tools/drillkit/ingest.py`, `EVIDENCE/baseline/INGEST-SIM.md` |
 | P-008 | Build Sentry Python packages for baseline | blocked | Sentry clone absent |
-| P-009 | Scorecard generator + capability counter | todo | |
+| P-009 | Scorecard generator + capability counter | done | `tools/scorecard.py`, `docs/workbook/SCORECARD.md`, `EVIDENCE/scorecard/scorecard.json` |
 | P-010 | Cloud requests in `CLOUD-REQUESTS.md`; align key model | in_progress | `CLOUD-REQUESTS.md` |
 | P-011 | Shared conformance vector pack wired into a drill | blocked | vector pack absent |
 | P-012 | Trusted publishing config + release dry run; PyPI name list | todo | |

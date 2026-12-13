@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.4.8] - 2026-12-13
+
+### Added
+
+- Vector-store spans and call summaries for pgvector, Qdrant, Weaviate,
+  Pinecone, Chroma and FAISS. Records store, operation, duration, result count,
+  status and error type only; no vectors, ids or query content.
+- `instrument_vector_call` decorator and `vector_store_span` context manager,
+  with synchronous and asynchronous support.
+- ML runtime facts for PyTorch, TensorFlow and JAX without importing them.
+  Records device count, CUDA availability, compilation and recompilation
+  counts, DataLoader workers and starvation, OOM counts and last memory summary.
+- `vector-stores` and `ml-runtime` drills.
+- Compatibility re-exports for `strelton.vector_stores` and
+  `strelton.ml_runtime`.
+
 ## [0.4.7] - 2026-12-13
 
 ### Added
@@ -188,6 +204,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.4.8]: https://github.com/strelton/py/releases/tag/v0.4.8
 [0.4.7]: https://github.com/strelton/py/releases/tag/v0.4.7
 [0.4.6]: https://github.com/strelton/py/releases/tag/v0.4.6
 [0.4.5]: https://github.com/strelton/py/releases/tag/v0.4.5

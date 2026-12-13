@@ -128,3 +128,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R123 | Tuning playbook applies a harmful change without approval or rollback | high | low | Typed action allowlist, headroom and canary ceilings, named reviewer, automatic undo on regression, receipts | open |
 | R124 | Endpoint cost aggregation leaks identifiers or overstates money | med | low | Query and fragment stripping, identifier placeholders, cardinality bound, explicit price and assumptions, known-input drill | open |
 | R125 | Prompt signal counting retains prompt text or evaluation data grows unbounded | high | low | Local phrase matching only, count-only events, bounded evaluation deque and resilience attempts, leak check in drill | open |
+| R126 | Vector payloads or ML tensors leak through telemetry | high | low | Count-only vector spans, content-free events, import-free runtime detection, byte summaries for OOM, leak checks in drills | open |

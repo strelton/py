@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.4.7"
+CORE_VERSION = "0.4.8"
 
 
 def _json_drill(
@@ -447,3 +447,11 @@ def endpoint_cost() -> DrillResult:
 
 def ai_signals() -> DrillResult:
     return _json_drill("ai-signals", "ai_signals_drill.py")
+
+
+def vector_stores() -> DrillResult:
+    return _json_drill("vector-stores", "vector_stores_drill.py")
+
+
+def ml_runtime() -> DrillResult:
+    return _json_drill("ml-runtime", "ml_runtime_drill.py")

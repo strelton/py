@@ -152,6 +152,9 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-110 | PW7 evaluation hooks linking feedback to call ids (PCAP-A09) | done | `ai/evaluations.py`, `tools/drills/ai_signals_drill.py`, `docs/adr/0073-ai-safety-evaluation-resilience.md` |
 | P-111 | PW7 model fallback, retry and rate-limit visibility (PCAP-A11) | done | `ai/model_resilience.py`, `tools/drills/ai_signals_drill.py`, `docs/adr/0073-ai-safety-evaluation-resilience.md` |
 
+| P-112 | PW7 vector database spans with counts and latencies only (PCAP-A10) | done | `ai/vector_stores.py`, `tools/drills/vector_stores_drill.py`, `docs/adr/0074-vector-stores-ml-runtime.md` |
+| P-113 | PW7 PyTorch, TensorFlow and JAX runtime facts without heavy imports (PCAP-A14) | done | `ai/ml_runtime.py`, `tools/drills/ml_runtime_drill.py`, `docs/adr/0074-vector-stores-ml-runtime.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

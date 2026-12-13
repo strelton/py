@@ -60,6 +60,7 @@ from .drills import (
     mcp,
     memory,
     metrics,
+    ml_runtime,
     model_serving,
     n_plus_one,
     notebooks,
@@ -95,6 +96,7 @@ from .drills import (
     timers,
     tracing,
     transport,
+    vector_stores,
     vectors,
     verification,
     web,
@@ -567,6 +569,16 @@ REGISTRY = {
         "model-serving",
         "vLLM, Triton, TorchServe, BentoML, Ray Serve and TGI health",
         model_serving,
+    ),
+    "vector-stores": Drill(
+        "vector-stores",
+        "Vector store call counts and latencies without vectors or ids",
+        vector_stores,
+    ),
+    "ml-runtime": Drill(
+        "ml-runtime",
+        "PyTorch, TensorFlow and JAX runtime facts without importing them",
+        ml_runtime,
     ),
     "batch": Drill(
         "batch",

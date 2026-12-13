@@ -1,0 +1,34 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/local_server_drill.py"
+  },
+  "details": "",
+  "drill_id": "local-server",
+  "duration_ms": 624.3068149997271,
+  "invariants": {
+    "clear": true,
+    "detail": true,
+    "explain": true,
+    "fault": true,
+    "fault_set": true,
+    "finding_ingest": true,
+    "findings": true,
+    "forbidden": true,
+    "health": true,
+    "html": true,
+    "html_forbidden": true,
+    "ingest": true,
+    "jobs": true,
+    "list": true,
+    "logs": true,
+    "loopback": true,
+    "metrics": true,
+    "performance": true,
+    "replay": true,
+    "strict": true,
+    "token": true,
+    "traces": true,
+    "validate": true
+  },
+  "passed": true
+}

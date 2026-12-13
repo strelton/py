@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/vector_stores_drill.py"
+  },
+  "details": "",
+  "drill_id": "vector-stores",
+  "duration_ms": 184.64125800528564,
+  "invariants": {
+    "bounded": true,
+    "counts": true,
+    "decorator": true,
+    "detect": true,
+    "invalid": true,
+    "privacy": true,
+    "reset": true
+  },
+  "passed": true
+}

@@ -48,6 +48,8 @@ Queue spans live in `strelton.queues`: publish/consume propagation, RQ/Dramatiq/
 
 Locals and source context are opt-in in `strelton.source_context`; `strelton sourcebundle` creates tenant-secret ZIPs. Verify with the `source-context` drill.
 
+`strelton doctor` and `strelton manifest` are backed by `doctor.py` and `manifest.py`. Verify with the `doctor-manifest` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

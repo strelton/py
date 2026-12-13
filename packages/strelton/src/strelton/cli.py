@@ -127,36 +127,9 @@ def _init(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _doctor(_args: argparse.Namespace) -> dict[str, Any]:
-    import platform
+    from .doctor import run_doctor
 
-    import strelton
-
-    checks: dict[str, Any] = {
-        "python": platform.python_version(),
-        "sdk_version": strelton.__version__,
-        "import_gate": "strelton.transport" not in sys.modules,
-    }
-    try:
-        from .config import Config
-
-        config = Config.from_environment(_environment())
-        checks["config"] = config.redacted()
-        checks["dsn_present"] = config.connection is not None
-        checks["key_kind"] = (
-            config.connection.kind.value if config.connection is not None else None
-        )
-        if config.queue_dir:
-            queue = Path(config.queue_dir)
-            queue.mkdir(parents=True, exist_ok=True)
-            checks["queue_dir_writable"] = os.access(queue, os.W_OK)
-    except Exception as exc:
-        checks["config_error"] = type(exc).__name__
-    ok = (
-        checks.get("import_gate") is True
-        and checks.get("dsn_present") is True
-        and "config_error" not in checks
-    )
-    return {"ok": ok, "checks": checks}
+    return run_doctor(env=_environment())
 
 
 def _send_event(args: argparse.Namespace) -> dict[str, Any]:
@@ -278,6 +251,12 @@ def _config_show(_args: argparse.Namespace) -> dict[str, Any]:
     return {"ok": True, "config": config.redacted()}
 
 
+def _manifest(_args: argparse.Namespace) -> dict[str, Any]:
+    from .manifest import data_manifest
+
+    return {"ok": True, "manifest": data_manifest(env=_environment())}
+
+
 def _sourcebundle(args: argparse.Namespace) -> dict[str, Any]:
     from .source_context import create_source_bundle
 
@@ -345,6 +324,8 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _config_show(args)
     if args.command == "sourcebundle":
         return _sourcebundle(args)
+    if args.command == "manifest":
+        return _manifest(args)
     raise _CLIError("unknown command", "run strelton --help")
 
 
@@ -392,6 +373,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     config_parser = subparsers.add_parser("config")
     config_sub = config_parser.add_subparsers(dest="config_command", required=True)
     config_sub.add_parser("show")
+    subparsers.add_parser("manifest")
     sourcebundle = subparsers.add_parser("sourcebundle")
     sourcebundle.add_argument("--path", action="append", required=True)
     sourcebundle.add_argument("--output", default="strelton-sourcebundle.zip")

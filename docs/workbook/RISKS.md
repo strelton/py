@@ -80,3 +80,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R75 | Queue adapters are proxies and can be bypassed by original client references | med | low | Documented; spans only cover calls through the proxy | open |
 | R76 | Opt-in locals and source context increase privacy exposure | high | med | Off by default; allowlist, safe values, redaction and caps; documented | open |
 | R77 | Source bundle upload endpoint is unproven | med | med | Upload implemented with token guard; owner must verify against staging | open |
+| R78 | Doctor network, TLS and clock probes are not measured | med | med | Reported as `not_measured`; no false green claim | open |
+| R79 | Data manifest is static and may drift from runtime behaviour | med | low | Capability list reviewed with drills; regenerate on changes | open |

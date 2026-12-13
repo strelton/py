@@ -56,3 +56,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0031](../adr/0031-concurrency-free-threaded.md) | Concurrency and free-threaded interpreter support | accepted | 2026-12-13 |
 | [0032](../adr/0032-queues.md) | Queue spans and trace continuation | accepted | 2026-12-13 |
 | [0033](../adr/0033-locals-source-context.md) | Opt-in locals, source context and source bundles | accepted | 2026-12-13 |
+| [0034](../adr/0034-doctor-manifest.md) | Full doctor and data manifest | accepted | 2026-12-13 |

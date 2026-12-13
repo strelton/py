@@ -82,6 +82,12 @@ def monitor(
     return _monitor(name, schedule, environment)
 
 
+def manifest() -> dict[str, Any]:
+    from .manifest import data_manifest
+
+    return data_manifest()
+
+
 def lambda_handler(
     function: Optional[Callable[..., Any]] = None,
     *,
@@ -334,6 +340,7 @@ __all__ = [
     "is_initialized",
     "isolation",
     "lambda_handler",
+    "manifest",
     "merged",
     "monitor",
     "process_session",

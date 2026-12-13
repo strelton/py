@@ -11,6 +11,7 @@ from .drills import (
     consent,
     crashfiles,
     db,
+    doctor_manifest,
     ed25519,
     exception_groups,
     exception_hooks,
@@ -121,6 +122,11 @@ REGISTRY = {
         "db",
         "Database spans, sanitised statements and client adapters",
         db,
+    ),
+    "doctor-manifest": Drill(
+        "doctor-manifest",
+        "Full doctor checks and generated data manifest",
+        doctor_manifest,
     ),
     "concurrency": Drill(
         "concurrency",

@@ -28,3 +28,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R22 | The raw key remains reachable through `Connection.key` | med | med | Only transport consumes it; redacted repr and `redacted()`; safe-value denylist; review | open |
 | R23 | Request paths may contain identifiers or secrets | med | med | Capture path only, never query, headers or body; redaction in P-014 | open |
 | R24 | Middleware ordering with host frameworks changes behaviour | low | med | Framework-neutral wrapper, document placement, adapters in P-038 | open |
+| R25 | Process-wide facade state means nested init replaces prior configuration | med | med | Locked swap, close previous state, document one init per process | open |
+| R26 | Lazy attributes are cached and can hide later monkeypatching | low | low | Cache intentionally; drills run in fresh interpreters | open |

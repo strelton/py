@@ -1,0 +1,199 @@
+import contextlib
+import os
+import threading
+import time
+import uuid
+from collections.abc import Callable
+from typing import Any, Optional
+
+from . import __version__
+from .config import Config, debug_logger
+from .hooks import Hooks, install_hooks
+from .hooks import capture_message as message_snapshot
+from .process import process_identity
+from .safe_value import sanitize
+from .scopes import configure_global, merged
+from .stack import capture_exception as exception_snapshot
+from .transport import Priority, Transport, TransportConfig
+
+_LOCK = threading.Lock()
+_state: Optional["_State"] = None
+
+
+class _State:
+    def __init__(
+        self,
+        config: Config,
+        transport: Transport,
+        hooks: Hooks,
+        handler: Optional[Callable[[dict[str, Any]], None]],
+    ) -> None:
+        self.config = config
+        self.transport = transport
+        self.hooks = hooks
+        self.handler = handler
+
+
+def init(
+    dsn: Optional[str] = None,
+    *,
+    environment: Optional[str] = None,
+    release: Optional[str] = None,
+    debug: Optional[bool] = None,
+    dry_run: Optional[bool] = None,
+    sample_rate: Optional[float] = None,
+    mode: Optional[str] = None,
+    handler: Optional[Callable[[dict[str, Any]], None]] = None,
+) -> bool:
+    env = dict(os.environ)
+    if dsn is not None:
+        env["STRELTON_DSN"] = dsn
+    if environment is not None:
+        env["STRELTON_ENVIRONMENT"] = environment
+    if release is not None:
+        env["STRELTON_RELEASE"] = release
+    if debug is not None:
+        env["STRELTON_DEBUG"] = "1" if debug else "0"
+    if dry_run is not None:
+        env["STRELTON_DRY_RUN"] = "1" if dry_run else "0"
+    if sample_rate is not None:
+        env["STRELTON_SAMPLE_RATE"] = str(sample_rate)
+    config = Config.from_environment(env)
+    if not config.enabled or config.connection is None:
+        return False
+    connection = config.connection
+    selected = mode or config.process_model
+    if config.dry_run:
+        selected = "dry_run"
+    elif selected not in {"inline", "thread", "at_exit", "dry_run"}:
+        selected = "thread"
+    transport = Transport(
+        TransportConfig(endpoint=connection.envelope_url, mode=selected)
+    )
+    logger = debug_logger(config)
+
+    def sink(event: dict[str, Any]) -> None:
+        state = _state
+        if state is not None:
+            _deliver(state, event, _priority(event))
+
+    hooks = install_hooks(sink)
+    state = _State(config, transport, hooks, handler)
+    global _state
+    with _LOCK:
+        previous = _state
+        _state = state
+        if previous is not None:
+            previous.hooks.uninstall()
+            previous.transport.close()
+    logger.debug("strelton initialised")
+    return True
+
+
+def capture_exception(exc: BaseException, **extra: Any) -> Optional[str]:
+    state = _state
+    if state is None:
+        return None
+    event = exception_snapshot(exc)
+    event["event_type"] = "exception"
+    event.update(extra)
+    enriched = _deliver(state, event, Priority.ERROR)
+    return str(enriched["event_id"])
+
+
+def capture_message(
+    message: str,
+    severity: str = "error",
+    **extra: Any,
+) -> Optional[str]:
+    state = _state
+    if state is None:
+        return None
+    event = message_snapshot(message, severity)
+    event["event_type"] = "message"
+    event.update(extra)
+    enriched = _deliver(state, event, _priority(event))
+    return str(enriched["event_id"])
+
+
+def configure_scope(**values: Any) -> None:
+    configure_global(values)
+
+
+def flush(timeout: Optional[float] = None) -> bool:
+    state = _state
+    if state is None:
+        return True
+    return state.transport.flush(timeout)
+
+
+def close(timeout: Optional[float] = None) -> None:
+    global _state
+    with _LOCK:
+        state = _state
+        _state = None
+        if state is not None:
+            state.hooks.uninstall()
+            state.transport.close(timeout)
+
+
+def is_initialized() -> bool:
+    return _state is not None
+
+
+def _deliver(
+    state: "_State",
+    event: dict[str, Any],
+    priority: Priority,
+) -> dict[str, Any]:
+    enriched = _enrich(event)
+    if state.handler is not None:
+        with contextlib.suppress(Exception):
+            state.handler(enriched)
+    state.transport.send(enriched, priority)
+    return enriched
+
+
+def _enrich(event: dict[str, Any]) -> dict[str, Any]:
+    enriched = dict(event)
+    if "frames" in event and "suppressed_context" in event:
+        enriched.setdefault("event_type", "exception")
+    elif event.get("type") == "message":
+        enriched.setdefault("event_type", "message")
+    enriched.setdefault("event_id", uuid.uuid4().hex)
+    enriched.setdefault("timestamp", time.time())
+    enriched["sdk"] = {"name": "strelton-python", "version": __version__}
+    enriched["scope"] = sanitize(merged())
+    state = _state
+    if state is not None:
+        enriched["environment"] = state.config.environment
+        enriched["release"] = state.config.release
+    identity = process_identity()
+    enriched["process"] = {
+        "pid": identity.pid,
+        "process_id": identity.process_id,
+        "model": identity.model,
+    }
+    return enriched
+
+
+def _priority(event: dict[str, Any]) -> Priority:
+    if event.get("event_type") == "exception" or (
+        "frames" in event and "suppressed_context" in event
+    ):
+        return Priority.ERROR
+    severity = event.get("severity")
+    if isinstance(severity, str) and severity in {"error", "fatal", "critical"}:
+        return Priority.ERROR
+    return Priority.DEFAULT
+
+
+__all__ = [
+    "capture_exception",
+    "capture_message",
+    "close",
+    "configure_scope",
+    "flush",
+    "init",
+    "is_initialized",
+]

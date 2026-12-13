@@ -122,3 +122,7 @@ def config() -> DrillResult:
 
 def web() -> DrillResult:
     return _json_drill("web", "web_drill.py")
+
+
+def facade() -> DrillResult:
+    return _json_drill("facade", "facade_drill.py")

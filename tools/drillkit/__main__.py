@@ -6,6 +6,7 @@ from .drills import (
     config,
     connection,
     exception_hooks,
+    facade,
     hello,
     ingest_fault_500,
     ingest_roundtrip,
@@ -75,6 +76,11 @@ REGISTRY = {
         "web",
         "WSGI and ASGI request isolation, status capture and untouched bodies",
         web,
+    ),
+    "facade": Drill(
+        "facade",
+        "Lazy public API, init, capture, scope, flush, close and the import gate",
+        facade,
     ),
 }
 

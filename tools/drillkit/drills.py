@@ -180,3 +180,5 @@ def sessions() -> DrillResult:
     return _json_drill("sessions", "sessions_drill.py")
 def crashfiles() -> DrillResult:
     return _json_drill("crashfiles", "crashfiles_drill.py")
+def db() -> DrillResult:
+    return _json_drill("db", "db_drill.py")

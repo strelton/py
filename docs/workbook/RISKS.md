@@ -72,3 +72,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R67 | Concurrent process sessions with the same marker name overwrite state | med | low | Unique process names required; marker format includes pid | open |
 | R68 | Crash directory may be world-writable or owned by another user | high | low | Directory permission and ownership checks; delivery is skipped on failure | open |
 | R69 | Crash files contain local frame paths | med | low | Raw text is bounded and redacted in delivery; no locals are written | open |
+| R70 | SQL sanitiser is heuristic and can miss unusual dialect literals | high | med | Parameters are never captured; bounded output; dedicated sanitisation drill | open |
+| R71 | SQLAlchemy and Django integrations are opt-in and need framework hooks | med | low | Explicit adapters and documented installation; sqlite and generic DB-API paths drilled | open |

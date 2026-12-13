@@ -55,6 +55,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-045 | Metrics, mergeable exponential histograms, cardinality guard, exemplars and timers | done | `packages/strelton/src/strelton/metrics.py`, `tools/drills/metrics_drill.py`, `EVIDENCE/baseline/METRICS.md` |
 | P-047 | Sessions, process crash markers, sampling and release health inputs | done | `packages/strelton/src/strelton/sessions.py`, `tools/drills/sessions_drill.py`, `EVIDENCE/baseline/SESSIONS.md` |
 | P-052 | faulthandler crash files, watchdog dumps and exit classification | done | `packages/strelton/src/strelton/crashfiles.py`, `tools/drills/crashfiles_drill.py`, `EVIDENCE/baseline/CRASHFILES.md` |
+| P-048 | Database spans, sanitised statements and client adapters | done | `packages/strelton/src/strelton/db.py`, `tools/drills/db_drill.py`, `EVIDENCE/baseline/DB.md` |
 
 ## Checkpoints
 

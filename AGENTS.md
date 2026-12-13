@@ -40,6 +40,8 @@ Sessions live in `strelton.sessions`: request and process modes, stale-marker cr
 
 Crash files live in `strelton.crashfiles`: faulthandler enablement, bounded crash-file parsing and delivery, watchdog dumps and exit classification. Verify with the `crashfiles` drill.
 
+Database spans live in `strelton.db`: sanitised statements, fingerprints, DB-API/asyncpg/SQLAlchemy/Django/pymongo/redis adapters. Verify with the `db` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

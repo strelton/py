@@ -103,3 +103,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R98 | Feature flags have no remote provider or exposure events | med | low | Definitions are local; add a provider later | open |
 | R99 | Pool sampling is caller-driven | med | low | Integrate with pool events before relying on it | open |
 | R100 | Thread loop sampler measures its own heartbeat | med | low | Call beat from the real loop for accurate data | open |
+| R101 | Request CPU is process-wide | med | low | Do not attribute CPU to one request under concurrency | open |
+| R102 | Memory OOM prediction ignores cgroup limits | med | med | Pass the container limit to the monitor | open |
+| R103 | OTel bridge has no exporter SDK or retries | low | low | Callers adapt mappings and retry failures | open |
+| R104 | Host agent transport has no socket, auth or acknowledgement | med | med | Supply a sender that handles transport security and retries | open |

@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from .drills import (
+    accounting,
     breadcrumbs,
     cli,
     coldstart,
@@ -25,6 +26,7 @@ from .drills import (
     frameworks,
     health,
     hello,
+    hostagent,
     impact,
     ingest_fault_500,
     ingest_roundtrip,
@@ -32,8 +34,10 @@ from .drills import (
     local_server,
     logs,
     loopwatch,
+    memory,
     metrics,
     n_plus_one,
+    otel_bridge,
     pools,
     process_model,
     queues,
@@ -56,7 +60,17 @@ from .evidence import EvidenceStore
 from .runner import Drill, run_drill
 
 REGISTRY = {
+    "accounting": Drill(
+        "accounting",
+        "Per-request CPU, wall time and allocation accounting",
+        accounting,
+    ),
     "hello": Drill("hello", "Import the core package and print its version", hello),
+    "hostagent": Drill(
+        "hostagent",
+        "Host identity, correlation blocks, deploy ids and local transport",
+        hostagent,
+    ),
     "ingest-roundtrip": Drill(
         "ingest-roundtrip",
         "Send one JSON event to the local ingest simulator and verify it is recorded",
@@ -137,6 +151,11 @@ REGISTRY = {
         "Counters, gauges, sets, mergeable histograms and timers",
         metrics,
     ),
+    "memory": Drill(
+        "memory",
+        "RSS growth, OOM prediction and health snapshots",
+        memory,
+    ),
     "sessions": Drill(
         "sessions",
         "Request and process sessions, crash markers, sampling and consent",
@@ -171,6 +190,11 @@ REGISTRY = {
         "n-plus-one",
         "Repeated database statement detection and slow span enrichment",
         n_plus_one,
+    ),
+    "otel-bridge": Drill(
+        "otel-bridge",
+        "Convert Strelton spans into OpenTelemetry-shaped payloads",
+        otel_bridge,
     ),
     "pools": Drill(
         "pools",

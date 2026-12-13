@@ -71,3 +71,7 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0046](../adr/0046-feature-flags.md) | Feature flags | accepted | 2026-12-13 |
 | [0047](../adr/0047-pools.md) | Pool saturation observations | accepted | 2026-12-13 |
 | [0048](../adr/0048-loopwatch.md) | Event-loop stall sampling | accepted | 2026-12-13 |
+| [0049](../adr/0049-accounting.md) | Per-request CPU and allocation accounting | accepted | 2026-12-13 |
+| [0050](../adr/0050-memory.md) | Memory growth and OOM prediction | accepted | 2026-12-13 |
+| [0051](../adr/0051-otel-bridge.md) | OpenTelemetry bridge | accepted | 2026-12-13 |
+| [0052](../adr/0052-hostagent.md) | Host agent link | accepted | 2026-12-13 |

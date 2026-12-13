@@ -172,6 +172,14 @@ def ed25519() -> DrillResult:
     return _json_drill("ed25519", "ed25519_drill.py")
 
 
+def accounting() -> DrillResult:
+    return _json_drill("accounting", "accounting_drill.py")
+
+
+def hostagent() -> DrillResult:
+    return _json_drill("hostagent", "hostagent_drill.py")
+
+
 def breadcrumbs() -> DrillResult:
     return _json_drill("breadcrumbs", "breadcrumbs_drill.py")
 
@@ -192,6 +200,8 @@ def loopwatch() -> DrillResult:
     return _json_drill("loopwatch", "loopwatch_drill.py")
 def metrics() -> DrillResult:
     return _json_drill("metrics", "metrics_drill.py")
+def memory() -> DrillResult:
+    return _json_drill("memory", "memory_drill.py")
 def sessions() -> DrillResult:
     return _json_drill("sessions", "sessions_drill.py")
 def crashfiles() -> DrillResult:
@@ -206,6 +216,8 @@ def doctor_manifest() -> DrillResult:
     return _json_drill("doctor-manifest", "doctor_manifest_drill.py")
 def n_plus_one() -> DrillResult:
     return _json_drill("n-plus-one", "n_plus_one_drill.py")
+def otel_bridge() -> DrillResult:
+    return _json_drill("otel-bridge", "otel_bridge_drill.py")
 def pools() -> DrillResult:
     return _json_drill("pools", "pools_drill.py")
 def explain_inventory() -> DrillResult:

@@ -68,6 +68,10 @@ Impact hashing lives in `strelton.impact` (`impact` drill). Dependency and confi
 
 Disk spooling lives in `strelton.diskqueue` (`diskqueue` drill). Feature flags live in `strelton.feature_flags` (`feature-flags` drill). Pool observations live in `strelton.pools` (`pools` drill). Loop stall sampling lives in `strelton.loopwatch` (`loopwatch` drill).
 
+Request accounting lives in `strelton.accounting` (`accounting` drill). Memory growth and OOM prediction live in `strelton.memory` (`memory` drill). The OpenTelemetry bridge lives in `strelton.otel_bridge` (`otel-bridge` drill).
+
+Host agent identity, correlation and deploy envelopes live in `strelton.hostagent` (`hostagent` drill).
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

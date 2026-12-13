@@ -21,9 +21,9 @@
     "drills_total": 108,
     "plan_items_total": 70
   },
-  "generated_at": "2026-12-13T15:33:00Z",
+  "generated_at": "2026-12-13T15:39:31Z",
   "implemented": {
-    "public_symbols": 319
+    "public_symbols": 335
   },
   "notes": [
     "Sentry baseline unavailable: the Sentry Python clone is absent (P-008 blocked).",

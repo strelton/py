@@ -75,6 +75,10 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-066 | Feature flags and OpenFeature-style resolution | partial | `packages/strelton/src/strelton/feature_flags.py`, `tools/drills/feature_flags_drill.py`, `EVIDENCE/baseline/FEATURE_FLAGS.md`; no remote provider |
 | P-068 | Pool saturation signals | partial | `packages/strelton/src/strelton/pools.py`, `tools/drills/pools_drill.py`, `EVIDENCE/baseline/POOLS.md`; caller-driven sampling |
 | P-062 | Loop stall sampler | partial | `packages/strelton/src/strelton/loopwatch.py`, `tools/drills/loopwatch_drill.py`, `EVIDENCE/baseline/LOOPWATCH.md`; no asyncio instrumentation |
+| P-061 | Per-request CPU and allocation accounting | done | `packages/strelton/src/strelton/accounting.py`, `tools/drills/accounting_drill.py`, `EVIDENCE/baseline/ACCOUNTING.md` |
+| P-063 | Memory growth, OOM prediction and health snapshots | partial | `packages/strelton/src/strelton/memory.py`, `tools/drills/memory_drill.py`, `EVIDENCE/baseline/MEMORY.md`; no cgroup limit detection |
+| P-065 | OpenTelemetry bridge | partial | `packages/strelton/src/strelton/otel_bridge.py`, `tools/drills/otel_bridge_drill.py`, `EVIDENCE/baseline/OTEL_BRIDGE.md`; mapping only, no OTel dependency |
+| P-059 | Host agent link: identity, correlation and deploy ids | partial | `packages/strelton/src/strelton/hostagent.py`, `tools/drills/hostagent_drill.py`, `EVIDENCE/baseline/HOSTAGENT.md`; sender callback, no socket |
 
 ## Checkpoints
 

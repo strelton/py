@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/dependency_audit_drill.py"
+  },
+  "details": "",
+  "drill_id": "dependency-audit",
+  "duration_ms": 77.83646999450866,
+  "invariants": {
+    "cli": true,
+    "config": true,
+    "config_clean": true,
+    "packages": true,
+    "python_approaching": true,
+    "python_eol": true,
+    "python_supported": true,
+    "report": true,
+    "report_clean": true
+  },
+  "passed": true
+}

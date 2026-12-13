@@ -2,12 +2,22 @@ import argparse
 import sys
 from pathlib import Path
 
-from .drills import hello
+from .drills import hello, ingest_fault_500, ingest_roundtrip
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
 
 REGISTRY = {
     "hello": Drill("hello", "Import the core package and print its version", hello),
+    "ingest-roundtrip": Drill(
+        "ingest-roundtrip",
+        "Send one JSON event to the local ingest simulator and verify it is recorded",
+        ingest_roundtrip,
+    ),
+    "ingest-fault-500": Drill(
+        "ingest-fault-500",
+        "Send one event to a simulator injecting HTTP 500 and verify the fault",
+        ingest_fault_500,
+    ),
 }
 
 

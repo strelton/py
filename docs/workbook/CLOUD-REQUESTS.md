@@ -20,4 +20,4 @@ The cloud contract is owned by the cloud (R-6). The SDK invents no wire fields.
 | CR-PY-12 | Shared conformance vector pack (redaction, fingerprints, sampling, grouping) published with contract artifacts | PW1 | blocked | pack not present locally |
 | CR-PY-13 | `ai_call` items (shared) plus `gpu_health` items and serving metrics | PW5 | requested | |
 | CR-PY-14 | Job/pipeline freshness check-in extensions (last success, expected cadence, row counts; never content) | PW5 | requested | |
-| CR-PY-15 | Staging ingest reachability, server key, contract artifacts, freshness hashes | PW0 | blocked | no credentials/endpoint |
+| CR-PY-15 | Staging ingest reachability, server key, contract artifacts, freshness hashes | PW0 | blocked | no credentials/endpoint; local contract-agnostic simulator built (`tools/ingest`) |

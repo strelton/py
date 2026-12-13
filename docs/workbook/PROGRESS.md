@@ -22,7 +22,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-004 | ADRs for repository layout and tooling | done | `docs/adr/0002-repository-layout.md`, `0003-tooling-and-gates.md` |
 | P-005 | Conformance tool (tokenize-based) as first gate | done | `tools/conformance.py`, `tools/verify.sh`, `EVIDENCE/baseline/TOOLING.md` |
 | P-006 | Drill-kit (runner, evidence writer, venv sandboxes, canary, probes) | done | `tools/drillkit/`, `EVIDENCE/drills/hello/` |
-| P-007 | Fault ingest simulator + Python adapter | todo | |
+| P-007 | Fault ingest simulator + Python adapter | done | `tools/ingest/`, `tools/drillkit/ingest.py`, `EVIDENCE/baseline/INGEST-SIM.md` |
 | P-008 | Build Sentry Python packages for baseline | blocked | Sentry clone absent |
 | P-009 | Scorecard generator + capability counter | todo | |
 | P-010 | Cloud requests in `CLOUD-REQUESTS.md`; align key model | in_progress | `CLOUD-REQUESTS.md` |

@@ -1,4 +1,7 @@
+import time
+
 from .evidence import DrillResult
+from .ingest import send_event
 from .sandbox import base_env, interpreter_argv, run_command
 
 CORE_VERSION = "0.0.1"
@@ -17,3 +20,48 @@ def hello() -> DrillResult:
         result.stderr.strip(),
         {"argv": " ".join(result.argv)},
     )
+
+
+def ingest_roundtrip() -> DrillResult:
+    from ingest.simulator import IngestServer
+
+    start = time.perf_counter()
+    server = IngestServer().start()
+    try:
+        status, body = send_event(server.base_url, {"message": "hello", "value": 42})
+        received = server.requests()
+        accepted = status == 202
+        recorded = len(received) == 1 and received[0]["payload"].get("message") == "hello"
+        sequenced = bool(received) and received[0]["sequence"] == 1
+        return DrillResult(
+            "ingest-roundtrip",
+            accepted and recorded and sequenced,
+            (time.perf_counter() - start) * 1000.0,
+            {"accepted": accepted, "recorded": recorded, "sequenced": sequenced},
+            body,
+            {"base_url": server.base_url},
+        )
+    finally:
+        server.stop()
+
+
+def ingest_fault_500() -> DrillResult:
+    from ingest.simulator import IngestServer
+
+    start = time.perf_counter()
+    server = IngestServer(fault="status500").start()
+    try:
+        status, body = send_event(server.base_url, {"message": "fault"})
+        received = server.requests()
+        returned_500 = status == 500
+        recorded = len(received) == 1
+        return DrillResult(
+            "ingest-fault-500",
+            returned_500 and recorded,
+            (time.perf_counter() - start) * 1000.0,
+            {"returned_500": returned_500, "recorded": recorded},
+            body,
+            {"base_url": server.base_url},
+        )
+    finally:
+        server.stop()

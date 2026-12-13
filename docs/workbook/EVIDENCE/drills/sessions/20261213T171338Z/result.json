@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/sessions_drill.py"
+  },
+  "details": "",
+  "drill_id": "sessions",
+  "duration_ms": 745.0197939979262,
+  "invariants": {
+    "capture_direct": true,
+    "consent": true,
+    "decorator_event": true,
+    "decorator_value": true,
+    "direct_event": true,
+    "init": true,
+    "process_clean": true,
+    "process_crash": true,
+    "request_crashed": true,
+    "request_errored": true,
+    "request_ok": true,
+    "sampling": true
+  },
+  "passed": true
+}

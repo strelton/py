@@ -19,6 +19,7 @@ _ALLOWED_TYPES = {
     "span",
     "log",
     "metric",
+    "job",
     "session",
     "finding",
     "performance",
@@ -271,11 +272,13 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/api/findings":
             self._send_json(200, {"findings": self._server().store.findings()})
             return
-        if path in ("/api/traces", "/api/logs", "/api/metrics"):
+        if path in ("/api/traces", "/api/logs", "/api/metrics", "/api/jobs", "/api/performance"):
             types = {
                 "/api/traces": ("span", "transaction"),
                 "/api/logs": ("log",),
                 "/api/metrics": ("metric",),
+                "/api/jobs": ("job",),
+                "/api/performance": ("performance",),
             }[path]
             key = path.rsplit("/", 1)[-1]
             self._send_json(
@@ -377,12 +380,21 @@ main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 61px)}
 .meta{color:#9aa4b2;font-size:12px;margin-top:4px}
 pre{white-space:pre-wrap;word-break:break-word;background:#171b23;padding:14px;border-radius:8px}
 button{background:#2b5cff;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}
+nav{display:flex;gap:6px;margin-left:auto}
 </style>
 </head>
 <body>
 <header>
 <h1>Strelton local inspector</h1>
 <span id="count" class="meta"></span>
+<nav>
+<button data-kind="events" data-endpoint="/api/events">All</button>
+<button data-kind="traces" data-endpoint="/api/traces">Traces</button>
+<button data-kind="logs" data-endpoint="/api/logs">Logs</button>
+<button data-kind="metrics" data-endpoint="/api/metrics">Metrics</button>
+<button data-kind="jobs" data-endpoint="/api/jobs">Jobs</button>
+<button data-kind="performance" data-endpoint="/api/performance">Performance</button>
+</nav>
 <button id="refresh">Refresh</button>
 </header>
 <main><div id="list"></div><div id="detail"><p class="meta">Select an event.</p></div></main>
@@ -391,13 +403,15 @@ const token = new URLSearchParams(location.search).get('token') || '';
 const list = document.getElementById('list');
 const detail = document.getElementById('detail');
 const count = document.getElementById('count');
+let kind = 'events';
 async function load(){
-  const response = await fetch('/api/events?limit=100&token=' + encodeURIComponent(token));
+  const response = await fetch('/api/' + kind + '?limit=100&token=' + encodeURIComponent(token));
   if(!response.ok){ detail.textContent = 'Forbidden. Open the URL with the token.'; return; }
   const data = await response.json();
-  count.textContent = data.events.length + ' events';
+  const items = data[kind] || [];
+  count.textContent = items.length + ' ' + kind;
   list.textContent = '';
-  for(const event of data.events){
+  for(const event of items){
     const item = document.createElement('div');
     item.className = 'item';
     item.innerHTML = '<strong></strong><div class="meta"></div>';
@@ -420,6 +434,9 @@ async function show(id){
   detail.append(title, pre);
 }
 document.getElementById('refresh').onclick = load;
+document.querySelectorAll('[data-kind]').forEach((button) => {
+  button.onclick = () => { kind = button.dataset.kind; load(); };
+});
 load();
 </script>
 </body>

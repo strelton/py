@@ -21,6 +21,11 @@ def main() -> int:
             html_status == 200
             and "Strelton local inspector" in html_body
             and "api/events" in html_body
+            and "api/traces" in html_body
+            and "api/logs" in html_body
+            and "api/metrics" in html_body
+            and "api/jobs" in html_body
+            and "api/performance" in html_body
         )
 
         event = {
@@ -74,7 +79,7 @@ def main() -> int:
         checks["finding_ingest"] = status == 202
         status, body = _call(server, "GET", "/api/findings")
         checks["findings"] = status == 200 and len(json.loads(body)["findings"]) == 1
-        for kind in ("span", "log", "metric"):
+        for kind in ("span", "log", "metric", "job", "performance"):
             _post(
                 server,
                 "/__ingest",
@@ -94,6 +99,17 @@ def main() -> int:
         checks["metrics"] = (
             status == 200
             and [item["id"] for item in json.loads(body)["metrics"]] == ["metric_1"]
+        )
+        status, body = _call(server, "GET", "/api/jobs")
+        checks["jobs"] = (
+            status == 200
+            and [item["id"] for item in json.loads(body)["jobs"]] == ["job_1"]
+        )
+        status, body = _call(server, "GET", "/api/performance")
+        checks["performance"] = (
+            status == 200
+            and [item["id"] for item in json.loads(body)["performance"]]
+            == ["performance_1"]
         )
 
         status, _ = _post(server, "/__clear", {})

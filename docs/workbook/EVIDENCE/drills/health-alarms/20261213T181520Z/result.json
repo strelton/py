@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/health_alarms_drill.py"
+  },
+  "details": "",
+  "drill_id": "health-alarms",
+  "duration_ms": 47.70688000280643,
+  "invariants": {
+    "cooldown": true,
+    "fired": true,
+    "invalid": true,
+    "missing": true,
+    "names": true,
+    "quiet": true,
+    "rearm": true
+  },
+  "passed": true
+}

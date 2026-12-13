@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "argv": "/usr/local/bin/python3 /workspace/project/tools/drills/contract_drill.py"
+  },
+  "details": "",
+  "drill_id": "contract",
+  "duration_ms": 4495.836431997304,
+  "invariants": {
+    "D-CTR-011": true,
+    "D-CTR-012": true,
+    "D-CTR-013": true,
+    "D-CTR-014": true,
+    "D-CTR-015": true,
+    "D-CTR-016": true,
+    "D-CTR-018": true,
+    "D-PRM-014": true,
+    "D-PRM-015": true,
+    "D-PRM-016": true,
+    "D-PRM-017": true,
+    "D-PRM-018": true,
+    "D-PRM-019": true
+  },
+  "passed": true
+}

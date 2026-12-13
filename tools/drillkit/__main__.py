@@ -38,6 +38,7 @@ from .drills import (
     filters,
     framework_integrations,
     frameworks,
+    gpu_health,
     graphql,
     grpc,
     health,
@@ -55,6 +56,7 @@ from .drills import (
     mcp,
     memory,
     metrics,
+    model_serving,
     n_plus_one,
     orchestration,
     otel_bridge,
@@ -539,6 +541,16 @@ REGISTRY = {
         "timers",
         "Cron schedule parsing for uninstrumented job timers",
         timers,
+    ),
+    "gpu-health": Drill(
+        "gpu-health",
+        "NVML-style GPU health counters without tensor data",
+        gpu_health,
+    ),
+    "model-serving": Drill(
+        "model-serving",
+        "vLLM, Triton, TorchServe, BentoML, Ray Serve and TGI health",
+        model_serving,
     ),
 }
 

@@ -2,7 +2,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Optional
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 
 __path__.append(str(Path(__file__).with_name("_compat")))
 

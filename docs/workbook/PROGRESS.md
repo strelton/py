@@ -136,6 +136,9 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-101 | Release 0.4.1: absolute stack frame paths and changelog order | done | `core/stack.py`, `CHANGELOG.md`, `tools/drills/stack_drill.py` |
 
+| P-102 | PW7 model serving detection and health for vLLM, Triton, TorchServe, BentoML, Ray Serve and TGI (PCAP-A13) | done | `ai/model_serving.py`, `tools/drills/model_serving_drill.py`, `docs/adr/0068-model-serving-gpu.md` |
+| P-103 | PW7 GPU health counters through optional NVML with provider injection (PCAP-A15) | done | `ai/gpu_health.py`, `tools/drills/gpu_health_drill.py`, `docs/adr/0068-model-serving-gpu.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

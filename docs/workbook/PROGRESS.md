@@ -47,6 +47,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-038 | Storm collapse and deduplication, ignore lists, control-flow policy (PCAP-E15, E16, E22, E23) | done | `packages/strelton/src/strelton/filters.py`, `dedupe.py`, `tools/drills/filters_drill.py`, `EVIDENCE/baseline/FILTERS.md` |
 | P-021 | Exception hooks: excepthook, threading, unraisable, asyncio, chained | done | `packages/strelton/src/strelton/hooks.py`, `tools/drills/hooks_drill.py`, `EVIDENCE/baseline/EXCEPTION-HOOKS.md` |
 | P-041 | ExceptionGroup trees, `__notes__` and `except*` handling with bounded traversal | done | `packages/strelton/src/strelton/stack.py`, `tools/drills/exception_groups_drill.py`, `EVIDENCE/baseline/EXCEPTION-GROUPS.md` |
+| P-042 | Reloader and duplicate init detection (PCAP-X27) | done | `packages/strelton/src/strelton/reloader.py`, `tools/drills/reloader_drill.py`, `EVIDENCE/baseline/RELOADER.md` |
 
 ## Checkpoints
 

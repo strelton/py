@@ -94,6 +94,12 @@ def clear_breadcrumbs() -> None:
     _clear_breadcrumbs()
 
 
+def get_init_diagnostics() -> dict[str, Any]:
+    from ._facade import get_init_diagnostics as _get_init_diagnostics
+
+    return _get_init_diagnostics()
+
+
 def get_dedupe_stats() -> dict[str, dict[str, Any]]:
     from ._facade import get_dedupe_stats as _get_dedupe_stats
 
@@ -242,6 +248,7 @@ __all__ = [
     "get_breadcrumbs",
     "get_consent",
     "get_dedupe_stats",
+    "get_init_diagnostics",
     "init",
     "instrument_http",
     "is_initialized",

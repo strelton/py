@@ -24,6 +24,8 @@ Ignore lists and control-flow policy live in `strelton.filters`; deduplication a
 
 ExceptionGroup trees and `__notes__` are captured by `strelton.stack` with bounded breadth, depth and notes. The `exceptions` and `notes` keys are provisional until CR-PY-02. Verify with the `exception-groups` drill.
 
+Reloader detection lives in `strelton.reloader`; `init` skips watcher parents and `get_init_diagnostics()` reports attempts, duplicates and the detected role. Verify with the `reloader` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

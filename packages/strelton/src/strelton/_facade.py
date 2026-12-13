@@ -24,6 +24,7 @@ from .hooks import capture_message as message_snapshot
 from .logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
 from .process import process_identity
 from .redaction import Redactor
+from .reloader import detect_reloader
 from .safe_value import sanitize
 from .scopes import clear_identifiers, configure_global, merged
 from .stack import capture_exception as exception_snapshot
@@ -31,6 +32,8 @@ from .transport import Priority, Transport, TransportConfig
 
 _LOCK = threading.Lock()
 _state: Optional["_State"] = None
+_INIT_ATTEMPTS = 0
+_DUPLICATE_INITS = 0
 
 
 class _State:
@@ -68,6 +71,19 @@ def init(
     traces_sample_rate: Optional[float] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
 ) -> bool:
+    duplicate = _record_init_attempt()
+    reloader = detect_reloader()
+    if not reloader.should_init:
+        if duplicate:
+            logging.getLogger("strelton").warning(
+                "strelton.init called while initialized in a reloader parent; "
+                "leaving the existing state untouched"
+            )
+        return False
+    if duplicate:
+        logging.getLogger("strelton").warning(
+            "strelton.init called while already initialized; replacing state"
+        )
     env = dict(os.environ)
     if dsn is not None:
         env["STRELTON_DSN"] = dsn
@@ -257,6 +273,35 @@ def is_initialized() -> bool:
     return _state is not None
 
 
+def get_init_diagnostics() -> dict[str, Any]:
+    reloader = detect_reloader()
+    with _LOCK:
+        attempts = _INIT_ATTEMPTS
+        duplicates = _DUPLICATE_INITS
+        initialized = _state is not None
+    return {
+        "attempts": attempts,
+        "duplicates": duplicates,
+        "initialized": initialized,
+        "reloader": {
+            "kind": reloader.kind,
+            "role": reloader.role,
+            "should_init": reloader.should_init,
+            "reason": reloader.reason,
+        },
+    }
+
+
+def _record_init_attempt() -> int:
+    global _INIT_ATTEMPTS, _DUPLICATE_INITS
+    with _LOCK:
+        _INIT_ATTEMPTS += 1
+        if _state is None:
+            return 0
+        _DUPLICATE_INITS += 1
+        return _DUPLICATE_INITS
+
+
 def _deliver(
     state: "_State",
     event: dict[str, Any],
@@ -361,6 +406,7 @@ __all__ = [
     "get_breadcrumbs",
     "get_consent",
     "get_dedupe_stats",
+    "get_init_diagnostics",
     "init",
     "is_initialized",
     "set_consent",

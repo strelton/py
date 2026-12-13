@@ -56,3 +56,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R50 | The provisional `dedupe` event block may not match the cloud wire schema | med | med | Emit only when counts exist; contract review and schema validation before release | open |
 | R51 | The provisional `exceptions` and `notes` event keys may not match the cloud schema | med | med | Bounded local shape, contract request CR-PY-02, schema review before release | open |
 | R52 | Group traversal truncates deep or wide trees | low | med | Explicit `exceptions_truncated` and `chain_truncated` flags; caps are configurable | open |
+| R54 | Reloader detection is heuristic and can miss programmatic uvicorn reload | med | med | Environment and process facts, explicit reason in diagnostics, document the guard requirement | open |
+| R55 | A duplicate init replaces state and may briefly run two transports | low | med | Warning and counter, previous state closed in the swap, one init per process recommended | open |

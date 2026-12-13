@@ -112,6 +112,10 @@ def process_model() -> DrillResult:
     return _json_drill("process-model", "process_drill.py")
 
 
+def reloader() -> DrillResult:
+    return _json_drill("reloader", "reloader_drill.py")
+
+
 def transport() -> DrillResult:
     return _json_drill("transport", "transport_drill.py")
 

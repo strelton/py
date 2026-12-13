@@ -44,3 +44,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0019](../adr/0019-breadcrumbs-logging-detection.md) | Bounded breadcrumbs, logging bridge and release detection | accepted | 2026-12-13 |
 | [0020](../adr/0020-ignore-control-flow-dedupe.md) | Ignore lists, control-flow policy and deduplication | accepted | 2026-12-13 |
 | [0021](../adr/0021-exception-groups-notes.md) | ExceptionGroup trees and notes | accepted | 2026-12-13 |
+| [0022](../adr/0022-reloader-duplicate-init.md) | Reloader detection and duplicate initialisation | accepted | 2026-12-13 |

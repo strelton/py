@@ -18,6 +18,7 @@ from .drills import (
     ingest_roundtrip,
     process_model,
     redaction,
+    reloader,
     safe_values,
     scopes,
     stack_capture,
@@ -69,6 +70,11 @@ REGISTRY = {
         "process-model",
         "Detect the process model and reset identity and sequence after fork",
         process_model,
+    ),
+    "reloader": Drill(
+        "reloader",
+        "Detect Django, Flask and uvicorn reloaders; skip parents and count duplicate init",
+        reloader,
     ),
     "transport": Drill(
         "transport",

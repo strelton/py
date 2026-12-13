@@ -1,6 +1,6 @@
 # SCORECARD
 
-Generated: 2026-12-13T16:25:06Z
+Generated: 2026-12-13T16:40:02Z
 
 ## Catalog (from the workbook)
 
@@ -34,8 +34,8 @@ Generated: 2026-12-13T16:25:06Z
 
 | Metric | Value |
 |---|---|
-| Public symbols in runtime package | 342 |
+| Public symbols in runtime package | 360 |
 
 ## Sentry baseline
 
-Unavailable: the Sentry Python clone is absent (P-008 blocked).
+Recorded in `EVIDENCE/comparison/baseline/SENTRY.md`: Sentry 3.1.0 wheel, sha256 and commit `5f9ef55`.

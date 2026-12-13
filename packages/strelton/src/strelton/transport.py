@@ -32,12 +32,15 @@ class TransportConfig:
     breaker_threshold: int = 5
     breaker_reset: float = 5.0
     headers: dict[str, str] = field(default_factory=dict)
+    wire_version: str = "auto"
 
     def __post_init__(self) -> None:
         if self.mode not in {"inline", "thread", "at_exit", "dry_run"}:
             raise ValueError(f"unknown transport mode: {self.mode}")
         if self.max_queue < 1:
             raise ValueError("max_queue must be at least 1")
+        if self.wire_version not in {"auto", "1", "2"}:
+            raise ValueError("wire_version must be auto, 1 or 2")
 
 
 class Transport:
@@ -54,6 +57,7 @@ class Transport:
         self._purged = 0
         self._retries = 0
         self._failures = 0
+        self._wire_version = 1 if config.wire_version == "auto" else int(config.wire_version)
         self._open_until = 0.0
         self._idle = threading.Event()
         self._idle.set()
@@ -129,6 +133,7 @@ class Transport:
                 "purged": self._purged,
                 "retries": self._retries,
                 "queued": self._queue.qsize(),
+                "wire_version": self._wire_version,
             }
 
     def purge(self) -> int:
@@ -215,6 +220,8 @@ class Transport:
         headers = {
             "Content-Type": "application/json",
             "User-Agent": "strelton-python/0.0.1",
+            "X-Strelton-Wire": str(self._wire_version),
+            "X-Strelton-Wire-Supported": "1,2",
         }
         headers.update(self._config.headers)
         request = urllib.request.Request(
@@ -228,11 +235,22 @@ class Transport:
                 request,
                 timeout=self._config.timeout,
             ) as response:
+                self._negotiate_wire(response.headers.get("X-Strelton-Wire"))
                 return 200 <= response.status < 300, None
         except urllib.error.HTTPError as exc:
             return False, _retry_after(exc.headers.get("Retry-After"))
         except Exception:
             return False, None
+
+    def _negotiate_wire(self, value: Optional[str]) -> None:
+        if value not in {"1", "2"}:
+            return
+        version = int(value)
+        if self._config.wire_version == "1":
+            return
+        if self._config.wire_version == "2" and version != 1:
+            return
+        self._wire_version = version
 
 
 def _retry_after(value: Optional[str]) -> Optional[float]:

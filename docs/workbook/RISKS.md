@@ -107,5 +107,6 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R102 | Memory OOM prediction ignores cgroup limits | med | low | cgroup v1/v2 limit detection implemented; explicit limit still wins | closed |
 | R103 | OTel bridge has no exporter SDK or retries | low | low | Callers adapt mappings and retry failures | open |
 | R104 | Host agent transport has no socket, auth or acknowledgement | med | med | Supply a sender that handles transport security and retries | open |
-| R105 | P-043 wire v2, relay and cloud dashboard drills are not implemented | med | med | D-CTR-014/015/016 remain blocked by missing wire v2, relay handlers (P-037) and cloud API | open |
+| R105 | P-043 wire v2, relay and cloud dashboard drills are not implemented | med | med | D-CTR-014/015/016 pass against the local ingest simulator; cloud dashboard comparison remains a deployment check | closed |
+| R107 | Wire v2 header names and relay header allowlist are inferred | med | low | The JavaScript workbook is absent; ADR 0054 records `X-Strelton-Wire` and the conservative relay header set, confirm before production | open |
 | R106 | Sentry baseline compares non-equivalent init and capture configurations | low | low | Import and memory are comparable; init/capture numbers are lower bounds, documented | open |

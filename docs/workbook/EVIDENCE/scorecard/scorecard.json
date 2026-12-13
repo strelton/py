@@ -21,12 +21,12 @@
     "drills_total": 108,
     "plan_items_total": 70
   },
-  "generated_at": "2026-12-13T16:25:06Z",
+  "generated_at": "2026-12-13T16:40:02Z",
   "implemented": {
-    "public_symbols": 342
+    "public_symbols": 360
   },
   "notes": [
-    "Sentry baseline unavailable: the Sentry Python clone is absent (P-008 blocked).",
+    "Sentry baseline recorded in EVIDENCE/comparison/baseline/SENTRY.md (P-008 complete).",
     "Implemented public symbols is a lower-bound proxy, not a capability count."
   ],
   "sentry_baseline": null

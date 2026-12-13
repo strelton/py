@@ -39,6 +39,16 @@ class Recorder:
             return len(self.entries)
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        error = sys.exc_info()[1]
+        if isinstance(error, (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "StreltonIngest/0.1"
 
@@ -50,6 +60,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        wire = getattr(self.server, "wire", "")
+        if wire:
+            self.send_header("X-Strelton-Wire", wire)
         self.end_headers()
         self.wfile.write(body)
 
@@ -77,7 +90,22 @@ class Handler(BaseHTTPRequestHandler):
         except (UnicodeDecodeError, json.JSONDecodeError):
             self._send(400, {"error": "invalid json"})
             return
-        self.server.recorder.record({"path": self.path, "payload": payload, "bytes": len(raw)})
+        self.server.recorder.record(
+            {
+                "path": self.path,
+                "payload": payload,
+                "bytes": len(raw),
+                "headers": {
+                    key: (
+                        "[Filtered]"
+                        if key.lower()
+                        in {"authorization", "cookie", "x-strelton-key"}
+                        else value
+                    )
+                    for key, value in self.headers.items()
+                },
+            }
+        )
         fault = self.server.fault
         if fault == "status500":
             self._send(500, {"error": "injected"})
@@ -105,6 +133,7 @@ class IngestServer:
         token: str | None = None,
         fault: str = "ok",
         slow_seconds: float = 2.0,
+        wire: str = "",
     ) -> None:
         if fault not in FAULTS:
             raise ValueError(f"unknown fault {fault!r}")
@@ -112,11 +141,12 @@ class IngestServer:
         path = record_path or EVIDENCE_DIR / f"ingest-{stamp}-{secrets.token_hex(4)}.jsonl"
         self.recorder = Recorder(path)
         self.token = token or secrets.token_urlsafe(16)
-        self.httpd = ThreadingHTTPServer((host, port), Handler)
+        self.httpd = Server((host, port), Handler)
         self.httpd.recorder = self.recorder
         self.httpd.token = self.token
         self.httpd.fault = fault
         self.httpd.slow_seconds = slow_seconds
+        self.httpd.wire = wire
         self._thread: threading.Thread | None = None
 
     @property

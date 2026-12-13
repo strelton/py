@@ -207,6 +207,10 @@ def filters() -> DrillResult:
     return _json_drill("filters", "filters_drill.py")
 def frameworks() -> DrillResult:
     return _json_drill("frameworks", "frameworks_drill.py")
+def relay() -> DrillResult:
+    return _json_drill("relay", "relay_drill.py", system=True)
+
+
 def wizard_real() -> DrillResult:
     return _json_drill("wizard-real", "wizard_real_drill.py", system=True)
 
@@ -229,6 +233,10 @@ def sessions() -> DrillResult:
     return _json_drill("sessions", "sessions_drill.py")
 def soak() -> DrillResult:
     return _json_drill("soak", "soak_drill.py")
+def contract() -> DrillResult:
+    return _json_drill("contract", "contract_drill.py", system=True)
+
+
 def crashfiles() -> DrillResult:
     return _json_drill("crashfiles", "crashfiles_drill.py")
 def db() -> DrillResult:

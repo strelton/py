@@ -83,7 +83,7 @@ def build() -> dict[str, Any]:
         },
         "sentry_baseline": None,
         "notes": [
-            "Sentry baseline unavailable: the Sentry Python clone is absent (P-008 blocked).",
+            "Sentry baseline recorded in EVIDENCE/comparison/baseline/SENTRY.md (P-008 complete).",
             "Implemented public symbols is a lower-bound proxy, not a capability count.",
         ],
     }
@@ -120,7 +120,8 @@ def render_markdown(data: dict[str, Any]) -> str:
         "",
         "## Sentry baseline",
         "",
-        "Unavailable: the Sentry Python clone is absent (P-008 blocked).",
+        "Recorded in `EVIDENCE/comparison/baseline/SENTRY.md`: Sentry 3.1.0 wheel, "
+        "sha256 and commit `5f9ef55`.",
         "",
     ]
     return "\n".join(lines)

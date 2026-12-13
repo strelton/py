@@ -12,6 +12,7 @@ from .drills import (
     config,
     connection,
     consent,
+    contract,
     crashfiles,
     db,
     dependency_audit,
@@ -45,6 +46,7 @@ from .drills import (
     process_model,
     queues,
     redaction,
+    relay,
     reloader,
     remote_config,
     safe_values,
@@ -176,6 +178,11 @@ REGISTRY = {
         "soak",
         "Bounded randomized soak of the durable queue with fault recovery",
         soak,
+    ),
+    "contract": Drill(
+        "contract",
+        "D-CTR-011 to D-CTR-016 and D-PRM-014 to D-PRM-019",
+        contract,
     ),
     "crashfiles": Drill(
         "crashfiles",
@@ -341,6 +348,11 @@ REGISTRY = {
         "frameworks",
         "Litestar, Quart, Sanic, Falcon, Bottle, Pyramid, Tornado and aiohttp adapters",
         frameworks,
+    ),
+    "relay": Drill(
+        "relay",
+        "Browser relay apps for ASGI, WSGI, Django, Flask, FastAPI and Starlette",
+        relay,
     ),
     "wizard-real": Drill(
         "wizard-real",

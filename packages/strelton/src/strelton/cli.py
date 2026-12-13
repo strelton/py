@@ -297,11 +297,12 @@ def _wizard(args: argparse.Namespace) -> dict[str, Any]:
                     "root": detection.root,
                     "frameworks": detection.frameworks,
                     "files": detection.files,
+                    "javascript": detection.javascript,
                 },
             }
         if args.wizard_command == "undo":
             return {"ok": True, "restored": undo_last(args.root)}
-        plan = plan_wizard(args.framework, args.root)
+        plan = plan_wizard(args.framework, args.root, relay=args.relay)
         if args.wizard_command == "plan":
             return {
                 "ok": True,
@@ -493,9 +494,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     plan = wizard_sub.add_parser("plan")
     plan.add_argument("--framework", required=True)
     plan.add_argument("--root", default=".")
+    plan.add_argument("--relay", action="store_true")
     apply = wizard_sub.add_parser("apply")
     apply.add_argument("--framework", required=True)
     apply.add_argument("--root", default=".")
+    apply.add_argument("--relay", action="store_true")
     undo = wizard_sub.add_parser("undo")
     undo.add_argument("--root", default=".")
     sourcebundle = subparsers.add_parser("sourcebundle")

@@ -7,7 +7,7 @@ import uuid
 from collections.abc import Callable, Iterable
 from typing import Any, Optional
 
-from . import __version__
+from . import __version__, telemetry
 from .breadcrumbs import add_breadcrumb as breadcrumb_add
 from .breadcrumbs import clear_breadcrumbs as breadcrumb_clear
 from .breadcrumbs import configure_breadcrumbs
@@ -258,7 +258,9 @@ def withdraw_consent(categories: Optional[Iterable[str]] = None) -> None:
     clear_identifiers()
     state = _state
     if state is not None:
-        state.transport.purge()
+        purged = state.transport.purge()
+        if purged:
+            telemetry.TELEMETRY.drop("consent_purge", purged)
 
 
 def flush(timeout: Optional[float] = None) -> bool:
@@ -286,6 +288,22 @@ def close(timeout: Optional[float] = None) -> None:
 
 def is_initialized() -> bool:
     return _state is not None
+
+
+def get_telemetry() -> dict[str, Any]:
+    state = _state
+    snapshot = telemetry.snapshot()
+    snapshot["sdk"] = {"name": "strelton-python", "version": __version__}
+    if state is None:
+        return snapshot
+    snapshot["transport"] = state.transport.stats()
+    identity = process_identity()
+    snapshot["process"] = {
+        "pid": identity.pid,
+        "process_id": identity.process_id,
+        "model": identity.model,
+    }
+    return snapshot
 
 
 def get_init_diagnostics() -> dict[str, Any]:
@@ -325,15 +343,18 @@ def _deliver(
     enriched = _enrich(event)
     decision = state.error_filter.classify(enriched)
     if decision.drop:
+        telemetry.TELEMETRY.drop("filter")
         return enriched
     pruned = state.error_filter.prune_groups(enriched)
     if pruned is None:
+        telemetry.TELEMETRY.drop("filter")
         return enriched
     enriched = pruned
     if enriched.get("event_type") == "exception":
         fingerprint = event_fingerprint(enriched)
         result = state.deduplicator.check(fingerprint)
         if result.suppressed:
+            telemetry.TELEMETRY.drop("dedupe")
             return enriched
         if result.suppressed_count:
             enriched["dedupe"] = {
@@ -341,13 +362,18 @@ def _deliver(
                 "suppressed": result.suppressed_count,
             }
     if not allows(_category(enriched)):
+        telemetry.TELEMETRY.drop("consent")
         return enriched
     redacted = state.redactor.redact(enriched)
     enriched = redacted if isinstance(redacted, dict) else {"type": "redaction_error"}
     if state.handler is not None:
-        with contextlib.suppress(Exception):
+        try:
             state.handler(enriched)
-    state.transport.send(enriched, priority)
+        except Exception:
+            telemetry.TELEMETRY.drop("handler")
+    if not state.transport.send(enriched, priority):
+        telemetry.TELEMETRY.drop("queue_full")
+    telemetry.TELEMETRY.increment("events_enqueued")
     return enriched
 
 
@@ -423,6 +449,7 @@ __all__ = [
     "get_consent",
     "get_dedupe_stats",
     "get_init_diagnostics",
+    "get_telemetry",
     "init",
     "is_initialized",
     "set_consent",

@@ -56,6 +56,12 @@ def capture_exception(exc: BaseException, **extra: Any) -> Optional[str]:
     return _capture_exception(exc, **extra)
 
 
+def get_telemetry() -> dict[str, Any]:
+    from ._facade import get_telemetry as _get_telemetry
+
+    return _get_telemetry()
+
+
 def capture_event(event: dict[str, Any]) -> Optional[str]:
     from ._facade import capture_event as _capture_event
 
@@ -335,6 +341,7 @@ __all__ = [
     "get_consent",
     "get_dedupe_stats",
     "get_init_diagnostics",
+    "get_telemetry",
     "init",
     "instrument_http",
     "is_initialized",

@@ -1,0 +1,1 @@
+{"bytes": 7, "headers": {"Accept-Encoding": "identity", "Content-Length": "7", "Content-Type": "application/json", "Host": "127.0.0.1:36265", "X-Strelton-Key": "bra_test_tttttttttttttttttttttttt", "X-Strelton-Relay": "1"}, "path": "/api/demo/envelope", "payload": {"x": 1}, "received_at": 1797179782.4486034, "sequence": 1}

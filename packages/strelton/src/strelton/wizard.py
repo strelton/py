@@ -17,30 +17,30 @@ _SNIPPETS = {
         "from strelton.web import wsgi_middleware\n\n"
         "strelton.init()\n"
         "application = wsgi_middleware(\n"
-        "        application,\n"
-        "        handler=strelton.capture_event,\n"
-        "        framework=\"django\",\n"
-        "    )\n"
+        "    application,\n"
+        "    handler=strelton.capture_event,\n"
+        "    framework=\"django\",\n"
+        ")\n"
     ),
     "flask": (
         "import strelton\n"
         "from strelton.web import wsgi_middleware\n\n"
         "strelton.init()\n"
         "app.wsgi_app = wsgi_middleware(\n"
-        "        app.wsgi_app,\n"
-        "        handler=strelton.capture_event,\n"
-        "        framework=\"flask\",\n"
-        "    )\n"
+        "    app.wsgi_app,\n"
+        "    handler=strelton.capture_event,\n"
+        "    framework=\"flask\",\n"
+        ")\n"
     ),
     "fastapi": (
         "import strelton\n"
         "from strelton.web import asgi_middleware\n\n"
         "strelton.init()\n"
         "app = asgi_middleware(\n"
-        "        app,\n"
-        "        handler=strelton.capture_event,\n"
-        "        framework=\"fastapi\",\n"
-        "    )\n"
+        "    app,\n"
+        "    handler=strelton.capture_event,\n"
+        "    framework=\"fastapi\",\n"
+        ")\n"
     ),
     "celery": (
         "import strelton\n"
@@ -56,6 +56,40 @@ _SNIPPETS = {
         "from strelton.serverless import lambda_handler as _strelton_lambda_handler\n\n"
         "strelton.init()\n"
         "lambda_handler = _strelton_lambda_handler(lambda_handler)\n"
+    ),
+}
+_JS_MARKERS = {
+    "package.json",
+    "vite.config.js",
+    "vite.config.ts",
+    "next.config.js",
+    "next.config.mjs",
+    "nuxt.config.js",
+    "nuxt.config.ts",
+    "svelte.config.js",
+    "angular.json",
+}
+_RELAY_SNIPPETS = {
+    "django": (
+        "import os\n\n"
+        "from strelton.relay import RelayConfig, django_view\n\n"
+        "def relay_config():\n"
+        "    return RelayConfig(dsn=os.environ[\"STRELTON_DSN\"], allowed_origins=(\"https://app.example\",))\n"
+        "# urlpatterns += [path(\"strelton/relay\", django_view(relay_config()))]\n"
+    ),
+    "flask": (
+        "import os\n\n"
+        "from strelton.relay import RelayConfig, flask_blueprint\n\n"
+        "def relay_config():\n"
+        "    return RelayConfig(dsn=os.environ[\"STRELTON_DSN\"], allowed_origins=(\"https://app.example\",))\n"
+        "# app.register_blueprint(flask_blueprint(relay_config()))\n"
+    ),
+    "fastapi": (
+        "import os\n\n"
+        "from strelton.relay import RelayConfig, fastapi_router\n\n"
+        "def relay_config():\n"
+        "    return RelayConfig(dsn=os.environ[\"STRELTON_DSN\"], allowed_origins=(\"https://app.example\",))\n"
+        "# app.include_router(fastapi_router(relay_config()))\n"
     ),
 }
 _TARGET_SYMBOLS = {
@@ -83,6 +117,7 @@ class ProjectDetection:
     root: str
     frameworks: list[str]
     files: list[str]
+    javascript: bool = False
 
 
 @dataclass
@@ -206,6 +241,15 @@ def detect_project(root: str = ".") -> ProjectDetection:
             "worker.py",
             "handler.py",
             "lambda_function.py",
+            "package.json",
+            "vite.config.js",
+            "vite.config.ts",
+            "next.config.js",
+            "next.config.mjs",
+            "nuxt.config.js",
+            "nuxt.config.ts",
+            "svelte.config.js",
+            "angular.json",
         }
     ]
     text = "\n".join(
@@ -224,10 +268,16 @@ def detect_project(root: str = ".") -> ProjectDetection:
         found.append("celery")
     if "lambda_handler" in text or "lambda_function" in text or "aws-lambda" in text:
         found.append("lambda")
-    return ProjectDetection(str(base), found, files)
+    javascript = any(Path(name).name in _JS_MARKERS for name in files)
+    return ProjectDetection(str(base), found, files, javascript)
 
 
-def plan_wizard(framework: str, root: str = ".") -> WizardPlan:
+def plan_wizard(
+    framework: str,
+    root: str = ".",
+    *,
+    relay: bool = False,
+) -> WizardPlan:
     name = framework.lower()
     if name not in FRAMEWORKS:
         raise WizardError(f"unsupported framework: {framework}")
@@ -256,10 +306,25 @@ def plan_wizard(framework: str, root: str = ".") -> WizardPlan:
     snippet = _SNIPPETS[name] if target != "strelton_bootstrap.py" else _GENERIC_SNIPPET
     separator = "" if not before or before.endswith("\n") else "\n"
     after = before + separator + _MARKER + "\n" + snippet
+    changes = [WizardChange(target, before, after)]
+    detection = detect_project(root)
+    if relay and detection.javascript and name in _RELAY_SNIPPETS:
+        relay_path = base / "strelton_relay.py"
+        relay_before = relay_path.read_text(encoding="utf-8") if relay_path.exists() else ""
+        if _MARKER in relay_before:
+            raise WizardError("strelton_relay.py already contains the wizard marker")
+        relay_separator = "" if not relay_before or relay_before.endswith("\n") else "\n"
+        changes.append(
+            WizardChange(
+                "strelton_relay.py",
+                relay_before,
+                relay_before + relay_separator + _MARKER + "\n" + _RELAY_SNIPPETS[name],
+            )
+        )
     return WizardPlan(
         framework=name,
         root=str(base),
-        changes=[WizardChange(target, before, after)],
+        changes=changes,
     )
 
 

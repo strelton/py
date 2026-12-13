@@ -68,6 +68,9 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-039 | Wizard v1 for Django, Flask, FastAPI, Celery and Lambda | partial | `packages/strelton/src/strelton/wizard.py`, `tools/drills/wizard_drill.py`, `EVIDENCE/baseline/WIZARD.md`; append-only recipes, content verification |
 | P-043 | Framework and wizard drills | partial | `tools/drills/frameworks_drill.py`, `tools/drills/wizard_drill.py`; fake apps, no real scaffolds |
 | P-058 | Signed remote configuration and dynamic sampling | partial | `packages/strelton/src/strelton/remote_config.py`, `tools/drills/remote_config_drill.py`, `EVIDENCE/baseline/REMOTE_CONFIG.md`; not wired into init/tracing |
+| P-067 | User impact and tenant hashing | done | `packages/strelton/src/strelton/impact.py`, `tools/drills/impact_drill.py`, `EVIDENCE/baseline/IMPACT.md` |
+| P-064 | Dependency inventory, configuration audit and end-of-life detection | partial | `packages/strelton/src/strelton/dependency_audit.py`, `deps audit` CLI, `EVIDENCE/baseline/DEPENDENCY_AUDIT.md`; package EOL table caller-supplied |
+| P-069 | Cold start and import time analysis | partial | `packages/strelton/src/strelton/coldstart.py`, `coldstart` CLI, `EVIDENCE/baseline/COLDSTART.md`; no automatic importtime capture |
 
 ## Checkpoints
 

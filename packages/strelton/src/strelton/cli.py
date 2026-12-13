@@ -325,6 +325,20 @@ def _deps_inventory(_args: argparse.Namespace) -> dict[str, Any]:
     from .inventory import import_inventory
 
     return {"ok": True, "inventory": import_inventory()}
+def _coldstart(args: argparse.Namespace) -> dict[str, Any]:
+    from .coldstart import analyze_importtime
+
+    try:
+        text = Path(args.importtime).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise _CLIError("importtime file could not be read", "check the path") from exc
+    return {"ok": True, **analyze_importtime(text, limit=args.limit)}
+
+
+def _deps_audit(_args: argparse.Namespace) -> dict[str, Any]:
+    from .dependency_audit import dependency_report
+
+    return dependency_report()
 
 
 def _sourcebundle(args: argparse.Namespace) -> dict[str, Any]:
@@ -400,8 +414,12 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _explain(args)
     if args.command == "deps" and args.deps_command == "inventory":
         return _deps_inventory(args)
+    if args.command == "deps" and args.deps_command == "audit":
+        return _deps_audit(args)
     if args.command == "wizard":
         return _wizard(args)
+    if args.command == "coldstart":
+        return _coldstart(args)
     raise _CLIError("unknown command", "run strelton --help")
 
 
@@ -456,6 +474,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     deps = subparsers.add_parser("deps")
     deps_sub = deps.add_subparsers(dest="deps_command", required=True)
     deps_sub.add_parser("inventory")
+    deps_sub.add_parser("audit")
+    coldstart = subparsers.add_parser("coldstart")
+    coldstart.add_argument("--importtime", required=True)
+    coldstart.add_argument("--limit", type=int, default=20)
     wizard = subparsers.add_parser("wizard")
     wizard_sub = wizard.add_subparsers(dest="wizard_command", required=True)
     detect = wizard_sub.add_parser("detect")

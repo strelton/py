@@ -5,12 +5,14 @@ from pathlib import Path
 from .drills import (
     breadcrumbs,
     cli,
+    coldstart,
     concurrency,
     config,
     connection,
     consent,
     crashfiles,
     db,
+    dependency_audit,
     doctor_manifest,
     ed25519,
     exception_groups,
@@ -21,6 +23,7 @@ from .drills import (
     frameworks,
     health,
     hello,
+    impact,
     ingest_fault_500,
     ingest_roundtrip,
     jobs,
@@ -110,6 +113,11 @@ REGISTRY = {
         "Runtime facts, cgroups, GC callbacks and event-loop lag",
         health,
     ),
+    "impact": Drill(
+        "impact",
+        "Salted user, tenant and session hashes for impact analysis",
+        impact,
+    ),
     "logs": Drill(
         "logs",
         "Structured logs, templates, sampling and logger adapters",
@@ -134,6 +142,11 @@ REGISTRY = {
         "db",
         "Database spans, sanitised statements and client adapters",
         db,
+    ),
+    "dependency-audit": Drill(
+        "dependency-audit",
+        "Dependency EOL checks and configuration audit",
+        dependency_audit,
     ),
     "doctor-manifest": Drill(
         "doctor-manifest",
@@ -209,6 +222,11 @@ REGISTRY = {
         "cli",
         "CLI skeleton: login, whoami, init, doctor, send-event and config show",
         cli,
+    ),
+    "coldstart": Drill(
+        "coldstart",
+        "Cold-start phases and python -X importtime analysis",
+        coldstart,
     ),
     "tracing": Drill(
         "tracing",

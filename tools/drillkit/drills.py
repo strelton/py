@@ -150,6 +150,8 @@ def facade() -> DrillResult:
 
 def cli() -> DrillResult:
     return _json_drill("cli", "cli_drill.py")
+def coldstart() -> DrillResult:
+    return _json_drill("coldstart", "coldstart_drill.py")
 
 
 def tracing() -> DrillResult:
@@ -180,6 +182,8 @@ def wizard() -> DrillResult:
     return _json_drill("wizard", "wizard_drill.py")
 def health() -> DrillResult:
     return _json_drill("health", "health_drill.py")
+def impact() -> DrillResult:
+    return _json_drill("impact", "impact_drill.py")
 def logs() -> DrillResult:
     return _json_drill("logs", "logs_drill.py")
 def metrics() -> DrillResult:
@@ -190,6 +194,8 @@ def crashfiles() -> DrillResult:
     return _json_drill("crashfiles", "crashfiles_drill.py")
 def db() -> DrillResult:
     return _json_drill("db", "db_drill.py")
+def dependency_audit() -> DrillResult:
+    return _json_drill("dependency-audit", "dependency_audit_drill.py")
 def doctor_manifest() -> DrillResult:
     return _json_drill("doctor-manifest", "doctor_manifest_drill.py")
 def n_plus_one() -> DrillResult:

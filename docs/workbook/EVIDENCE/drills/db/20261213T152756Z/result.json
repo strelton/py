@@ -1,0 +1,27 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/db_drill.py"
+  },
+  "details": "",
+  "drill_id": "db",
+  "duration_ms": 721.6968329958036,
+  "invariants": {
+    "async_redis": true,
+    "asyncpg": true,
+    "asyncpg_span": true,
+    "db_span": true,
+    "django": true,
+    "django_span": true,
+    "emit_duration": true,
+    "error_status": true,
+    "fingerprint": true,
+    "init": true,
+    "pymongo": true,
+    "pymongo_span": true,
+    "redis": true,
+    "redis_span": true,
+    "sanitize": true,
+    "sqlite": true
+  },
+  "passed": true
+}

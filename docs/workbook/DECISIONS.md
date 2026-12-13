@@ -64,3 +64,6 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0039](../adr/0039-local-server.md) | Local development server v0 and inspector | accepted | 2026-12-13 |
 | [0040](../adr/0040-wizard.md) | Wizard v1 detection, preview, apply, verify and undo | accepted | 2026-12-13 |
 | [0041](../adr/0041-remote-config.md) | Signed remote configuration and dynamic sampling | accepted | 2026-12-13 |
+| [0042](../adr/0042-impact-hashing.md) | User impact and tenant hashing | accepted | 2026-12-13 |
+| [0043](../adr/0043-dependency-audit.md) | Dependency inventory and configuration audit | accepted | 2026-12-13 |
+| [0044](../adr/0044-coldstart.md) | Cold start and import time analysis | accepted | 2026-12-13 |

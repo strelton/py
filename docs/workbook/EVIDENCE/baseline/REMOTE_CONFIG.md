@@ -6,7 +6,7 @@ Run 2026-12-13 on CPython 3.13.15.
 
 ```
 $ PYTHONPATH=packages/strelton/src:tools python3 -m drillkit remote-config
-PASS remote-config (184.4 ms)
+PASS remote-config (149.1 ms)
 ```
 
 Probe output:

@@ -96,3 +96,6 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R91 | Wizard verification does not run the app or confirm an event | med | med | Content check only; sandbox verification pending | open |
 | R92 | Remote config client is not wired into init or tracing | med | med | Standalone client; integration pending | open |
 | R93 | Remote config cache is not encrypted | low | low | Signed public configuration; no secrets | open |
+| R94 | Impact hash salt rotation changes every identifier | med | med | Rotation must be coordinated with the cloud side | open |
+| R95 | Package EOL data is not bundled | med | low | Callers supply a table; missing data is unknown | open |
+| R96 | Cold-start analysis does not capture importtime automatically | low | low | Caller runs python -X importtime | open |

@@ -64,6 +64,8 @@ The framework wizard lives in `strelton.wizard`. Verify with the `wizard` drill.
 
 Signed remote configuration and dynamic sampling live in `strelton.remote_config`. Verify with the `remote-config` drill.
 
+Impact hashing lives in `strelton.impact` (`impact` drill). Dependency and configuration auditing lives in `strelton.dependency_audit` (`dependency-audit` drill). Cold-start analysis lives in `strelton.coldstart` (`coldstart` drill).
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

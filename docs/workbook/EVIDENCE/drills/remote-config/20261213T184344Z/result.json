@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/remote_config_drill.py"
+  },
+  "details": "",
+  "drill_id": "remote-config",
+  "duration_ms": 146.92308299709111,
+  "invariants": {
+    "bad_signature": true,
+    "cache_file": true,
+    "disk_cache": true,
+    "downgrade": true,
+    "expired": true,
+    "fetch": true,
+    "future": true,
+    "memory_cache": true,
+    "sample": true,
+    "unknown_setting": true
+  },
+  "passed": true
+}

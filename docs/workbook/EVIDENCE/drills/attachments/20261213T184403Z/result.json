@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/attachments_drill.py"
+  },
+  "details": "",
+  "drill_id": "attachments",
+  "duration_ms": 52.07242500182474,
+  "invariants": {
+    "bounded": true,
+    "content_off": true,
+    "content_on": true,
+    "metadata": true,
+    "no_payload": true,
+    "reject_application/x-sh": true,
+    "reject_text/plain": true
+  },
+  "passed": true
+}

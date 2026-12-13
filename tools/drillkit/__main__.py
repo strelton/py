@@ -65,6 +65,7 @@ from .drills import (
     otel_bridge,
     perf,
     performance_loop,
+    playbooks,
     pools,
     print_capture,
     privacy_process,
@@ -569,6 +570,11 @@ REGISTRY = {
         "notebooks",
         "Jupyter, Papermill and cloud notebook job detection",
         notebooks,
+    ),
+    "playbooks": Drill(
+        "playbooks",
+        "Tuning proposals with canary, approval, receipts and undo",
+        playbooks,
     ),
 }
 

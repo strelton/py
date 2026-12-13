@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.4.5] - 2026-12-13
+
+### Added
+
+- Tuning playbooks with a typed action allowlist, value bounds, canary plans,
+  headroom refusal and named approvals.
+- `TuningPlaybook` proposals move through proposed, approved, applied, verified,
+  inconclusive or undone states.
+- Receipts record proposal, approval, apply, verification and undo steps.
+- Verification reuses the existing guard-metric method and automatically undoes
+  regressed or refused changes.
+- Optional host-agent notifications carry proposal names, action kinds, phases,
+  canary percent and receipt counts. Notification failures do not fail the
+  playbook.
+- `playbooks` drill covering approval enforcement, headroom refusal, canary
+  ceilings, improved, regressed and inconclusive verdicts, receipts and undo.
+- Compatibility re-export for `strelton.playbooks`.
+
 ## [0.4.4] - 2026-12-13
 
 ### Added
@@ -138,6 +156,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.4.5]: https://github.com/strelton/py/releases/tag/v0.4.5
 [0.4.4]: https://github.com/strelton/py/releases/tag/v0.4.4
 [0.4.3]: https://github.com/strelton/py/releases/tag/v0.4.3
 [0.4.2]: https://github.com/strelton/py/releases/tag/v0.4.2

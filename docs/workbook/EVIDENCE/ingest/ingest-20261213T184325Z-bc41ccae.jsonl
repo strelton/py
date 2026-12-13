@@ -1,0 +1,1 @@
+{"bytes": 16, "headers": {"Accept-Encoding": "identity", "Connection": "close", "Content-Length": "16", "Content-Type": "application/json", "Host": "127.0.0.1:34843", "User-Agent": "strelton-python/0.4.5", "X-Strelton-Wire": "1", "X-Strelton-Wire-Supported": "1,2"}, "path": "/api/demo/envelope", "payload": {"event": "slow"}, "received_at": 1797187405.588173, "sequence": 1}

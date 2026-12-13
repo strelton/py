@@ -144,6 +144,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-106 | PW7 continuous profiling with bounded recent windows (PCAP-P05) | done | `observability/continuous_profile.py`, `tools/drills/continuous_profile_drill.py`, `docs/adr/0070-continuous-profile.md` |
 
+| P-107 | PW7 tuning playbooks with canary, approval, receipts and undo (D-LOOP-014) | done | `ops/playbooks.py`, `tools/drills/playbooks_drill.py`, `docs/adr/0071-tuning-playbooks.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

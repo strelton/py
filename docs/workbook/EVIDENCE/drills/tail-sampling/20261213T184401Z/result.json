@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/tail_sampling_drill.py"
+  },
+  "details": "",
+  "drill_id": "tail-sampling",
+  "duration_ms": 51.12057399674086,
+  "invariants": {
+    "bounded": true,
+    "deadline_release": true,
+    "error_kept": true,
+    "errors_always_kept": true,
+    "evicted": true,
+    "head_sampled_kept": true,
+    "normal_buffered": true,
+    "not_released_early": true,
+    "zero_rate_flush": true
+  },
+  "passed": true
+}

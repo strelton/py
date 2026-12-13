@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.4.4"
+CORE_VERSION = "0.4.5"
 
 
 def _json_drill(
@@ -435,3 +435,7 @@ def notebooks() -> DrillResult:
 
 def continuous_profile() -> DrillResult:
     return _json_drill("continuous-profile", "continuous_profile_drill.py")
+
+
+def playbooks() -> DrillResult:
+    return _json_drill("playbooks", "playbooks_drill.py")

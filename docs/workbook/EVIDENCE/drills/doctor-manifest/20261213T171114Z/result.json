@@ -1,0 +1,25 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/doctor_manifest_drill.py"
+  },
+  "details": "",
+  "drill_id": "doctor-manifest",
+  "duration_ms": 683.3743750030408,
+  "invariants": {
+    "cli_doctor": true,
+    "cli_manifest": true,
+    "clock": true,
+    "config_manifest": true,
+    "doctor": true,
+    "doctor_facts": true,
+    "duplicate": true,
+    "fingerprint": true,
+    "manifest": true,
+    "network_down": true,
+    "network_up": true,
+    "outdated": true,
+    "tls_http": true,
+    "tls_invalid": true
+  },
+  "passed": true
+}

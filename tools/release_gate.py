@@ -318,7 +318,18 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--allow-missing-tag", action="store_true")
     args = parser.parse_args(argv)
     version = args.version.strip()
-    artifacts = sorted(args.artifacts_dir.glob(f"strelton-{version}*"))
+    artifacts = sorted(
+        path
+        for path in args.artifacts_dir.iterdir()
+        if path.is_file()
+        and (
+            path.name == f"strelton-{version}.tar.gz"
+            or (
+                path.suffix == ".whl"
+                and path.name.startswith(f"strelton-{version}-")
+            )
+        )
+    )
     provenance, problems = gate(
         version,
         artifacts,

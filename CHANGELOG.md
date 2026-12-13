@@ -25,6 +25,8 @@ Entries are newest first and describe work landed in this repository.
   drill-kit.
 - `strelton-run` now returns the target exit code and writes no result text to
   stdout.
+- The release gate ignores release bundle archives when auditing the wheel and
+  sdist.
 
 ### Verification
 

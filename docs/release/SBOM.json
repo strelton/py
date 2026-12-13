@@ -1,36 +1,36 @@
 {
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
-    "created": "2026-12-13T19:38:54+00:00",
+    "created": "2026-12-13T19:47:02+00:00",
     "creators": [
       "Tool: strelton-release-gate"
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://github.com/strelton/py/releases/tag/v0.5.6",
+  "documentNamespace": "https://github.com/strelton/py/releases/tag/v1.0.0",
   "files": [
     {
       "SPDXID": "SPDXRef-File-1",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "78ca6ac3956bf3debb6dcf6cc52bfca06845383374cf1cb7f464b16b8e69c7ce"
+          "checksumValue": "ad375f965782c4d7b05980c136afc595d6cb47313be6f9f88cc0827fb02d5aae"
         }
       ],
-      "fileName": "strelton-0.5.6-py3-none-any.whl"
+      "fileName": "strelton-1.0.0-py3-none-any.whl"
     },
     {
       "SPDXID": "SPDXRef-File-2",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "74dc8afeea452502523edf59b0d108f94eefbbca81a4571e88e65380ea54f4e7"
+          "checksumValue": "01a2bd5ccd7cfa4fabef544d84452ac655303cec2b571af7c3d4dbc58a4bb8bb"
         }
       ],
-      "fileName": "strelton-0.5.6.tar.gz"
+      "fileName": "strelton-1.0.0.tar.gz"
     }
   ],
-  "name": "strelton-0.5.6",
+  "name": "strelton-1.0.0",
   "packages": [
     {
       "SPDXID": "SPDXRef-Package-strelton",
@@ -39,7 +39,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "name": "strelton",
-      "versionInfo": "0.5.6"
+      "versionInfo": "1.0.0"
     }
   ],
   "spdxVersion": "SPDX-2.3"

@@ -60,3 +60,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R55 | A duplicate init replaces state and may briefly run two transports | low | med | Warning and counter, previous state closed in the swap, one init per process recommended | open |
 | R56 | Check-in event shape and `job` event type are provisional | med | low | Local-only until CR-PY-02; covered by the jobs drill | open |
 | R57 | `strelton run` executes target code in the launcher process | low | med | Same process is intentional; document that it is not a sandbox, and exit after the target | open |
+| R58 | Lambda `module_ms` starts at module import, not process start | low | low | Documented approximation; use a future runtime hook for exact phases | open |
+| R59 | Lambda flush timeout may be too short for a slow endpoint | med | med | Configurable timeout; flush in `finally`; extension helper documented | open |

@@ -22,6 +22,7 @@ from .drills import (
     reloader,
     safe_values,
     scopes,
+    serverless,
     stack_capture,
     tracing,
     transport,
@@ -76,6 +77,11 @@ REGISTRY = {
         "jobs",
         "Check-ins, strelton.monitor and strelton run with crash capture",
         jobs,
+    ),
+    "serverless": Drill(
+        "serverless",
+        "AWS Lambda wrapper, cold-start basics and per-invocation flush",
+        serverless,
     ),
     "reloader": Drill(
         "reloader",

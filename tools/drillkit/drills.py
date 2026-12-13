@@ -108,6 +108,10 @@ def scopes() -> DrillResult:
     return _json_drill("scopes", "scopes_drill.py")
 
 
+def serverless() -> DrillResult:
+    return _json_drill("serverless", "serverless_drill.py")
+
+
 def jobs() -> DrillResult:
     return _json_drill("jobs", "jobs_drill.py")
 

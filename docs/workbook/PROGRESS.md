@@ -49,6 +49,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-041 | ExceptionGroup trees, `__notes__` and `except*` handling with bounded traversal | done | `packages/strelton/src/strelton/stack.py`, `tools/drills/exception_groups_drill.py`, `EVIDENCE/baseline/EXCEPTION-GROUPS.md` |
 | P-042 | Reloader and duplicate init detection (PCAP-X27) | done | `packages/strelton/src/strelton/reloader.py`, `tools/drills/reloader_drill.py`, `EVIDENCE/baseline/RELOADER.md` |
 | P-035 | Check-ins, `strelton.monitor` and `strelton run` (PCAP-J01 to J03) | done | `packages/strelton/src/strelton/jobs.py`, `packages/strelton/src/strelton/cli.py`, `tools/drills/jobs_drill.py`, `EVIDENCE/baseline/JOBS.md` |
+| P-036 | AWS Lambda wrapper, layer and extension flush, cold-start basics | done | `packages/strelton/src/strelton/serverless.py`, `tools/drills/serverless_drill.py`, `EVIDENCE/baseline/SERVERLESS.md` |
 
 ## Checkpoints
 

@@ -1,0 +1,13 @@
+{
+  "artifacts": {
+    "base_url": "http://127.0.0.1:36009"
+  },
+  "details": "{\"error\": \"injected\"}",
+  "drill_id": "ingest-fault-500",
+  "duration_ms": 1.3947600018582307,
+  "invariants": {
+    "recorded": true,
+    "returned_500": true
+  },
+  "passed": true
+}

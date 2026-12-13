@@ -82,6 +82,16 @@ def monitor(
     return _monitor(name, schedule, environment)
 
 
+def lambda_handler(
+    function: Optional[Callable[..., Any]] = None,
+    *,
+    flush_timeout: Optional[float] = 2.0,
+) -> Any:
+    from .serverless import lambda_handler as _lambda_handler
+
+    return _lambda_handler(function, flush_timeout=flush_timeout)
+
+
 def capture_message(
     message: str,
     severity: str = "error",
@@ -283,6 +293,7 @@ __all__ = [
     "instrument_http",
     "is_initialized",
     "isolation",
+    "lambda_handler",
     "merged",
     "monitor",
     "redact",

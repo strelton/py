@@ -28,6 +28,8 @@ Reloader detection lives in `strelton.reloader`; `init` skips watcher parents an
 
 Check-ins live in `strelton.jobs`; `strelton.monitor` is a context manager and sync/async decorator, and `strelton run` executes scripts or modules with auto-init, a check-in and a flush. Verify with the `jobs` drill.
 
+AWS Lambda support lives in `strelton.serverless`: `lambda_handler` preserves the handler, emits one cold-start event and flushes after every invocation. Verify with the `serverless` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

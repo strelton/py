@@ -46,3 +46,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0021](../adr/0021-exception-groups-notes.md) | ExceptionGroup trees and notes | accepted | 2026-12-13 |
 | [0022](../adr/0022-reloader-duplicate-init.md) | Reloader detection and duplicate initialisation | accepted | 2026-12-13 |
 | [0023](../adr/0023-check-ins-monitor-run.md) | Check-ins, monitor and launcher | accepted | 2026-12-13 |
+| [0024](../adr/0024-aws-lambda-wrapper.md) | AWS Lambda wrapper and cold-start basics | accepted | 2026-12-13 |

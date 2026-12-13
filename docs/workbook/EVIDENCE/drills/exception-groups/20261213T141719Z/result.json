@@ -1,0 +1,33 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/exception_groups_drill.py"
+  },
+  "details": "",
+  "drill_id": "exception-groups",
+  "duration_ms": 60.0605900035589,
+  "invariants": {
+    "base_group": true,
+    "cause_chain": true,
+    "child_frames": true,
+    "child_message": true,
+    "child_notes": true,
+    "child_type": true,
+    "children_bound": true,
+    "cycle": true,
+    "depth_bound": true,
+    "except_star": true,
+    "group_children": true,
+    "group_message": true,
+    "group_notes": true,
+    "group_type": true,
+    "nested": true,
+    "non_string_note_skipped": true,
+    "notes_bound": true,
+    "notes_redacted": true,
+    "prune_all_children": true,
+    "prune_control_flow": true,
+    "prune_ignored": true,
+    "prune_nested": true
+  },
+  "passed": true
+}

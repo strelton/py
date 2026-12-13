@@ -88,3 +88,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0070](../adr/0070-continuous-profile.md) | Continuous profiling windows | accepted | 2026-12-13 |
 | [0071](../adr/0071-tuning-playbooks.md) | Tuning playbooks with approvals and receipts | accepted | 2026-12-13 |
 | [0072](../adr/0072-endpoint-cost.md) | Cost per endpoint method and assumptions | accepted | 2026-12-13 |
+| [0073](../adr/0073-ai-safety-evaluation-resilience.md) | AI safety, evaluation and resilience signals | accepted | 2026-12-13 |

@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.4.7] - 2026-12-13
+
+### Added
+
+- Prompt-injection and jailbreak signal counts without prompt content. Signals
+  cover instruction override, system-prompt requests, role escape, jailbreak,
+  tool abuse and encoded payloads.
+- Evaluation hooks that link user feedback labels and optional scores to call
+  ids, with bounded retention and label summaries.
+- Model resilience counters for attempts, retries, rate limits, errors,
+  timeouts, fallback paths, average latency and maximum retry delay.
+- `ai-signals` drill covering signal counts, content-free events, evaluation
+  linking, bounded retention, resilience summaries and invalid inputs.
+- Compatibility re-exports for `strelton.prompt_signals`,
+  `strelton.evaluations` and `strelton.model_resilience`.
+
 ## [0.4.6] - 2026-12-13
 
 ### Added
@@ -172,6 +188,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.4.7]: https://github.com/strelton/py/releases/tag/v0.4.7
 [0.4.6]: https://github.com/strelton/py/releases/tag/v0.4.6
 [0.4.5]: https://github.com/strelton/py/releases/tag/v0.4.5
 [0.4.4]: https://github.com/strelton/py/releases/tag/v0.4.4

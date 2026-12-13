@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/crashfiles_drill.py"
+  },
+  "details": "",
+  "drill_id": "crashfiles",
+  "duration_ms": 722.7550789975794,
+  "invariants": {
+    "auto_deliver": true,
+    "classify": true,
+    "init": true,
+    "install": true,
+    "manual_deliver": true,
+    "manual_event": true,
+    "parse": true,
+    "read_crash_files": true,
+    "signal_name": true,
+    "watchdog": true
+  },
+  "passed": true
+}

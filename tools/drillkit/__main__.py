@@ -7,6 +7,7 @@ from .drills import (
     ai,
     ai_agents,
     ai_budgets,
+    ai_signals,
     attachments,
     azure_functions,
     batch,
@@ -536,6 +537,11 @@ REGISTRY = {
         "ai-budgets",
         "Token and cost budgets with stream abort tracking",
         ai_budgets,
+    ),
+    "ai-signals": Drill(
+        "ai-signals",
+        "Prompt-injection counts, evaluation links and model resilience",
+        ai_signals,
     ),
     "deployment": Drill(
         "deployment",

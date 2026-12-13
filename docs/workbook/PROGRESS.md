@@ -148,6 +148,10 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-108 | PW7 cost per endpoint arithmetic and assumptions (D-LOOP-015) | done | `observability/endpoint_cost.py`, `tools/drills/endpoint_cost_drill.py`, `docs/adr/0072-endpoint-cost.md` |
 
+| P-109 | PW7 prompt-injection and jailbreak signal counts without content (PCAP-A06) | done | `ai/prompt_signals.py`, `tools/drills/ai_signals_drill.py`, `docs/adr/0073-ai-safety-evaluation-resilience.md` |
+| P-110 | PW7 evaluation hooks linking feedback to call ids (PCAP-A09) | done | `ai/evaluations.py`, `tools/drills/ai_signals_drill.py`, `docs/adr/0073-ai-safety-evaluation-resilience.md` |
+| P-111 | PW7 model fallback, retry and rate-limit visibility (PCAP-A11) | done | `ai/model_resilience.py`, `tools/drills/ai_signals_drill.py`, `docs/adr/0073-ai-safety-evaluation-resilience.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

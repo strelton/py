@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.4.6"
+CORE_VERSION = "0.4.7"
 
 
 def _json_drill(
@@ -443,3 +443,7 @@ def playbooks() -> DrillResult:
 
 def endpoint_cost() -> DrillResult:
     return _json_drill("endpoint-cost", "endpoint_cost_drill.py")
+
+
+def ai_signals() -> DrillResult:
+    return _json_drill("ai-signals", "ai_signals_drill.py")

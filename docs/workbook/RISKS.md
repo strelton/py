@@ -127,3 +127,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R122 | Continuous profile windows grow without bound or expose source | med | low | Window ring, unique-stack cap, top-N cap, count-only summaries, deterministic drill | open |
 | R123 | Tuning playbook applies a harmful change without approval or rollback | high | low | Typed action allowlist, headroom and canary ceilings, named reviewer, automatic undo on regression, receipts | open |
 | R124 | Endpoint cost aggregation leaks identifiers or overstates money | med | low | Query and fragment stripping, identifier placeholders, cardinality bound, explicit price and assumptions, known-input drill | open |
+| R125 | Prompt signal counting retains prompt text or evaluation data grows unbounded | high | low | Local phrase matching only, count-only events, bounded evaluation deque and resilience attempts, leak check in drill | open |

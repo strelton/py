@@ -71,6 +71,10 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-067 | User impact and tenant hashing | done | `packages/strelton/src/strelton/impact.py`, `tools/drills/impact_drill.py`, `EVIDENCE/baseline/IMPACT.md` |
 | P-064 | Dependency inventory, configuration audit and end-of-life detection | partial | `packages/strelton/src/strelton/dependency_audit.py`, `deps audit` CLI, `EVIDENCE/baseline/DEPENDENCY_AUDIT.md`; package EOL table caller-supplied |
 | P-069 | Cold start and import time analysis | partial | `packages/strelton/src/strelton/coldstart.py`, `coldstart` CLI, `EVIDENCE/baseline/COLDSTART.md`; no automatic importtime capture |
+| P-060 | Crash-safe disk queue with optional encryption | done | `packages/strelton/src/strelton/diskqueue.py`, `tools/drills/diskqueue_drill.py`, `EVIDENCE/baseline/DISKQUEUE.md` |
+| P-066 | Feature flags and OpenFeature-style resolution | partial | `packages/strelton/src/strelton/feature_flags.py`, `tools/drills/feature_flags_drill.py`, `EVIDENCE/baseline/FEATURE_FLAGS.md`; no remote provider |
+| P-068 | Pool saturation signals | partial | `packages/strelton/src/strelton/pools.py`, `tools/drills/pools_drill.py`, `EVIDENCE/baseline/POOLS.md`; caller-driven sampling |
+| P-062 | Loop stall sampler | partial | `packages/strelton/src/strelton/loopwatch.py`, `tools/drills/loopwatch_drill.py`, `EVIDENCE/baseline/LOOPWATCH.md`; no asyncio instrumentation |
 
 ## Checkpoints
 

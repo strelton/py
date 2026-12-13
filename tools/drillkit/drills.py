@@ -146,6 +146,8 @@ def web() -> DrillResult:
 
 def facade() -> DrillResult:
     return _json_drill("facade", "facade_drill.py")
+def feature_flags() -> DrillResult:
+    return _json_drill("feature-flags", "feature_flags_drill.py")
 
 
 def cli() -> DrillResult:
@@ -186,6 +188,8 @@ def impact() -> DrillResult:
     return _json_drill("impact", "impact_drill.py")
 def logs() -> DrillResult:
     return _json_drill("logs", "logs_drill.py")
+def loopwatch() -> DrillResult:
+    return _json_drill("loopwatch", "loopwatch_drill.py")
 def metrics() -> DrillResult:
     return _json_drill("metrics", "metrics_drill.py")
 def sessions() -> DrillResult:
@@ -196,10 +200,14 @@ def db() -> DrillResult:
     return _json_drill("db", "db_drill.py")
 def dependency_audit() -> DrillResult:
     return _json_drill("dependency-audit", "dependency_audit_drill.py")
+def diskqueue() -> DrillResult:
+    return _json_drill("diskqueue", "diskqueue_drill.py")
 def doctor_manifest() -> DrillResult:
     return _json_drill("doctor-manifest", "doctor_manifest_drill.py")
 def n_plus_one() -> DrillResult:
     return _json_drill("n-plus-one", "n_plus_one_drill.py")
+def pools() -> DrillResult:
+    return _json_drill("pools", "pools_drill.py")
 def explain_inventory() -> DrillResult:
     return _json_drill("explain-inventory", "explain_inventory_drill.py")
 def concurrency() -> DrillResult:

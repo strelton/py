@@ -13,12 +13,14 @@ from .drills import (
     crashfiles,
     db,
     dependency_audit,
+    diskqueue,
     doctor_manifest,
     ed25519,
     exception_groups,
     exception_hooks,
     explain_inventory,
     facade,
+    feature_flags,
     filters,
     frameworks,
     health,
@@ -29,8 +31,10 @@ from .drills import (
     jobs,
     local_server,
     logs,
+    loopwatch,
     metrics,
     n_plus_one,
+    pools,
     process_model,
     queues,
     redaction,
@@ -123,6 +127,11 @@ REGISTRY = {
         "Structured logs, templates, sampling and logger adapters",
         logs,
     ),
+    "loopwatch": Drill(
+        "loopwatch",
+        "Event-loop stall sampling and summaries",
+        loopwatch,
+    ),
     "metrics": Drill(
         "metrics",
         "Counters, gauges, sets, mergeable histograms and timers",
@@ -148,6 +157,11 @@ REGISTRY = {
         "Dependency EOL checks and configuration audit",
         dependency_audit,
     ),
+    "diskqueue": Drill(
+        "diskqueue",
+        "Crash-safe on-disk queue with recovery and optional encryption",
+        diskqueue,
+    ),
     "doctor-manifest": Drill(
         "doctor-manifest",
         "Full doctor checks and generated data manifest",
@@ -157,6 +171,11 @@ REGISTRY = {
         "n-plus-one",
         "Repeated database statement detection and slow span enrichment",
         n_plus_one,
+    ),
+    "pools": Drill(
+        "pools",
+        "Database and worker pool saturation observations",
+        pools,
     ),
     "explain-inventory": Drill(
         "explain-inventory",
@@ -217,6 +236,11 @@ REGISTRY = {
         "facade",
         "Lazy public API, init, capture, scope, flush, close and the import gate",
         facade,
+    ),
+    "feature-flags": Drill(
+        "feature-flags",
+        "Deterministic feature flags and OpenFeature-style resolution",
+        feature_flags,
     ),
     "cli": Drill(
         "cli",

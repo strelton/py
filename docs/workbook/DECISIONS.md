@@ -67,3 +67,7 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0042](../adr/0042-impact-hashing.md) | User impact and tenant hashing | accepted | 2026-12-13 |
 | [0043](../adr/0043-dependency-audit.md) | Dependency inventory and configuration audit | accepted | 2026-12-13 |
 | [0044](../adr/0044-coldstart.md) | Cold start and import time analysis | accepted | 2026-12-13 |
+| [0045](../adr/0045-diskqueue.md) | Crash-safe disk queue | accepted | 2026-12-13 |
+| [0046](../adr/0046-feature-flags.md) | Feature flags | accepted | 2026-12-13 |
+| [0047](../adr/0047-pools.md) | Pool saturation observations | accepted | 2026-12-13 |
+| [0048](../adr/0048-loopwatch.md) | Event-loop stall sampling | accepted | 2026-12-13 |

@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/schedulers_drill.py"
+  },
+  "details": "",
+  "drill_id": "schedulers",
+  "duration_ms": 746.9155450016842,
+  "invariants": {
+    "adapters": true,
+    "apscheduler": true,
+    "catch_up": true,
+    "due": true,
+    "first": true,
+    "grace": true,
+    "init": true,
+    "missed": true,
+    "timeout": true,
+    "too_soon": true
+  },
+  "passed": true
+}

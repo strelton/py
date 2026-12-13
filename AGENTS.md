@@ -66,6 +66,8 @@ Signed remote configuration and dynamic sampling live in `strelton.remote_config
 
 Impact hashing lives in `strelton.impact` (`impact` drill). Dependency and configuration auditing lives in `strelton.dependency_audit` (`dependency-audit` drill). Cold-start analysis lives in `strelton.coldstart` (`coldstart` drill).
 
+Disk spooling lives in `strelton.diskqueue` (`diskqueue` drill). Feature flags live in `strelton.feature_flags` (`feature-flags` drill). Pool observations live in `strelton.pools` (`pools` drill). Loop stall sampling lives in `strelton.loopwatch` (`loopwatch` drill).
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

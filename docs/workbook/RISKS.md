@@ -99,3 +99,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R94 | Impact hash salt rotation changes every identifier | med | med | Rotation must be coordinated with the cloud side | open |
 | R95 | Package EOL data is not bundled | med | low | Callers supply a table; missing data is unknown | open |
 | R96 | Cold-start analysis does not capture importtime automatically | low | low | Caller runs python -X importtime | open |
+| R97 | Disk queue uses one file per event | low | low | Bounded by count and bytes; monitor inode use | open |
+| R98 | Feature flags have no remote provider or exposure events | med | low | Definitions are local; add a provider later | open |
+| R99 | Pool sampling is caller-driven | med | low | Integrate with pool events before relying on it | open |
+| R100 | Thread loop sampler measures its own heartbeat | med | low | Call beat from the real loop for accurate data | open |

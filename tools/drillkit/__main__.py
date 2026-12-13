@@ -13,6 +13,7 @@ from .drills import (
     exception_hooks,
     facade,
     filters,
+    health,
     hello,
     ingest_fault_500,
     ingest_roundtrip,
@@ -82,6 +83,11 @@ REGISTRY = {
         "serverless",
         "AWS Lambda wrapper, cold-start basics and per-invocation flush",
         serverless,
+    ),
+    "health": Drill(
+        "health",
+        "Runtime facts, cgroups, GC callbacks and event-loop lag",
+        health,
     ),
     "reloader": Drill(
         "reloader",

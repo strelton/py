@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/health_drill.py"
+  },
+  "details": "",
+  "drill_id": "health",
+  "duration_ms": 211.2788179947529,
+  "invariants": {
+    "cgroup": true,
+    "gc": true,
+    "interpreter": true,
+    "loop": true,
+    "memory": true,
+    "snapshot": true
+  },
+  "passed": true
+}

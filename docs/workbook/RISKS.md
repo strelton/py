@@ -62,3 +62,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R57 | `strelton run` executes target code in the launcher process | low | med | Same process is intentional; document that it is not a sandbox, and exit after the target | open |
 | R58 | Lambda `module_ms` starts at module import, not process start | low | low | Documented approximation; use a future runtime hook for exact phases | open |
 | R59 | Lambda flush timeout may be too short for a slow endpoint | med | med | Configurable timeout; flush in `finally`; extension helper documented | open |
+| R60 | Runtime health facts depend on Linux `/proc` and `/sys` | med | low | Unavailable fields return `None`; document platform scope | open |
+| R61 | Health facts are not yet wired into the event pipeline | med | low | P-046 provides local facts; P-063 adds snapshots and prediction | open |

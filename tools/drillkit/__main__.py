@@ -7,6 +7,7 @@ from .drills import (
     config,
     connection,
     consent,
+    ed25519,
     exception_hooks,
     facade,
     hello,
@@ -105,6 +106,11 @@ REGISTRY = {
         "consent",
         "Category consent, request scopes, withdrawal, queue purge and identifier purge",
         consent,
+    ),
+    "ed25519": Drill(
+        "ed25519",
+        "RFC 8032 vectors, malformed signatures and signed key bundle loading",
+        ed25519,
     ),
 }
 

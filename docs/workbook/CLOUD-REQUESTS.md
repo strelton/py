@@ -21,3 +21,4 @@ The cloud contract is owned by the cloud (R-6). The SDK invents no wire fields.
 | CR-PY-13 | `ai_call` items (shared) plus `gpu_health` items and serving metrics | PW5 | requested | |
 | CR-PY-14 | Job/pipeline freshness check-in extensions (last success, expected cadence, row counts; never content) | PW5 | requested | |
 | CR-PY-15 | Staging ingest reachability, server key, contract artifacts, freshness hashes | PW0 | blocked | no credentials/endpoint; local contract-agnostic simulator built (`tools/ingest`) |
+| CR-PY-16 | Key bundle envelope, signature domain separation, root trust-anchor distribution, rotation and revocation feed | PW4 | requested | local loader uses exact signed bytes plus a detached signature; schema provisional |

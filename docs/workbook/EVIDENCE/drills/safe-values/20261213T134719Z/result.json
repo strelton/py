@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/safe_values_drill.py"
+  },
+  "details": "",
+  "drill_id": "safe-values",
+  "duration_ms": 35.26866999891354,
+  "invariants": {
+    "big_truncated": true,
+    "bytes_length": true,
+    "cycle_marked": true,
+    "denylist": true,
+    "depth_limit": true,
+    "exception_type": true,
+    "format_calls": true,
+    "json": true,
+    "mapping_items_bypassed": true,
+    "repr_calls": true,
+    "representer_guarded": true,
+    "str_calls": true
+  },
+  "passed": true
+}

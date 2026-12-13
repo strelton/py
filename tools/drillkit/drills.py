@@ -142,3 +142,7 @@ def redaction() -> DrillResult:
 
 def consent() -> DrillResult:
     return _json_drill("consent", "consent_drill.py")
+
+
+def ed25519() -> DrillResult:
+    return _json_drill("ed25519", "ed25519_drill.py")

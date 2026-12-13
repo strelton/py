@@ -16,6 +16,8 @@ Redaction is always-on in `_facade._deliver`; configure it with `STRELTON_REDACT
 
 Consent is checked before redaction in `_facade._deliver`; use `STRELTON_CONSENT_DEFAULT`, `set_consent`, `consent_scope` and `withdraw_consent`; verify with the `consent` drill.
 
+Ed25519 verification and signed key bundle loading live in `strelton._remote`; verify with the `ed25519` drill. The bundle schema and trust anchor are provisional pending CR-PY-16.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

@@ -40,3 +40,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0015](../adr/0015-tracing.md) | Tracing core, propagation and HTTP instrumentation | accepted | 2026-12-13 |
 | [0016](../adr/0016-redaction-engine.md) | Always-on redaction engine | accepted | 2026-12-13 |
 | [0017](../adr/0017-consent-and-purge.md) | Consent categories, request scopes and withdrawal purge | accepted | 2026-12-13 |
+| [0018](../adr/0018-ed25519-key-bundle.md) | In-package Ed25519 verification and key bundle loading | accepted | 2026-12-13 |

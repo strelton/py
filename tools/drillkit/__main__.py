@@ -39,6 +39,7 @@ from .drills import (
     n_plus_one,
     otel_bridge,
     pools,
+    privacy_process,
     process_model,
     queues,
     redaction,
@@ -110,6 +111,11 @@ REGISTRY = {
         "process-model",
         "Detect the process model and reset identity and sequence after fork",
         process_model,
+    ),
+    "privacy-process": Drill(
+        "privacy-process",
+        "Privacy redaction, consent and process identity suite",
+        privacy_process,
     ),
     "jobs": Drill(
         "jobs",

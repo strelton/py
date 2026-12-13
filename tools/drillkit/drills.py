@@ -120,6 +120,8 @@ def local_server() -> DrillResult:
 
 def process_model() -> DrillResult:
     return _json_drill("process-model", "process_drill.py")
+def privacy_process() -> DrillResult:
+    return _json_drill("privacy-process", "privacy_process_drill.py")
 
 
 def reloader() -> DrillResult:

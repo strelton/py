@@ -180,6 +180,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 
 | P-128 | Close DEC-P1..DEC-P10 in the decision ledger with accepted ADR links | done | `docs/workbook/DECISIONS.md` |
 
+| P-129 | Add an SDK soak harness with memory and thread bounds, plus the `sdk-soak` drill | done | `tools/soak.py`, `tools/drills/sdk_soak_drill.py`, `docs/adr/0085-sdk-soak-harness.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

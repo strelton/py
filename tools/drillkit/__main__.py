@@ -93,6 +93,7 @@ from .drills import (
     safe_values,
     schedulers,
     scopes,
+    sdk_soak,
     security_signals,
     serverless,
     sessions,
@@ -230,6 +231,11 @@ REGISTRY = {
         "soak",
         "Bounded randomized soak of the durable queue with fault recovery",
         soak,
+    ),
+    "sdk-soak": Drill(
+        "sdk-soak",
+        "Short SDK event-pipeline soak with memory and thread bounds",
+        sdk_soak,
     ),
     "contract": Drill(
         "contract",

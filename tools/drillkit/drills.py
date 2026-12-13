@@ -239,6 +239,10 @@ def sessions() -> DrillResult:
     return _json_drill("sessions", "sessions_drill.py")
 def soak() -> DrillResult:
     return _json_drill("soak", "soak_drill.py")
+
+
+def sdk_soak() -> DrillResult:
+    return _json_drill("sdk-soak", "sdk_soak_drill.py")
 def contract() -> DrillResult:
     return _json_drill("contract", "contract_drill.py", system=True)
 

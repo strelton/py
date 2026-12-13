@@ -18,3 +18,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R12 | Sandbox limits (no GPU, no real servers) | high | med | PARTIAL markers, never claim unproven results | open |
 | R13 | Cross-SDK naming divergence after the Strelton rebrand | high | med | Agree `STRELTON_*` adoption or a mapping with cloud/JS; keep key kinds unchanged | open |
 | R14 | Custom representers block or run long; the budget is measured after the call | med | med | Keep representers explicit; document the limit; add thread isolation if a real case appears | open |
+| R15 | In-app classification mislabels vendored or editable-install code | med | med | Configurable roots, documentation, drills with explicit roots | open |

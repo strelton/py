@@ -27,3 +27,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0002](../adr/0002-repository-layout.md) | Repository layout (uv workspace, src core) | accepted | 2026-12-13 |
 | [0003](../adr/0003-tooling-and-gates.md) | Tooling and gates (hatchling, uv, ruff, mypy, conformance) | accepted | 2026-12-13 |
 | [0004](../adr/0004-safe-value-handling.md) | Safe value handling and serialisation | accepted | 2026-12-13 |
+| [0005](../adr/0005-stack-extraction.md) | Stack extraction and exception chains | accepted | 2026-12-13 |

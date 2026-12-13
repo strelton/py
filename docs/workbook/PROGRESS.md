@@ -29,6 +29,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-011 | Shared conformance vector pack wired into a drill | blocked | vector pack absent |
 | P-012 | Trusted publishing config + release dry run; PyPI name list | done | `.github/workflows/publish.yml`, `docs/release/TRUSTED-PUBLISHING.md`, `tools/release_dry_run.sh`, `EVIDENCE/baseline/RELEASE-DRY-RUN.md` |
 | P-013 | Safe value handling and serialisation with hostile object drills | done | `packages/strelton/src/strelton/safe_value.py`, `tools/drills/safe_values_drill.py`, `EVIDENCE/baseline/SAFE-VALUES.md` |
+| P-015 | Stack extraction, in-app detection, filename normalisation and exception chains | done | `packages/strelton/src/strelton/stack.py`, `tools/drills/stack_drill.py`, `EVIDENCE/baseline/STACK-CAPTURE.md` |
 
 ## Checkpoints
 

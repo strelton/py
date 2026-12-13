@@ -5,3 +5,15 @@ The permanent rules for this repository are in [agent.md](agent.md). Read it fir
 Development secrets are managed with `tools/secret_manager.py` and stored in the git-ignored `.secrets/` directory. Never commit credentials.
 
 Work is tracked in `docs/workbook/PROGRESS.md`. Assurance comes from practical drills, not code-based tests.
+
+## Commands
+
+Gate: `bash tools/verify.sh` (conformance, ruff, mypy).
+
+Drill: `PYTHONPATH=tools python3 -m drillkit <name>`.
+
+Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
+
+```sh
+python3 tools/secret_manager.py run -- bash -c 'git -c credential.helper="!f() { echo username=x-access-token; echo password=$GITHUB_TOKEN; }; f" push origin <branch>'
+```

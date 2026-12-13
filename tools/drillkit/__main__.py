@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .drills import hello, ingest_fault_500, ingest_roundtrip, safe_values
+from .drills import hello, ingest_fault_500, ingest_roundtrip, safe_values, stack_capture
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
 
@@ -22,6 +22,11 @@ REGISTRY = {
         "safe-values",
         "Sanitize hostile objects without calling repr, str, format, iter or len",
         safe_values,
+    ),
+    "stack-capture": Drill(
+        "stack-capture",
+        "Capture frames, in-app flags, normalised messages and exception chains",
+        stack_capture,
     ),
 }
 

@@ -224,6 +224,8 @@ def otel_bridge() -> DrillResult:
     return _json_drill("otel-bridge", "otel_bridge_drill.py")
 def pools() -> DrillResult:
     return _json_drill("pools", "pools_drill.py")
+def perf() -> DrillResult:
+    return _json_drill("perf", "perf_drill.py")
 def explain_inventory() -> DrillResult:
     return _json_drill("explain-inventory", "explain_inventory_drill.py")
 def concurrency() -> DrillResult:

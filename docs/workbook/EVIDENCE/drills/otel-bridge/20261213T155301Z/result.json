@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/otel_bridge_drill.py"
+  },
+  "details": "",
+  "drill_id": "otel-bridge",
+  "duration_ms": 45.943978999275714,
+  "invariants": {
+    "bridge": true,
+    "convert": true,
+    "internal": true,
+    "invalid": true,
+    "many": true,
+    "no_parent": true,
+    "object": true
+  },
+  "passed": true
+}

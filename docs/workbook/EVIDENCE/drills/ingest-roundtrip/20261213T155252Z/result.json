@@ -1,0 +1,14 @@
+{
+  "artifacts": {
+    "base_url": "http://127.0.0.1:42593"
+  },
+  "details": "{\"accepted\": true}",
+  "drill_id": "ingest-roundtrip",
+  "duration_ms": 10.45239999803016,
+  "invariants": {
+    "accepted": true,
+    "recorded": true,
+    "sequenced": true
+  },
+  "passed": true
+}

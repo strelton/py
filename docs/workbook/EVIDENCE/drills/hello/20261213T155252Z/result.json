@@ -1,0 +1,13 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python -c import strelton; print(strelton.__version__)"
+  },
+  "details": "",
+  "drill_id": "hello",
+  "duration_ms": 27.933069999562576,
+  "invariants": {
+    "exit_zero": true,
+    "version_ok": true
+  },
+  "passed": true
+}

@@ -38,6 +38,7 @@ from .drills import (
     metrics,
     n_plus_one,
     otel_bridge,
+    perf,
     pools,
     privacy_process,
     process_model,
@@ -212,6 +213,11 @@ REGISTRY = {
         "pools",
         "Database and worker pool saturation observations",
         pools,
+    ),
+    "perf": Drill(
+        "perf",
+        "Loop stall detection, cold-start phases and queue throughput bounds",
+        perf,
     ),
     "explain-inventory": Drill(
         "explain-inventory",

@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/source_context_drill.py"
+  },
+  "details": "",
+  "drill_id": "source-context",
+  "duration_ms": 81.52580799651332,
+  "invariants": {
+    "bundle": true,
+    "bundle_content": true,
+    "cli": true,
+    "combined": true,
+    "locals": true,
+    "off_by_default": true,
+    "source": true,
+    "upload_guard": true
+  },
+  "passed": true
+}

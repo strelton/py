@@ -134,6 +134,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-099 | Cron timer parsing for uninstrumented jobs (PCAP-J11) | done | `runtime/timers.py`, `tools/drills/timers_drill.py` |
 | P-100 | Data app breadth: Dash, Panel, NiceGUI, Reflex and Shiny decorators (PW6) | done | `integrations/data_apps.py`, `tools/drills/data_apps_drill.py` |
 
+| P-101 | Release 0.4.1: absolute stack frame paths and changelog order | done | `core/stack.py`, `CHANGELOG.md`, `tools/drills/stack_drill.py` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

@@ -1,5 +1,7 @@
 import json
+import os
 
+from strelton.runtime.timers import parse_cron
 from strelton.stack import capture_exception
 
 
@@ -59,7 +61,17 @@ def main() -> int:
         limited_chain = capture_exception(exc, max_chain=1)
     cause_snapshot = cause_chain()
     suppressed_snapshot = suppressed_chain()
+    try:
+        json.loads("{")
+    except json.JSONDecodeError as exc:
+        external_snapshot = capture_exception(exc)
+    try:
+        parse_cron("bad")
+    except ValueError as exc:
+        sdk_snapshot = capture_exception(exc)
     frames = snapshot.get("frames", [])
+    external_frames = external_snapshot.get("frames", [])
+    sdk_frames = sdk_snapshot.get("frames", [])
     functions = {frame.get("function") for frame in frames}
     checks = {
         "type": str(snapshot.get("type", "")).endswith("ValueError"),
@@ -74,6 +86,24 @@ def main() -> int:
         ),
         "relative": all(
             not str(frame.get("filename", "")).startswith("/") for frame in frames
+        ),
+        "parent_dirs": all(
+            os.sep in str(frame.get("filename", "")) or "/" in str(frame.get("filename", ""))
+            for frame in frames
+        ),
+        "abs_paths": all(
+            os.path.isabs(str(frame.get("abs_path", ""))) for frame in frames
+        ),
+        "external_paths": all(
+            os.path.isabs(str(frame.get("abs_path", "")))
+            and "/" in str(frame.get("filename", ""))
+            for frame in external_frames
+            if not frame.get("in_app")
+        ),
+        "sdk_frames": all(
+            not frame.get("in_app")
+            for frame in sdk_frames
+            if str(frame.get("module", "")).startswith("strelton.")
         ),
         "frame_limit": len(limited.get("frames", [])) == 1
         and bool(limited.get("frames_truncated")),

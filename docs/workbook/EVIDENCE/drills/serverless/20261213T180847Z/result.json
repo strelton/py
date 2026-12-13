@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/serverless_drill.py"
+  },
+  "details": "",
+  "drill_id": "serverless",
+  "duration_ms": 715.5474249957479,
+  "invariants": {
+    "async": true,
+    "cold_fields": true,
+    "cold_once": true,
+    "cold_start": true,
+    "crash": true,
+    "flush": true,
+    "init": true,
+    "is_lambda": true,
+    "result": true
+  },
+  "passed": true
+}

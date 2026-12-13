@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/replay_drill.py"
+  },
+  "details": "",
+  "drill_id": "replay",
+  "duration_ms": 49.005098997440655,
+  "invariants": {
+    "bounded": true,
+    "delivered": true,
+    "invalid_speed": true,
+    "isolated": true,
+    "order": true,
+    "records": true,
+    "timing": true
+  },
+  "passed": true
+}

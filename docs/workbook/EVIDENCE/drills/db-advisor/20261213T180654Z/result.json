@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/db_advisor_drill.py"
+  },
+  "details": "",
+  "drill_id": "db-advisor",
+  "duration_ms": 83.11080800194759,
+  "invariants": {
+    "confidence": true,
+    "count": true,
+    "explain": true,
+    "explain_sanitized": true,
+    "no_literal": true,
+    "proposal": true,
+    "read_only_required": true,
+    "reject_delete": true,
+    "reject_update": true,
+    "snapshot": true
+  },
+  "passed": true
+}

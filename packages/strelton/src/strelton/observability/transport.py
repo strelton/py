@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Any, Optional
 
+from strelton import __version__
+
 from .tracing import _suppress_http_requests
 
 
@@ -219,7 +221,7 @@ class Transport:
             return False, None
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "strelton-python/0.0.1",
+            "User-Agent": f"strelton-python/{__version__}",
             "X-Strelton-Wire": str(self._wire_version),
             "X-Strelton-Wire-Supported": "1,2",
         }

@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/n_plus_one_drill.py"
+  },
+  "details": "",
+  "drill_id": "n-plus-one",
+  "duration_ms": 717.0570300004329,
+  "invariants": {
+    "detected": true,
+    "detector": true,
+    "detector_reset": true,
+    "detector_snapshot": true,
+    "init": true,
+    "sanitised": true,
+    "slow": true,
+    "threshold": true
+  },
+  "passed": true
+}

@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/ai_agents_drill.py"
+  },
+  "details": "",
+  "drill_id": "ai-agents",
+  "duration_ms": 159.8527699970873,
+  "invariants": {
+    "async": true,
+    "error": true,
+    "result": true,
+    "run_event": true,
+    "spans": true,
+    "step_events": true,
+    "steps": true
+  },
+  "passed": true
+}

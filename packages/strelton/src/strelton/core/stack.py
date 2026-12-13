@@ -22,7 +22,7 @@ _UUID = re.compile(
 )
 _LONG_HEX = re.compile(r"\b[0-9a-fA-F]{16,}\b")
 _WHITESPACE = re.compile(r"\s+")
-_SDK_ROOT = os.path.dirname(os.path.abspath(__file__))
+_SDK_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _external_roots() -> tuple[str, ...]:
@@ -290,6 +290,7 @@ def _frame_info(frame: Any, lineno: int, roots: tuple[str, ...]) -> dict[str, An
         "module": module,
         "function": function,
         "filename": _normalize_filename(abs_path, roots, in_app) if abs_path else "",
+        "abs_path": abs_path,
         "lineno": int(lineno),
         "in_app": in_app,
     }
@@ -317,7 +318,7 @@ def _normalize_filename(abs_path: str, roots: tuple[str, ...], in_app: bool) -> 
         for root in roots:
             if _is_under(abs_path, root):
                 return os.path.relpath(abs_path, root).replace(os.sep, "/")
-    return os.path.basename(abs_path)
+    return abs_path.replace(os.sep, "/")
 
 
 def _is_under(path: str, base: str) -> bool:

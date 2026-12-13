@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/verification_drill.py"
+  },
+  "details": "",
+  "drill_id": "verification",
+  "duration_ms": 49.258159000601154,
+  "invariants": {
+    "aa": true,
+    "apply": true,
+    "approval_required": true,
+    "confidence": true,
+    "delta": true,
+    "error_guard": true,
+    "headroom": true,
+    "improved": true,
+    "samples": true,
+    "undo": true
+  },
+  "passed": true
+}

@@ -28,6 +28,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-010 | Cloud requests in `CLOUD-REQUESTS.md`; align key model | in_progress | `CLOUD-REQUESTS.md` |
 | P-011 | Shared conformance vector pack wired into a drill | blocked | vector pack absent |
 | P-012 | Trusted publishing config + release dry run; PyPI name list | done | `.github/workflows/publish.yml`, `docs/release/TRUSTED-PUBLISHING.md`, `tools/release_dry_run.sh`, `EVIDENCE/baseline/RELEASE-DRY-RUN.md` |
+| P-013 | Safe value handling and serialisation with hostile object drills | done | `packages/strelton/src/strelton/safe_value.py`, `tools/drills/safe_values_drill.py`, `EVIDENCE/baseline/SAFE-VALUES.md` |
 
 ## Checkpoints
 

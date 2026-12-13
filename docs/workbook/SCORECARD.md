@@ -1,6 +1,6 @@
 # SCORECARD
 
-Generated: 2026-12-13T11:31:23Z
+Generated: 2026-12-13T12:31:57Z
 
 ## Catalog (from the workbook)
 
@@ -34,7 +34,7 @@ Generated: 2026-12-13T11:31:23Z
 
 | Metric | Value |
 |---|---|
-| Public symbols in runtime package | 0 |
+| Public symbols in runtime package | 4 |
 
 ## Sentry baseline
 

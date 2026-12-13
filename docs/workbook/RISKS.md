@@ -17,3 +17,4 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R11 | Statistical misuse by users reading dashboards | med | med | Verdict wording, required sample sizes, no claims without records | open |
 | R12 | Sandbox limits (no GPU, no real servers) | high | med | PARTIAL markers, never claim unproven results | open |
 | R13 | Cross-SDK naming divergence after the Strelton rebrand | high | med | Agree `STRELTON_*` adoption or a mapping with cloud/JS; keep key kinds unchanged | open |
+| R14 | Custom representers block or run long; the budget is measured after the call | med | med | Keep representers explicit; document the limit; add thread isolation if a real case appears | open |

@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/safe_values_drill.py"
+  },
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/safe_values_drill.py\", line 104, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"/workspace/project/tools/drills/safe_values_drill.py\", line 94, in main\n    \"denylist\": sanitize(\n                ~~~~~~~~~\n        {\"password\": \"x\"}, SafeValuePolicy(denylist=frozenset({\"password\"}))\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    )[\"password\"]\n    ~^^^^^^^^^^^^\nKeyError: 'password'",
+  "drill_id": "safe-values",
+  "duration_ms": 88.6398789989471,
+  "invariants": {},
+  "passed": false
+}

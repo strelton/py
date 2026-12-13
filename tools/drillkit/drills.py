@@ -1,8 +1,9 @@
+import json
 import time
 
 from .evidence import DrillResult
 from .ingest import send_event
-from .sandbox import base_env, interpreter_argv, run_command
+from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
 CORE_VERSION = "0.0.1"
 
@@ -65,3 +66,23 @@ def ingest_fault_500() -> DrillResult:
         )
     finally:
         server.stop()
+
+
+def safe_values() -> DrillResult:
+    script = ROOT / "tools" / "drills" / "safe_values_drill.py"
+    argv = ["uv", "run", "--no-project", "--python", "3.13", "python", str(script)]
+    result = run_command(argv, env=base_env())
+    try:
+        checks = json.loads(result.stdout.strip() or "{}")
+    except json.JSONDecodeError:
+        checks = {"json_parse": False}
+    invariants = {key: bool(value) for key, value in checks.items()}
+    passed = result.returncode == 0 and bool(invariants) and all(invariants.values())
+    return DrillResult(
+        "safe-values",
+        passed,
+        result.duration_ms,
+        invariants,
+        result.stderr.strip(),
+        {"argv": " ".join(result.argv)},
+    )

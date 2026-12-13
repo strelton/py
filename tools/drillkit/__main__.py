@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .drills import hello, ingest_fault_500, ingest_roundtrip
+from .drills import hello, ingest_fault_500, ingest_roundtrip, safe_values
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
 
@@ -17,6 +17,11 @@ REGISTRY = {
         "ingest-fault-500",
         "Send one event to a simulator injecting HTTP 500 and verify the fault",
         ingest_fault_500,
+    ),
+    "safe-values": Drill(
+        "safe-values",
+        "Sanitize hostile objects without calling repr, str, format, iter or len",
+        safe_values,
     ),
 }
 

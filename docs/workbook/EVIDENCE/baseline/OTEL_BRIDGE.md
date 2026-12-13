@@ -9,7 +9,8 @@ PASS otel-bridge (45.7 ms)
 
 ```
 {"bridge": true, "convert": true, "internal": true, "invalid": true,
- "many": true, "no_parent": true, "object": true}
+ "many": true, "no_parent": true, "object": true, "otel_sdk": true,
+ "otel_sdk_span": true}
 ```
 
-Covers identifier normalisation, nanosecond timestamps, span kind and status mapping, links, resources, exporter calls, failure counts, object conversion and invalid input.
+Covers identifier normalisation, nanosecond timestamps, span kind and status mapping, links, resources, exporter calls, failure counts, object conversion and invalid input. The real OpenTelemetry SDK records an exported span with the expected name, attributes and error status; the API is imported lazily so it stays optional.

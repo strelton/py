@@ -256,7 +256,11 @@ def doctor_manifest() -> DrillResult:
 def n_plus_one() -> DrillResult:
     return _json_drill("n-plus-one", "n_plus_one_drill.py")
 def otel_bridge() -> DrillResult:
-    return _json_drill("otel-bridge", "otel_bridge_drill.py")
+    return _json_drill(
+        "otel-bridge",
+        "otel_bridge_drill.py",
+        deps=("opentelemetry-sdk",),
+    )
 def pools() -> DrillResult:
     return _json_drill("pools", "pools_drill.py")
 def perf() -> DrillResult:

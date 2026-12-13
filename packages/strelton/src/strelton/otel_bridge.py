@@ -1,3 +1,4 @@
+import importlib
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -25,6 +26,7 @@ class OTelError(ValueError):
 class OTelBridge:
     exporter: Optional[Callable[[dict[str, Any]], Any]] = None
     resource: Mapping[str, Any] = field(default_factory=dict)
+    otel_tracer: Any = None
     _exported: int = field(default=0, init=False)
     _failed: int = field(default=0, init=False)
     _lock: threading.Lock = field(
@@ -36,6 +38,8 @@ class OTelBridge:
     def export(self, span: Any) -> Optional[dict[str, Any]]:
         try:
             payload = to_otel_span(span, resource=self.resource)
+            if self.otel_tracer is not None:
+                export_to_otel(payload, self.otel_tracer)
             if self.exporter is not None:
                 self.exporter(payload)
         except Exception:
@@ -96,6 +100,55 @@ def to_otel_span(
     return payload
 
 
+def export_to_otel(payload: dict[str, Any], tracer: Any) -> Any:
+    try:
+        module = importlib.import_module("opentelemetry.trace")
+    except ImportError as exc:
+        raise OTelError("opentelemetry-api is not installed") from exc
+    link_type = module.Link
+    span_context = module.SpanContext
+    span_kind = module.SpanKind
+    status_type = module.Status
+    status_code_enum = module.StatusCode
+    kind = getattr(
+        span_kind,
+        str(payload.get("kind", "SPAN_KIND_INTERNAL")).removeprefix("SPAN_KIND_"),
+        span_kind.INTERNAL,
+    )
+    status = payload.get("status", {})
+    code = str(status.get("code", "STATUS_CODE_UNSET")).removeprefix("STATUS_CODE_")
+    status_code = {
+        "OK": status_code_enum.OK,
+        "ERROR": status_code_enum.ERROR,
+    }.get(code, status_code_enum.UNSET)
+    links = []
+    for link in payload.get("links", []):
+        links.append(
+            link_type(
+                span_context(
+                    trace_id=int(str(link["trace_id"]), 16),
+                    span_id=int(str(link["span_id"]), 16),
+                    is_remote=True,
+                ),
+                dict(link.get("attributes") or {}),
+            )
+        )
+    attributes = {
+        str(key): value
+        for key, value in dict(payload.get("attributes") or {}).items()
+        if isinstance(value, (str, bool, int, float))
+    }
+    span = tracer.start_span(
+        str(payload.get("name", "")),
+        kind=kind,
+        attributes=attributes,
+        links=links,
+    )
+    span.set_status(status_type(status_code, str(status.get("message", ""))))
+    span.end()
+    return span
+
+
 def _identifier(value: Any, length: int, field_name: str) -> str:
     text = str(value or "")
     lowered = text.lower()
@@ -128,4 +181,4 @@ def _links(values: Any) -> list[dict[str, Any]]:
     return result
 
 
-__all__ = ["OTelBridge", "OTelError", "to_otel_span"]
+__all__ = ["OTelBridge", "OTelError", "export_to_otel", "to_otel_span"]

@@ -61,6 +61,32 @@ def main() -> int:
     checks["no_parent"] = (
         to_otel_span({**span, "parent_span_id": ""})["parent_span_id"] is None
     )
+    try:
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+        from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+            InMemorySpanExporter,
+        )
+    except ImportError:
+        checks["otel_sdk"] = False
+    else:
+        memory = InMemorySpanExporter()
+        provider = TracerProvider()
+        provider.add_span_processor(SimpleSpanProcessor(memory))
+        sdk_bridge = OTelBridge(
+            otel_tracer=provider.get_tracer("strelton-drill"),
+            resource={"service.name": "api"},
+        )
+        checks["otel_sdk"] = sdk_bridge.export(span) is not None
+        finished = memory.get_finished_spans()
+        checks["otel_sdk_span"] = (
+            len(finished) == 1
+            and finished[0].name == "GET /users"
+            and finished[0].attributes["http.method"] == "GET"
+            and finished[0].status.status_code.name == "ERROR"
+        )
+        provider.shutdown()
+
     checks["invalid"] = all(
         (
             _raises(lambda: to_otel_span({**span, "trace_id": "short"})),

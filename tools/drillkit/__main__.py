@@ -24,6 +24,7 @@ from .drills import (
     logs,
     metrics,
     process_model,
+    queues,
     redaction,
     reloader,
     safe_values,
@@ -124,6 +125,11 @@ REGISTRY = {
         "concurrency",
         "Free-threaded facts and concurrent event, metric and log stress",
         concurrency,
+    ),
+    "queues": Drill(
+        "queues",
+        "Queue publish/consume spans, trace continuation and client adapters",
+        queues,
     ),
     "reloader": Drill(
         "reloader",

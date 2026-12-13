@@ -76,3 +76,5 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R71 | SQLAlchemy and Django integrations are opt-in and need framework hooks | med | low | Explicit adapters and documented installation; sqlite and generic DB-API paths drilled | open |
 | R72 | Free-threaded build is unavailable in the sandbox | high | high | Detection and explicit locks implemented; concurrency drill passes on GIL build; owner must run on a free-threaded build | open |
 | R73 | Bounded thread stress cannot prove absence of every race | med | med | Exact-count and timeout checks; long soak and race detector still required | open |
+| R74 | Huey and ARQ APIs have no standard header carrier | med | med | Publish spans always emitted; consumer continuation requires an application carrier | open |
+| R75 | Queue adapters are proxies and can be bypassed by original client references | med | low | Documented; spans only cover calls through the proxy | open |

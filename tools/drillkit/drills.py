@@ -184,3 +184,5 @@ def db() -> DrillResult:
     return _json_drill("db", "db_drill.py")
 def concurrency() -> DrillResult:
     return _json_drill("concurrency", "concurrency_drill.py")
+def queues() -> DrillResult:
+    return _json_drill("queues", "queues_drill.py")

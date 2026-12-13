@@ -1,0 +1,32 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/breadcrumbs_drill.py"
+  },
+  "details": "after uninstall\nafter close",
+  "drill_id": "breadcrumbs",
+  "duration_ms": 711.4381599967601,
+  "invariants": {
+    "bad_message": true,
+    "close_clears": true,
+    "close_uninstalls": true,
+    "config_sources": true,
+    "db": true,
+    "explicit": true,
+    "facade_breadcrumbs": true,
+    "facade_environment": true,
+    "facade_init": true,
+    "facade_release": true,
+    "git": true,
+    "http": true,
+    "install": true,
+    "logging": true,
+    "manual": true,
+    "platform": true,
+    "recursion_guard": true,
+    "redacted": true,
+    "ring": true,
+    "sdk_log_skipped": true,
+    "uninstall": true
+  },
+  "passed": true
+}

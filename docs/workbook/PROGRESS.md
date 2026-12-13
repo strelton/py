@@ -57,6 +57,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-052 | faulthandler crash files, watchdog dumps and exit classification | done | `packages/strelton/src/strelton/crashfiles.py`, `tools/drills/crashfiles_drill.py`, `EVIDENCE/baseline/CRASHFILES.md` |
 | P-048 | Database spans, sanitised statements and client adapters | done | `packages/strelton/src/strelton/db.py`, `tools/drills/db_drill.py`, `EVIDENCE/baseline/DB.md` |
 | P-051 | Free-threaded detection and concurrency stress | partial | `packages/strelton/src/strelton/concurrency.py`, `tools/drills/concurrency_drill.py`, `EVIDENCE/baseline/CONCURRENCY.md`; free-threaded build not available |
+| P-049 | Queue spans, trace continuation and client adapters | done | `packages/strelton/src/strelton/queues.py`, `tools/drills/queues_drill.py`, `EVIDENCE/baseline/QUEUES.md` |
 
 ## Checkpoints
 

@@ -44,6 +44,8 @@ Database spans live in `strelton.db`: sanitised statements, fingerprints, DB-API
 
 Concurrency facts and stress helpers live in `strelton.concurrency`. The `concurrency` drill passes on the GIL build; free-threaded execution is still unproven in this sandbox.
 
+Queue spans live in `strelton.queues`: publish/consume propagation, RQ/Dramatiq/Huey/ARQ/Kafka/RabbitMQ adapters. Verify with the `queues` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

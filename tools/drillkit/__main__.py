@@ -49,6 +49,7 @@ from .drills import (
     relay,
     reloader,
     remote_config,
+    remote_config_wiring,
     safe_values,
     schedulers,
     scopes,
@@ -268,6 +269,11 @@ REGISTRY = {
         "reloader",
         "Detect Django, Flask and uvicorn reloaders; skip parents and count duplicate init",
         reloader,
+    ),
+    "remote-config-wiring": Drill(
+        "remote-config-wiring",
+        "Signed config applied to init, error sampling and tracing",
+        remote_config_wiring,
     ),
     "remote-config": Drill(
         "remote-config",

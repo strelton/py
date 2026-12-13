@@ -44,7 +44,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R38 | Web wrappers do not create request consent scopes automatically | med | med | `consent_scope` is available; wire adapters in the framework wave | open |
 | R39 | Pure-Python Ed25519 verification is slower than a native library and not constant time | low | med | ~3.79 ms per verification, used only for infrequent signed data; add an optional accelerator later | open |
 | R40 | The local key bundle schema and caller-supplied root are provisional until the cloud contract lands | med | high | Strict local schema, exact-byte signature, caller-owned trust anchor, cloud request CR-PY-16 | open |
-| R41 | No cache, refresh or revocation feed exists yet; a revoked key can remain trusted in a stale bundle | med | high | Bundle validity windows and statuses; P-058 must refresh and enforce monotonic versions | open |
+| R41 | No refresh or revocation feed exists yet; a revoked key can remain trusted in a stale bundle | med | high | Disk cache and validity windows exist; P-058 applies verified documents but a periodic refresh and revocation feed remain future work | open |
 | R42 | Cofactorless verification does not reject small-order public keys separately | low | med | RFC equation is enforced; add strict small-order checks if the contract requires them | open |
 | R43 | Breadcrumbs can capture application data if the redactor misses a secret shape | med | high | Bounded ring, always-on redaction, safe-value normalisation, no bodies; review patterns | open |
 | R44 | A root logging handler can be noisy or duplicate application logging | low | med | Opt-out `breadcrumbs.logging`, SDK namespace skipped, recursion guard, handler never raises | open |

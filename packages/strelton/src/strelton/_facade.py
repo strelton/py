@@ -25,6 +25,7 @@ from .logging_bridge import StreltonLoggingHandler, install_logging, uninstall_l
 from .process import process_identity
 from .redaction import Redactor
 from .reloader import detect_reloader
+from .remote_config import RemoteConfig
 from .safe_value import sanitize
 from .scopes import clear_identifiers, configure_global, merged
 from .stack import capture_exception as exception_snapshot
@@ -47,6 +48,9 @@ class _State:
         error_filter: ErrorFilter,
         deduplicator: Deduplicator,
         breadcrumb_handler: Optional[StreltonLoggingHandler] = None,
+        remote: Optional[RemoteConfig] = None,
+        effective_sample_rate: float = 1.0,
+        effective_traces_sample_rate: float = 0.1,
     ) -> None:
         self.config = config
         self.transport = transport
@@ -56,6 +60,9 @@ class _State:
         self.error_filter = error_filter
         self.deduplicator = deduplicator
         self.breadcrumb_handler = breadcrumb_handler
+        self.remote = remote
+        self.effective_sample_rate = effective_sample_rate
+        self.effective_traces_sample_rate = effective_traces_sample_rate
 
 
 def init(
@@ -70,8 +77,11 @@ def init(
     tracing: Optional[bool] = None,
     traces_sample_rate: Optional[float] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    remote_config: Optional[RemoteConfig] = None,
 ) -> bool:
     duplicate = _record_init_attempt()
+    if remote_config is not None and remote_config.expired():
+        raise ValueError("remote config has expired")
     reloader = detect_reloader()
     if not reloader.should_init:
         if duplicate:
@@ -117,6 +127,8 @@ def init(
         TransportConfig(endpoint=connection.envelope_url, mode=selected)
     )
     logger = debug_logger(config)
+    effective_sample_rate, effective_traces = _effective_rates(config, remote_config)
+    breadcrumb_limit = _effective_breadcrumbs(config, remote_config)
 
     def sink(event: dict[str, Any]) -> None:
         state = _state
@@ -126,7 +138,7 @@ def init(
     hooks = install_hooks(sink)
     redactor = Redactor.from_config(config)
     configure_breadcrumbs(
-        max_items=config.max_breadcrumbs,
+        max_items=breadcrumb_limit,
         redactor=redactor,
         logging=config.breadcrumbs_logging,
         http=config.breadcrumbs_http,
@@ -146,6 +158,9 @@ def init(
         ErrorFilter.from_config(config),
         Deduplicator(config.dedupe_window, config.dedupe_max_entries),
         breadcrumb_handler,
+        remote_config,
+        effective_sample_rate,
+        effective_traces,
     )
     global _state
     with _LOCK:
@@ -162,7 +177,7 @@ def init(
     logger.debug("strelton initialised")
     from .tracing import configure_tracing, instrument_http, set_span_sink
 
-    configure_tracing(config.tracing_enabled, config.traces_sample_rate)
+    configure_tracing(config.tracing_enabled, effective_traces)
     set_span_sink(lambda event: _deliver(state, event, Priority.DEFAULT))
     if config.tracing_enabled:
         instrument_http()
@@ -290,6 +305,46 @@ def is_initialized() -> bool:
     return _state is not None
 
 
+def get_remote_config() -> dict[str, Any]:
+    state = _state
+    if state is None or state.remote is None:
+        return {"enabled": False}
+    remote = state.remote
+    return {
+        "enabled": True,
+        "version": remote.version,
+        "expires_at": remote.expires_at,
+        "sampling": dict(remote.sampling),
+        "effective": {
+            "errors": state.effective_sample_rate,
+            "traces": state.effective_traces_sample_rate,
+            "breadcrumbs": _effective_breadcrumbs(state.config, remote),
+        },
+    }
+
+
+def apply_remote_config(remote: RemoteConfig) -> bool:
+    state = _state
+    if state is None or remote.expired():
+        return False
+    from .breadcrumbs import configure_breadcrumbs
+    from .tracing import configure_tracing
+
+    state.remote = remote
+    state.effective_sample_rate, state.effective_traces_sample_rate = _effective_rates(
+        state.config, remote
+    )
+    configure_tracing(state.config.tracing_enabled, state.effective_traces_sample_rate)
+    configure_breadcrumbs(
+        max_items=_effective_breadcrumbs(state.config, remote),
+        redactor=state.redactor,
+        logging=state.config.breadcrumbs_logging,
+        http=state.config.breadcrumbs_http,
+        db=state.config.breadcrumbs_db,
+    )
+    return True
+
+
 def get_telemetry() -> dict[str, Any]:
     state = _state
     snapshot = telemetry.snapshot()
@@ -323,6 +378,51 @@ def get_init_diagnostics() -> dict[str, Any]:
             "reason": reloader.reason,
         },
     }
+
+
+def _effective_rates(
+    config: Config,
+    remote: Optional[RemoteConfig],
+) -> tuple[float, float]:
+    errors = config.sample_rate
+    traces = config.traces_sample_rate
+    if remote is None:
+        return errors, traces
+    remote_errors = _remote_rate(remote, "errors")
+    remote_traces = _remote_rate(remote, "traces")
+    if remote_errors is not None:
+        errors = min(errors, remote_errors)
+    if remote_traces is not None:
+        traces = min(traces, remote_traces)
+    return errors, traces
+
+
+def _remote_rate(remote: RemoteConfig, kind: str) -> Optional[float]:
+    if kind in remote.sampling:
+        return float(remote.sampling[kind])
+    value = remote.get(f"{kind}_sample_rate")
+    return float(value) if isinstance(value, (int, float)) else None
+
+
+def _effective_breadcrumbs(config: Config, remote: Optional[RemoteConfig]) -> int:
+    if remote is None:
+        return config.max_breadcrumbs
+    value = remote.get("max_breadcrumbs")
+    if isinstance(value, int):
+        return min(config.max_breadcrumbs, max(0, value))
+    return config.max_breadcrumbs
+
+
+def _sampled(identifier: str, rate: float) -> bool:
+    if rate >= 1.0:
+        return True
+    if rate <= 0.0:
+        return False
+    try:
+        bucket = int(identifier[:16], 16) % 10000
+    except ValueError:
+        bucket = int.from_bytes(identifier.encode("utf-8"), "big") % 10000
+    return bucket < int(rate * 10000)
 
 
 def _record_init_attempt() -> int:
@@ -363,6 +463,13 @@ def _deliver(
             }
     if not allows(_category(enriched)):
         telemetry.TELEMETRY.drop("consent")
+        return enriched
+    if (
+        enriched.get("event_type") in {"exception", "message"}
+        and state.effective_sample_rate < 1.0
+        and not _sampled(str(enriched.get("event_id", "")), state.effective_sample_rate)
+    ):
+        telemetry.TELEMETRY.drop("sample")
         return enriched
     redacted = state.redactor.redact(enriched)
     enriched = redacted if isinstance(redacted, dict) else {"type": "redaction_error"}
@@ -437,6 +544,7 @@ def _priority(event: dict[str, Any]) -> Priority:
 
 __all__ = [
     "add_breadcrumb",
+    "apply_remote_config",
     "capture_event",
     "capture_exception",
     "capture_message",
@@ -449,6 +557,7 @@ __all__ = [
     "get_consent",
     "get_dedupe_stats",
     "get_init_diagnostics",
+    "get_remote_config",
     "get_telemetry",
     "init",
     "is_initialized",

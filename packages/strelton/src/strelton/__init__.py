@@ -33,6 +33,7 @@ def init(
     tracing: Optional[bool] = None,
     traces_sample_rate: Optional[float] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
+    remote_config: Any = None,
 ) -> bool:
     from ._facade import init as _init
 
@@ -47,6 +48,7 @@ def init(
         tracing=tracing,
         traces_sample_rate=traces_sample_rate,
         handler=handler,
+        remote_config=remote_config,
     )
 
 
@@ -54,6 +56,18 @@ def capture_exception(exc: BaseException, **extra: Any) -> Optional[str]:
     from ._facade import capture_exception as _capture_exception
 
     return _capture_exception(exc, **extra)
+
+
+def get_remote_config() -> dict[str, Any]:
+    from ._facade import get_remote_config as _get_remote_config
+
+    return _get_remote_config()
+
+
+def apply_remote_config(remote: Any) -> bool:
+    from ._facade import apply_remote_config as _apply_remote_config
+
+    return _apply_remote_config(remote)
 
 
 def get_telemetry() -> dict[str, Any]:
@@ -324,6 +338,7 @@ __all__ = [
     "TransportConfig",
     "__version__",
     "add_breadcrumb",
+    "apply_remote_config",
     "capture_check_in",
     "capture_event",
     "capture_exception",
@@ -341,6 +356,7 @@ __all__ = [
     "get_consent",
     "get_dedupe_stats",
     "get_init_diagnostics",
+    "get_remote_config",
     "get_telemetry",
     "init",
     "instrument_http",

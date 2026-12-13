@@ -143,6 +143,10 @@ def privacy_process() -> DrillResult:
 
 def reloader() -> DrillResult:
     return _json_drill("reloader", "reloader_drill.py")
+def remote_config_wiring() -> DrillResult:
+    return _json_drill("remote-config-wiring", "remote_config_wiring_drill.py", system=True)
+
+
 def remote_config() -> DrillResult:
     return _json_drill("remote-config", "remote_config_drill.py")
 

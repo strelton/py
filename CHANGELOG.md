@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [0.4.3] - 2026-12-13
+
+### Added
+
+- Notebook environment detection for Jupyter, Papermill, Databricks, SageMaker,
+  Vertex AI, Azure ML, Kaggle and Colab, using environment keys and imported
+  modules.
+- `notebook_job_event` with cell and execution counts, duration and status.
+  Notebook metadata drops source, code, input, output, stdout and stderr keys.
+- Strict notebook privacy defaults: source, outputs and locals stay off and
+  consent defaults to strict.
+- Batch runtime detection for Spark, Ray, Dask, Flink and Beam.
+- `batch_job_event` and `BatchJobMetrics` with task, stage, partition, record,
+  failure and duration counts. Payload, dataset and schema metadata are
+  dropped.
+- `batch` and `notebooks` drills, plus compatibility re-exports for
+  `strelton.batch` and `strelton.notebooks`.
+
 ## [0.4.2] - 2026-12-13
 
 ### Added
@@ -105,6 +123,7 @@ Entries are newest first and describe work landed in this repository.
 - Doctor checks, explain, inventory, wizard and CLI commands.
 - Evidence store, scorecard and trusted publishing configuration.
 
+[0.4.3]: https://github.com/strelton/py/releases/tag/v0.4.3
 [0.4.2]: https://github.com/strelton/py/releases/tag/v0.4.2
 [0.4.1]: https://github.com/strelton/py/releases/tag/v0.4.1
 [0.4.0]: https://github.com/strelton/py/releases/tag/v0.4.0

@@ -84,3 +84,4 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0066](../adr/0066-operational-signals.md) | Streaming, SLO and operational health signals | accepted | 2026-12-13 |
 | [0067](../adr/0067-domain-packages.md) | Domain packages with compatibility re-exports | accepted | 2026-12-13 |
 | [0068](../adr/0068-model-serving-gpu.md) | Model serving and GPU health | accepted | 2026-12-13 |
+| [0069](../adr/0069-notebooks-batch.md) | Notebooks and batch platforms | accepted | 2026-12-13 |

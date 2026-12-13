@@ -139,6 +139,9 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-102 | PW7 model serving detection and health for vLLM, Triton, TorchServe, BentoML, Ray Serve and TGI (PCAP-A13) | done | `ai/model_serving.py`, `tools/drills/model_serving_drill.py`, `docs/adr/0068-model-serving-gpu.md` |
 | P-103 | PW7 GPU health counters through optional NVML with provider injection (PCAP-A15) | done | `ai/gpu_health.py`, `tools/drills/gpu_health_drill.py`, `docs/adr/0068-model-serving-gpu.md` |
 
+| P-104 | PW7 notebook environment detection and strict notebook privacy (PCAP-J10) | done | `runtime/notebooks.py`, `tools/drills/notebooks_drill.py`, `docs/adr/0069-notebooks-batch.md` |
+| P-105 | PW7 batch runtime detection and count-only job summaries (PCAP-J12) | done | `runtime/batch.py`, `tools/drills/batch_drill.py`, `docs/adr/0069-notebooks-batch.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

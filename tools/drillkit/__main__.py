@@ -9,6 +9,7 @@ from .drills import (
     ai_budgets,
     attachments,
     azure_functions,
+    batch,
     breadcrumbs,
     celery,
     cli,
@@ -58,6 +59,7 @@ from .drills import (
     metrics,
     model_serving,
     n_plus_one,
+    notebooks,
     orchestration,
     otel_bridge,
     perf,
@@ -551,6 +553,16 @@ REGISTRY = {
         "model-serving",
         "vLLM, Triton, TorchServe, BentoML, Ray Serve and TGI health",
         model_serving,
+    ),
+    "batch": Drill(
+        "batch",
+        "Spark, Ray, Dask, Flink and Beam batch job summaries",
+        batch,
+    ),
+    "notebooks": Drill(
+        "notebooks",
+        "Jupyter, Papermill and cloud notebook job detection",
+        notebooks,
     ),
 }
 

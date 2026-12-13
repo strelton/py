@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "0.4.2"
+CORE_VERSION = "0.4.3"
 
 
 def _json_drill(
@@ -423,3 +423,11 @@ def gpu_health() -> DrillResult:
 
 def model_serving() -> DrillResult:
     return _json_drill("model-serving", "model_serving_drill.py")
+
+
+def batch() -> DrillResult:
+    return _json_drill("batch", "batch_drill.py")
+
+
+def notebooks() -> DrillResult:
+    return _json_drill("notebooks", "notebooks_drill.py")

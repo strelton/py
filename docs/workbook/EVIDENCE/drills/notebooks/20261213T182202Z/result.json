@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/notebooks_drill.py"
+  },
+  "details": "",
+  "drill_id": "notebooks",
+  "duration_ms": 49.17557999579003,
+  "invariants": {
+    "bad_metrics": true,
+    "databricks": true,
+    "event": true,
+    "is_notebook": true,
+    "jupyter": true,
+    "papermill": true,
+    "privacy": true,
+    "unknown": true
+  },
+  "passed": true
+}

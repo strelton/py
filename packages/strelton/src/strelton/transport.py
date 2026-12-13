@@ -32,7 +32,7 @@ class TransportConfig:
     headers: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if self.mode not in {"inline", "thread", "at_exit"}:
+        if self.mode not in {"inline", "thread", "at_exit", "dry_run"}:
             raise ValueError(f"unknown transport mode: {self.mode}")
         if self.max_queue < 1:
             raise ValueError("max_queue must be at least 1")
@@ -78,6 +78,10 @@ class Transport:
             with self._lock:
                 self._at_exit.append(event)
             return True
+        if self._config.mode == "dry_run":
+            with self._lock:
+                self._sent += 1
+            return True
         with self._lock:
             self._sequence += 1
             item = (int(priority), self._sequence, event)
@@ -91,7 +95,7 @@ class Transport:
         return True
 
     def flush(self, timeout: Optional[float] = None) -> bool:
-        if self._config.mode == "inline":
+        if self._config.mode in {"inline", "dry_run"}:
             return True
         if self._config.mode == "at_exit":
             with self._lock:

@@ -23,3 +23,6 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R17 | Bounded queue drops events under sustained backpressure | med | med | Count drops, surface stats, size guidance, disk queue later (P-060) | open |
 | R18 | Fork from a multi-threaded host can corrupt host state | low | high | Reset our lock in `after_in_child`; document the limit; drill single-threaded fork | open |
 | R19 | Scope merge order surprises users | med | low | Document global < isolation < current; drill merge and removal | open |
+| R20 | DSN shape is local until the shared JavaScript contract arrives | med | med | Isolate the parser, document the form, adjust when the contract lands | open |
+| R21 | Wildcard allowlist admits unintended subdomains | low | high | Suffix match on a label boundary; explicit lists; no bare `*` | open |
+| R22 | The raw key remains reachable through `Connection.key` | med | med | Only transport consumes it; redacted repr and `redacted()`; safe-value denylist; review | open |

@@ -1,0 +1,73 @@
+import json
+import logging
+
+from strelton.config import Config, ConfigError, debug_logger, inspect
+
+KEY = "bra_test_" + "d" * 24
+
+
+def main() -> int:
+    env = {
+        "STRELTON_DSN": f"https://{KEY}@ingest.strelton.io/demo?environment=staging",
+        "STRELTON_ENABLED": "true",
+        "STRELTON_DEBUG": "1",
+        "STRELTON_DRY_RUN": "yes",
+        "STRELTON_SAMPLE_RATE": "0.25",
+        "STRELTON_RELEASE": "1.2.3",
+        "STRELTON_REGION": "eu",
+        "STRELTON_SERVICE": "api",
+        "STRELTON_LOG_LEVEL": "debug",
+        "STRELTON_PROCESS_MODEL": "thread",
+        "STRELTON_QUEUE_DIR": "/tmp/strelton",
+        "STRELTON_PERF": "observe",
+        "STRELTON_INIT": "auto",
+    }
+    config = Config.from_environment(env)
+    connection = config.connection
+    logger = debug_logger(config)
+    report = inspect(config)
+    checks = {
+        "enabled": config.enabled is True,
+        "debug": config.debug is True,
+        "dry_run": config.dry_run is True,
+        "rate": config.sample_rate == 0.25,
+        "environment": config.environment == "staging",
+        "release": config.release == "1.2.3",
+        "region": config.region == "eu",
+        "service": config.service == "api",
+        "log_level": config.log_level == "DEBUG",
+        "process_model": config.process_model == "thread",
+        "queue_dir": config.queue_dir == "/tmp/strelton",
+        "perf": config.perf == "observe",
+        "init": config.init == "auto",
+        "connection": connection is not None and connection.project == "demo",
+        "logger": logger.name == "strelton" and logger.level == logging.DEBUG,
+        "inspect": connection is not None
+        and report["config"]["connection"]["key_fingerprint"]
+        == connection.redacted()["key_fingerprint"],
+        "no_key": KEY not in json.dumps(report),
+        "invalid_rate": _raises(
+            ConfigError, lambda: Config.from_environment({"STRELTON_SAMPLE_RATE": "2"})
+        ),
+        "invalid_perf": _raises(
+            ConfigError, lambda: Config.from_environment({"STRELTON_PERF": "fast"})
+        ),
+        "defaults": Config.from_environment({}).enabled is True,
+        "no_connection": Config.from_environment({}).connection is None,
+    }
+    print(json.dumps(checks, sort_keys=True))
+    return 0 if all(checks.values()) else 1
+
+
+def _raises(expected, func) -> bool:
+    try:
+        func()
+    except expected:
+        return True
+    except Exception:
+        return False
+    return False
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

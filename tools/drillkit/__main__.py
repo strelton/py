@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 
 from .drills import (
+    config,
+    connection,
     exception_hooks,
     hello,
     ingest_fault_500,
@@ -57,6 +59,16 @@ REGISTRY = {
         "transport",
         "Inline, thread and at-exit delivery with retry and a circuit breaker",
         transport,
+    ),
+    "connection": Drill(
+        "connection",
+        "Parse the DSN, enforce key kinds and allowlisted hosts, redact the key",
+        connection,
+    ),
+    "config": Drill(
+        "config",
+        "Build typed config from the environment with a debug logger and redacted inspector",
+        config,
     ),
 }
 

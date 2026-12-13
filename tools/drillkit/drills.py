@@ -110,3 +110,11 @@ def process_model() -> DrillResult:
 
 def transport() -> DrillResult:
     return _json_drill("transport", "transport_drill.py")
+
+
+def connection() -> DrillResult:
+    return _json_drill("connection", "connection_drill.py")
+
+
+def config() -> DrillResult:
+    return _json_drill("config", "config_drill.py")

@@ -33,6 +33,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-018 | Queue, priority lanes, retry, breaker and stdlib transport (thread, inline, at-exit) | done | `packages/strelton/src/strelton/transport.py`, `tools/drills/transport_drill.py`, `EVIDENCE/baseline/TRANSPORT.md` |
 | P-019 | Process model detection and fork handling with per-process identity and sequence | done | `packages/strelton/src/strelton/process.py`, `tools/drills/process_drill.py`, `EVIDENCE/baseline/PROCESS-MODEL.md` |
 | P-020 | Contextvars scopes (global, isolation, current) and propagation helpers | done | `packages/strelton/src/strelton/scopes.py`, `tools/drills/scopes_drill.py`, `EVIDENCE/baseline/SCOPES.md` |
+| P-022 | Connection string, environment variables, allowlist and key safety | done | `packages/strelton/src/strelton/connection.py`, `tools/drills/connection_drill.py`, `EVIDENCE/baseline/CONNECTION.md` |
+| P-023 | Typed configuration, dry run, debug logger and basic inspector | done | `packages/strelton/src/strelton/config.py`, `tools/drills/config_drill.py`, `EVIDENCE/baseline/CONFIG.md` |
 | P-021 | Exception hooks: excepthook, threading, unraisable, asyncio, chained | done | `packages/strelton/src/strelton/hooks.py`, `tools/drills/hooks_drill.py`, `EVIDENCE/baseline/EXCEPTION-HOOKS.md` |
 
 ## Checkpoints

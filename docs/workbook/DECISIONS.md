@@ -32,3 +32,5 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0007](../adr/0007-scope-stack.md) | Scope stack (global, isolation, current) | accepted | 2026-12-13 |
 | [0008](../adr/0008-process-model.md) | Process model and fork handling | accepted | 2026-12-13 |
 | [0009](../adr/0009-transport.md) | Queue and transport | accepted | 2026-12-13 |
+| [0010](../adr/0010-connection-key-safety.md) | Connection string and key safety | accepted | 2026-12-13 |
+| [0011](../adr/0011-config-dry-run-inspector.md) | Typed config, dry run and inspector | accepted | 2026-12-13 |

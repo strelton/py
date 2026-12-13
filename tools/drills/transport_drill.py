@@ -26,6 +26,9 @@ def main() -> int:
         at_exit_ok = at_exit.send({"message": "exit"})
         at_exit_flush = at_exit.flush(5.0)
         at_exit.close()
+        dry = Transport(TransportConfig(endpoint=server.base_url, mode="dry_run"))
+        dry_ok = dry.send({"message": "dry"})
+        dry.close()
         received = server.requests()
         messages = [request["payload"].get("message") for request in received]
         fault_server = IngestServer(fault="status500").start()
@@ -55,6 +58,7 @@ def main() -> int:
             and threaded_flush
             and all(f"t{index}" in messages for index in range(3)),
             "at_exit": at_exit_ok and at_exit_flush and "exit" in messages,
+            "dry_run": dry_ok and "dry" not in messages and dry.stats()["sent"] == 1,
             "sent": inline.stats()["sent"] >= 1
             and threaded.stats()["sent"] >= 3
             and at_exit.stats()["sent"] >= 1,

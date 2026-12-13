@@ -316,3 +316,63 @@ def launchers() -> DrillResult:
 
 def performance_loop() -> DrillResult:
     return _json_drill("performance-loop", "performance_loop_drill.py")
+
+
+def tail_sampling() -> DrillResult:
+    return _json_drill("tail-sampling", "tail_sampling_drill.py")
+
+
+def graphql() -> DrillResult:
+    return _json_drill("graphql", "graphql_drill.py")
+
+
+def grpc() -> DrillResult:
+    return _json_drill("grpc", "grpc_drill.py")
+
+
+def ai() -> DrillResult:
+    return _json_drill("ai", "ai_drill.py")
+
+
+def security_signals() -> DrillResult:
+    return _json_drill("security-signals", "security_signals_drill.py")
+
+
+def orchestration() -> DrillResult:
+    return _json_drill("orchestration", "orchestration_drill.py")
+
+
+def db_advisor() -> DrillResult:
+    return _json_drill("db-advisor", "db_advisor_drill.py")
+
+
+def concurrency_advisor() -> DrillResult:
+    return _json_drill("concurrency-advisor", "concurrency_advisor_drill.py")
+
+
+def verification() -> DrillResult:
+    return _json_drill("verification", "verification_drill.py")
+
+
+def profiling() -> DrillResult:
+    return _json_drill("profiling", "profiling_drill.py")
+
+
+def mcp() -> DrillResult:
+    return _json_drill("mcp", "mcp_drill.py")
+
+
+def azure_functions() -> DrillResult:
+    return _json_drill("azure-functions", "azure_functions_drill.py")
+
+
+def data_apps() -> DrillResult:
+    return _json_drill("data-apps", "data_apps_drill.py")
+
+
+def replay() -> DrillResult:
+    return _json_drill("replay", "replay_drill.py")
+
+
+def ai_agents() -> DrillResult:
+    return _json_drill("ai-agents", "ai_agents_drill.py")

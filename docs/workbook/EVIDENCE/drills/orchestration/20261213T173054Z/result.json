@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/orchestration_drill.py"
+  },
+  "details": "",
+  "drill_id": "orchestration",
+  "duration_ms": 157.64806699735345,
+  "invariants": {
+    "airflow": true,
+    "async": true,
+    "dagster": true,
+    "failure": true,
+    "fresh": true,
+    "stale": true
+  },
+  "passed": true
+}

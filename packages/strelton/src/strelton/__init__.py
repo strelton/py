@@ -118,6 +118,16 @@ def lambda_handler(
     return _lambda_handler(function, flush_timeout=flush_timeout)
 
 
+def azure_function_handler(
+    function: Optional[Callable[..., Any]] = None,
+    *,
+    flush_timeout: Optional[float] = 2.0,
+) -> Any:
+    from .serverless import azure_function_handler as _azure_function_handler
+
+    return _azure_function_handler(function, flush_timeout=flush_timeout)
+
+
 def capture_log(
     message: str,
     level: str = "info",
@@ -339,6 +349,7 @@ __all__ = [
     "__version__",
     "add_breadcrumb",
     "apply_remote_config",
+    "azure_function_handler",
     "capture_check_in",
     "capture_event",
     "capture_exception",

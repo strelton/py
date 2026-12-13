@@ -110,3 +110,8 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R105 | P-043 wire v2, relay and cloud dashboard drills are not implemented | med | med | D-CTR-014/015/016 pass against the local ingest simulator; cloud dashboard comparison remains a deployment check | closed |
 | R107 | Wire v2 header names and relay header allowlist are inferred | med | low | The JavaScript workbook is absent; ADR 0054 records `X-Strelton-Wire` and the conservative relay header set, confirm before production | open |
 | R106 | Sentry baseline compares non-equivalent init and capture configurations | low | low | Import and memory are comparable; init/capture numbers are lower bounds, documented | open |
+| R108 | Tail buffer evicts oldest events under sustained load | med | med | Bounded deque, eviction counter and error bypass; size guidance in ADR 0061 | open |
+| R109 | AI provider wrappers rely on duck typing, not vendor SDK contracts | high | med | Generic provider/model keys, local fakes in drills, staging run with real SDKs required | open |
+| R110 | MCP and FastMCP concrete APIs may differ from the drilled session shape | med | med | Duck-typed client and server wrappers; official SDK integration test remains | open |
+| R111 | Azure cold-start timing starts at module import, not process start | low | low | Same approximation as Lambda, documented in ADR 0064 | open |
+| R112 | Scrapy middleware counts only output items, not every pipeline stage | low | low | Callback and output spans are explicit; no claim of full pipeline coverage | open |

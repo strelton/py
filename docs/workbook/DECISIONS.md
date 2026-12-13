@@ -76,3 +76,7 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0051](../adr/0051-otel-bridge.md) | OpenTelemetry bridge | accepted | 2026-12-13 |
 | [0052](../adr/0052-hostagent.md) | Host agent link | accepted | 2026-12-13 |
 | [0053](../adr/0053-cloud-contract-alignment.md) | Cloud contract alignment with the JavaScript SDK | accepted | 2026-12-13 |
+| [0061](../adr/0061-tail-sampling.md) | Tail sampling with bounded error priority | accepted | 2026-12-13 |
+| [0062](../adr/0062-ai-telemetry.md) | AI telemetry, agent steps and content policy | accepted | 2026-12-13 |
+| [0063](../adr/0063-advisors-and-verification.md) | Advisors, verification and approval boundaries | accepted | 2026-12-13 |
+| [0064](../adr/0064-profiler-and-platform-breadth.md) | Profiler breadth and platform integrations | accepted | 2026-12-13 |

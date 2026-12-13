@@ -19,6 +19,59 @@ def is_lambda(env: Optional[Mapping[str, str]] = None) -> bool:
     )
 
 
+def is_azure_function(env: Optional[Mapping[str, str]] = None) -> bool:
+    values = os.environ if env is None else env
+    return bool(values.get("FUNCTIONS_WORKER_RUNTIME") or values.get("AzureWebJobsStorage"))
+
+
+def flush_azure(timeout: Optional[float] = 2.0) -> bool:
+    import strelton
+
+    try:
+        return bool(strelton.flush(timeout))
+    except Exception:
+        return False
+
+
+def azure_function_handler(
+    function: Optional[Callable[..., Any]] = None,
+    *,
+    flush_timeout: Optional[float] = 2.0,
+) -> Any:
+    def decorate(target: Callable[..., Any]) -> Callable[..., Any]:
+        if inspect.iscoroutinefunction(target):
+
+            @functools.wraps(target)
+            async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
+                _before_azure_invocation(args, kwargs)
+                try:
+                    return await target(*args, **kwargs)
+                except BaseException as exc:
+                    _capture(exc)
+                    raise
+                finally:
+                    flush_azure(flush_timeout)
+
+            return async_wrapper
+
+        @functools.wraps(target)
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            _before_azure_invocation(args, kwargs)
+            try:
+                return target(*args, **kwargs)
+            except BaseException as exc:
+                _capture(exc)
+                raise
+            finally:
+                flush_azure(flush_timeout)
+
+        return wrapper
+
+    if function is None:
+        return decorate
+    return decorate(function)
+
+
 def flush_lambda(timeout: Optional[float] = 2.0) -> bool:
     import strelton
 
@@ -75,10 +128,21 @@ def _before_invocation(args: tuple[Any, ...], kwargs: dict[str, Any]) -> None:
     context = kwargs.get("context")
     if context is None and len(args) > 1:
         context = args[1]
-    _capture_cold_start(context)
+    _capture_cold_start(context, runtime="aws_lambda")
 
 
-def _capture_cold_start(context: Any) -> None:
+def _before_azure_invocation(args: tuple[Any, ...], kwargs: dict[str, Any]) -> None:
+    global _COLD
+    if not _COLD:
+        return
+    _COLD = False
+    context = kwargs.get("context")
+    if context is None and len(args) > 1:
+        context = args[1]
+    _capture_cold_start(context, runtime="azure_functions")
+
+
+def _capture_cold_start(context: Any, runtime: str = "aws_lambda") -> None:
     import strelton
 
     event: dict[str, Any] = {
@@ -86,7 +150,7 @@ def _capture_cold_start(context: Any) -> None:
         "event_type": "job",
         "check_in_id": _function_name(),
         "status": "ok",
-        "runtime": "aws_lambda",
+        "runtime": runtime,
         "module_ms": round((time.monotonic() - _MODULE_START) * 1000.0, 3),
     }
     event.update(_context_fields(context))
@@ -118,6 +182,7 @@ def _context_fields(context: Any) -> dict[str, Any]:
         "invoked_function_arn",
         "request_id",
         "memory_limit_in_mb",
+        "invocation_id",
     ):
         value = getattr(context, name, None)
         if isinstance(value, (str, int)) and not isinstance(value, bool):
@@ -131,4 +196,11 @@ def _text(value: str) -> str:
     return value.strip()[:_MAX_TEXT]
 
 
-__all__ = ["flush_lambda", "is_lambda", "lambda_handler"]
+__all__ = [
+    "azure_function_handler",
+    "flush_azure",
+    "flush_lambda",
+    "is_azure_function",
+    "is_lambda",
+    "lambda_handler",
+]

@@ -87,6 +87,32 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-065 | OpenTelemetry bridge | done | `packages/strelton/src/strelton/otel_bridge.py`, `tools/drills/otel_bridge_drill.py`, `EVIDENCE/baseline/OTEL_BRIDGE.md`; real SDK span export, optional dependency |
 | P-059 | Host agent link: identity, correlation and deploy ids | done | `packages/strelton/src/strelton/hostagent.py`, `tools/drills/hostagent_drill.py`, `EVIDENCE/baseline/HOSTAGENT.md`; Unix socket sender with permission checks |
 
+## Wave PW5 — Observability breadth
+
+| Item | Description | Status | Evidence |
+|---|---|---|---|
+| P-071 | Tail-based error sampling with bounded buffer and deterministic release (PCAP-T05) | done | `packages/strelton/src/strelton/tail_sampling.py`, `tools/drills/tail_sampling_drill.py`, `docs/adr/0061-tail-sampling.md` |
+| P-072 | GraphQL operation, field timing and variable exclusion (PCAP-T10) | done | `packages/strelton/src/strelton/graphql.py`, `tools/drills/graphql_drill.py` |
+| P-073 | gRPC client and server spans with trace propagation (PCAP-T11) | done | `packages/strelton/src/strelton/grpc.py`, `tools/drills/grpc_drill.py` |
+| P-074 | AI provider instrumentation, tokens, latency, streaming, cost and opt-in content (PCAP-A01, A03, A04) | done | `packages/strelton/src/strelton/ai.py`, `tools/drills/ai_drill.py`, `docs/adr/0062-ai-telemetry.md` |
+| P-075 | Agent, tool, retriever and chain spans without arguments (PCAP-A02, A05) | done | `packages/strelton/src/strelton/ai_agents.py`, `tools/drills/ai_agents_drill.py` |
+| P-076 | Airflow, Dagster and Prefect task spans with freshness | done | `packages/strelton/src/strelton/orchestration.py`, `tools/drills/orchestration_drill.py` |
+| P-077 | Security signals: audit hooks, secret names, `.env` modes, outbound summary and unsafe imports (PCAP-X05, X06, X07) | done | `packages/strelton/src/strelton/security_signals.py`, `tools/drills/security_signals_drill.py` |
+| P-078 | Database advisor with N+1 proposals and read-only EXPLAIN guards | done | `packages/strelton/src/strelton/db_advisor.py`, `tools/drills/db_advisor_drill.py` |
+| P-079 | Concurrency advisor for pools, workers and queues | done | `packages/strelton/src/strelton/concurrency_advisor.py`, `tools/drills/concurrency_advisor_drill.py` |
+| P-080 | Guard metrics, refusal beyond headroom, approval and undo (D-LOOP-013, D-LOOP-014) | done | `packages/strelton/src/strelton/verification.py`, `tools/drills/verification_drill.py`, `docs/adr/0063-advisors-and-verification.md` |
+
+## Wave PW6 — Platform breadth
+
+| Item | Description | Status | Evidence |
+|---|---|---|---|
+| P-081 | Sampling, async-stack and allocation profilers, lock analysis and monitoring | done | `packages/strelton/src/strelton/profiling.py`, `tools/drills/profiling_drill.py` |
+| P-082 | Profile links between traces, spans and profiles | done | `packages/strelton/src/strelton/profiling.py`, `tools/drills/profiling_drill.py` |
+| P-083 | MCP client and server instrumentation without arguments (PCAP-A12) | done | `packages/strelton/src/strelton/mcp.py`, `tools/drills/mcp_drill.py`, `docs/adr/0064-profiler-and-platform-breadth.md` |
+| P-084 | Azure Functions wrapper, detection and per-invocation flush | done | `packages/strelton/src/strelton/serverless.py`, `tools/drills/azure_functions_drill.py` |
+| P-085 | Scrapy callbacks and Streamlit/Gradio app spans | done | `packages/strelton/src/strelton/scrapy_integration.py`, `data_apps.py`, `tools/drills/data_apps_drill.py` |
+| P-086 | Deterministic event stream replay for the inspector (PCAP-X29) | done | `packages/strelton/src/strelton/replay.py`, `tools/drills/replay_drill.py` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

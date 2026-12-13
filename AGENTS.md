@@ -83,3 +83,15 @@ Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential he
 ```sh
 python3 tools/secret_manager.py run -- bash -c 'git -c credential.helper="!f() { echo username=x-access-token; echo password=$GITHUB_TOKEN; }; f" push origin <branch>'
 ```
+
+Tail sampling lives in `strelton.tail_sampling`; GraphQL and gRPC spans live in `strelton.graphql` and `strelton.grpc`. Verify with the `tail-sampling`, `graphql` and `grpc` drills.
+
+AI provider telemetry lives in `strelton.ai` and agent/tool/retriever spans in `strelton.ai_agents`. Content is opt-in and tool arguments are never captured. Verify with the `ai` and `ai-agents` drills.
+
+Orchestrator task spans live in `strelton.orchestration`. Database and concurrency advisors live in `strelton.db_advisor` and `strelton.concurrency_advisor`; guard metrics, refusal, approval and undo live in `strelton.verification`. Verify with the `orchestration`, `db-advisor`, `concurrency-advisor` and `verification` drills.
+
+Security signals live in `strelton.security_signals`: audit-hook counts, secret names, `.env` modes, outbound destinations and unsafe import presence. Values and file contents are never collected. Verify with the `security-signals` drill.
+
+Profiler breadth lives in `strelton.profiling`: sampling, async stacks, allocations, locks, monitoring and profile links. MCP instrumentation lives in `strelton.mcp`. Verify with the `profiling` and `mcp` drills.
+
+Azure Functions support lives in `strelton.serverless.azure_function_handler`. Scrapy callbacks and Streamlit/Gradio app spans live in `strelton.scrapy_integration` and `strelton.data_apps`. Event replay lives in `strelton.replay`. Verify with the `azure-functions`, `data-apps` and `replay` drills.

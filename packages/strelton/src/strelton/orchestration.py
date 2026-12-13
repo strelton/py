@@ -129,11 +129,63 @@ def prefect_task(
     return instrument_orchestrator("prefect", name, **kwargs)
 
 
+def luigi_task(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_orchestrator("luigi", name, **kwargs)
+
+
+def kedro_node(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_orchestrator("kedro", name, **kwargs)
+
+
+def snakemake_rule(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_orchestrator("snakemake", name, **kwargs)
+
+
+def dbt_model(
+    name: Optional[str] = None, **kwargs: Any
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    return instrument_orchestrator("dbt", name, **kwargs)
+
+
+def dataset_counts(
+    name: str,
+    *,
+    rows: Optional[int] = None,
+    size_bytes: Optional[int] = None,
+    duration_ms: Optional[float] = None,
+    handler: Optional[Callable[[dict[str, Any]], Any]] = None,
+) -> dict[str, Any]:
+    for label, value in (("rows", rows), ("bytes", size_bytes)):
+        if value is not None and value < 0:
+            raise ValueError(f"{label} must not be negative")
+    event = {
+        "type": "orchestration.dataset",
+        "name": str(name),
+        "rows": rows,
+        "bytes": size_bytes,
+        "duration_ms": duration_ms,
+    }
+    if handler is not None:
+        handler(event)
+    return event
+
+
 __all__ = [
     "Freshness",
     "airflow_task",
     "dagster_op",
+    "dataset_counts",
+    "dbt_model",
     "freshness",
     "instrument_orchestrator",
+    "kedro_node",
+    "luigi_task",
     "prefect_task",
+    "snakemake_rule",
 ]

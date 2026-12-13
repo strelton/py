@@ -2,7 +2,17 @@ import asyncio
 import contextlib
 import json
 
-from strelton.orchestration import airflow_task, dagster_op, freshness, prefect_task
+from strelton.orchestration import (
+    airflow_task,
+    dagster_op,
+    dataset_counts,
+    dbt_model,
+    freshness,
+    kedro_node,
+    luigi_task,
+    prefect_task,
+    snakemake_rule,
+)
 
 
 def main() -> int:
@@ -40,6 +50,33 @@ def main() -> int:
     fresh = freshness("daily", last_success=100.0, expected_interval_seconds=60, now=120)
     checks["stale"] = stale["stale"] and stale["lag_seconds"] == 120
     checks["fresh"] = not fresh["stale"] and fresh["lag_seconds"] == 20
+
+    for decorator, kind in (
+        (luigi_task, "luigi"),
+        (kedro_node, "kedro"),
+        (snakemake_rule, "snakemake"),
+        (dbt_model, "dbt"),
+    ):
+        @decorator("node", handler=events.append)
+        def node(value: str = kind) -> str:
+            return value
+
+        checks[kind] = node() == kind and events[-1]["kind"] == kind
+
+    dataset = dataset_counts(
+        "orders", rows=10, size_bytes=2048, duration_ms=1.5, handler=events.append
+    )
+    checks["dataset"] = (
+        dataset["rows"] == 10
+        and dataset["bytes"] == 2048
+        and events[-1]["type"] == "orchestration.dataset"
+    )
+    try:
+        dataset_counts("bad", rows=-1)
+    except ValueError:
+        checks["dataset_invalid"] = True
+    else:
+        checks["dataset_invalid"] = False
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
 

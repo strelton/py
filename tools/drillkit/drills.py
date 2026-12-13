@@ -376,3 +376,34 @@ def replay() -> DrillResult:
 
 def ai_agents() -> DrillResult:
     return _json_drill("ai-agents", "ai_agents_drill.py")
+
+def attachments() -> DrillResult:
+    return _json_drill("attachments", "attachments_drill.py")
+
+
+def streaming() -> DrillResult:
+    return _json_drill("streaming", "streaming_drill.py")
+
+
+def print_capture() -> DrillResult:
+    return _json_drill("print-capture", "print_capture_drill.py")
+
+
+def slo() -> DrillResult:
+    return _json_drill("slo", "slo_drill.py")
+
+
+def worker_health() -> DrillResult:
+    return _json_drill("worker-health", "worker_health_drill.py")
+
+
+def disk_usage() -> DrillResult:
+    return _json_drill("disk-usage", "disk_usage_drill.py")
+
+
+def health_alarms() -> DrillResult:
+    return _json_drill("health-alarms", "health_alarms_drill.py")
+
+
+def ai_budgets() -> DrillResult:
+    return _json_drill("ai-budgets", "ai_budgets_drill.py")

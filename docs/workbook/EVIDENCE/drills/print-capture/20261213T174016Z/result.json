@@ -1,0 +1,12 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/print_capture_drill.py"
+  },
+  "details": "",
+  "drill_id": "print-capture",
+  "duration_ms": 49.70293199585285,
+  "invariants": {
+    "json_parse": false
+  },
+  "passed": false
+}

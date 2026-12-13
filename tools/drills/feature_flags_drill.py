@@ -6,12 +6,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from strelton.breadcrumbs import clear_breadcrumbs, get_breadcrumbs
 from strelton.feature_flags import (
     FeatureContext,
     FeatureFlag,
     FeatureFlagClient,
     FeatureFlagError,
+    ProviderFlagAdapter,
     RemoteFlagProvider,
+    record_flag_change,
 )
 
 
@@ -89,6 +92,27 @@ def main() -> int:
             _raises(lambda: FeatureFlag("x", {"off": False}, "off", rollout=2)),
             _raises(lambda: client.evaluate("new-ui", object())),
         )
+    )
+
+    calls: list[tuple[str, dict, Any]] = []
+
+    class Provider:
+        def variation(self, key: str, values: dict, default: Any) -> Any:
+            calls.append((key, values, default))
+            return {"checkout": True}.get(key, default)
+
+    adapter = ProviderFlagAdapter(Provider(), name="launchdarkly")
+    checks["provider_adapter"] = (
+        adapter.boolean("checkout", context, False) is True
+        and adapter.boolean("missing", context, False) is False
+        and calls[0][1] == {"user_hash": "user-a"}
+        and adapter.get_metadata()["name"] == "strelton-launchdarkly-adapter"
+    )
+    clear_breadcrumbs()
+    checks["flag_change"] = (
+        record_flag_change("checkout", False, True, source="config")
+        and get_breadcrumbs()[0]["category"] == "feature_flag"
+        and get_breadcrumbs()[0]["data"]["current"] is True
     )
 
     requests: list[dict[str, str]] = []

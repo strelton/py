@@ -115,3 +115,8 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R110 | MCP and FastMCP concrete APIs may differ from the drilled session shape | med | med | Duck-typed client and server wrappers; official SDK integration test remains | open |
 | R111 | Azure cold-start timing starts at module import, not process start | low | low | Same approximation as Lambda, documented in ADR 0064 | open |
 | R112 | Scrapy middleware counts only output items, not every pipeline stage | low | low | Callback and output spans are explicit; no claim of full pipeline coverage | open |
+| R113 | Attachment content can carry sensitive application data | med | high | Metadata by default, explicit `include_content`, type allowlist, 1 MiB and count caps, no path names | open |
+| R114 | Print capture can copy secrets from stdout or stderr | med | high | Explicit context manager, always-on redaction, line and byte caps, streams restored | open |
+| R115 | Disk walks can be slow or cross mount boundaries | med | low | Entry cap, no symlink following by default, errors counted, `truncated` flag | open |
+| R116 | SLO and alarm thresholds can be misread as cloud truth | med | med | Local window and counts, documented as estimates, cloud remains authoritative | open |
+| R117 | AI budget keys depend on caller-supplied hashes | med | med | Only hashed keys accepted, no raw ids stored, attribution namespace in key | open |

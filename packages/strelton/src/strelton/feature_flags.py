@@ -251,6 +251,72 @@ class FeatureFlagClient:
         )
 
 
+class ProviderFlagAdapter:
+    def __init__(self, provider: Any, *, name: str = "provider") -> None:
+        self.provider = provider
+        self.name = name
+
+    def evaluate(
+        self,
+        key: str,
+        context: Optional[FeatureContext] = None,
+        default: Any = None,
+    ) -> FlagEvaluation:
+        values = context.as_dict() if context is not None else {}
+        if hasattr(self.provider, "variation"):
+            value = self.provider.variation(key, values, default)
+        elif hasattr(self.provider, "get_variation"):
+            value = self.provider.get_variation(key, values, default)
+        elif hasattr(self.provider, "is_enabled"):
+            value = self.provider.is_enabled(key, values, default)
+        else:
+            raise FeatureFlagError("provider has no supported evaluation method")
+        return FlagEvaluation(key, value, "provider", "provider")
+
+    def boolean(
+        self,
+        key: str,
+        context: Optional[FeatureContext] = None,
+        default: bool = False,
+    ) -> bool:
+        value = self.evaluate(key, context, default).value
+        return value if isinstance(value, bool) else default
+
+    def string(
+        self,
+        key: str,
+        context: Optional[FeatureContext] = None,
+        default: str = "",
+    ) -> str:
+        value = self.evaluate(key, context, default).value
+        return value if isinstance(value, str) else default
+
+    def get_metadata(self) -> dict[str, str]:
+        return {"name": f"strelton-{self.name}-adapter"}
+
+
+def record_flag_change(
+    key: str,
+    previous: Any,
+    current: Any,
+    *,
+    source: str = "",
+) -> bool:
+    from .breadcrumbs import add_breadcrumb
+    from .safe_value import sanitize
+
+    return add_breadcrumb(
+        "feature_flag",
+        str(key),
+        level="info",
+        data={
+            "previous": sanitize(previous),
+            "current": sanitize(current),
+            "source": str(source)[:200],
+        },
+    )
+
+
 def _parse_flags(payload: Any) -> dict[str, FeatureFlag]:
     if isinstance(payload, dict):
         items = payload.get("flags", payload)
@@ -312,5 +378,7 @@ __all__ = [
     "FeatureFlagClient",
     "FeatureFlagError",
     "FlagEvaluation",
+    "ProviderFlagAdapter",
     "RemoteFlagProvider",
+    "record_flag_change",
 ]

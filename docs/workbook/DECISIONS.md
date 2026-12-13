@@ -80,3 +80,5 @@ Each must be recorded as an ADR. Status `pending` means recorded in this index b
 | [0062](../adr/0062-ai-telemetry.md) | AI telemetry, agent steps and content policy | accepted | 2026-12-13 |
 | [0063](../adr/0063-advisors-and-verification.md) | Advisors, verification and approval boundaries | accepted | 2026-12-13 |
 | [0064](../adr/0064-profiler-and-platform-breadth.md) | Profiler breadth and platform integrations | accepted | 2026-12-13 |
+| [0065](../adr/0065-opt-in-capture.md) | Opt-in attachments and print capture | accepted | 2026-12-13 |
+| [0066](../adr/0066-operational-signals.md) | Streaming, SLO and operational health signals | accepted | 2026-12-13 |

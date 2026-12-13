@@ -113,6 +113,21 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-085 | Scrapy callbacks and Streamlit/Gradio app spans | done | `packages/strelton/src/strelton/scrapy_integration.py`, `data_apps.py`, `tools/drills/data_apps_drill.py` |
 | P-086 | Deterministic event stream replay for the inspector (PCAP-X29) | done | `packages/strelton/src/strelton/replay.py`, `tools/drills/replay_drill.py` |
 
+## Wave PW5/PW6 gap closure — capture, streams and operational signals
+
+| Item | Description | Status | Evidence |
+|---|---|---|---|
+| P-087 | Opt-in typed attachments with size and count caps (PCAP-E32) | done | `packages/strelton/src/strelton/attachments.py`, `tools/drills/attachments_drill.py`, `docs/adr/0065-opt-in-capture.md` |
+| P-088 | Streaming and websocket spans with timing and counts (PCAP-T14) | done | `packages/strelton/src/strelton/streaming.py`, `tools/drills/streaming_drill.py`, `docs/adr/0066-operational-signals.md` |
+| P-089 | Opt-in bounded stdout and stderr capture with redaction (PCAP-L08) | done | `packages/strelton/src/strelton/print_capture.py`, `tools/drills/print_capture_drill.py`, `docs/adr/0065-opt-in-capture.md` |
+| P-090 | Success ratio, latency SLO and error-budget burn (PCAP-M06) | done | `packages/strelton/src/strelton/slo.py`, `tools/drills/slo_drill.py` |
+| P-091 | Worker restart, timeout, kill and recycle health (PCAP-H09) | done | `packages/strelton/src/strelton/worker_health.py`, `tools/drills/worker_health_drill.py` |
+| P-092 | Bounded working-directory disk and tmp usage (PCAP-H15) | done | `packages/strelton/src/strelton/disk_usage.py`, `tools/drills/disk_usage_drill.py` |
+| P-093 | Rate-limited health threshold alarms (PCAP-H12) | done | `packages/strelton/src/strelton/health_alarms.py`, `tools/drills/health_alarms_drill.py` |
+| P-094 | Provider flag adapters and flag change breadcrumbs (PCAP-F03, F04) | done | `packages/strelton/src/strelton/feature_flags.py`, `tools/drills/feature_flags_drill.py` |
+| P-095 | Token and cost budgets with per-user attribution and stream abort tracking (PCAP-A07, A08) | done | `packages/strelton/src/strelton/ai_budgets.py`, `tools/drills/ai_budgets_drill.py` |
+| P-096 | Luigi, Kedro, Snakemake and dbt adapters plus dataset counts (PCAP-J05, J07) | done | `packages/strelton/src/strelton/orchestration.py`, `tools/drills/orchestration_drill.py` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

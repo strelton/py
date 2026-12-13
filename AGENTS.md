@@ -95,3 +95,11 @@ Security signals live in `strelton.security_signals`: audit-hook counts, secret 
 Profiler breadth lives in `strelton.profiling`: sampling, async stacks, allocations, locks, monitoring and profile links. MCP instrumentation lives in `strelton.mcp`. Verify with the `profiling` and `mcp` drills.
 
 Azure Functions support lives in `strelton.serverless.azure_function_handler`. Scrapy callbacks and Streamlit/Gradio app spans live in `strelton.scrapy_integration` and `strelton.data_apps`. Event replay lives in `strelton.replay`. Verify with the `azure-functions`, `data-apps` and `replay` drills.
+
+Optional content capture lives in `strelton.attachments` and `strelton.print_capture`. Attachments are metadata-only unless the caller explicitly includes content; print capture is a context manager with redaction and caps. Verify with the `attachments` and `print-capture` drills.
+
+Streaming and websocket spans live in `strelton.streaming`; SLO helpers in `strelton.slo`; worker health in `strelton.worker_health`; bounded disk usage in `strelton.disk_usage`; threshold alarms in `strelton.health_alarms`. Verify with the `streaming`, `slo`, `worker-health`, `disk-usage` and `health-alarms` drills.
+
+AI token and cost budgets plus stream abort tracking live in `strelton.ai_budgets`. Provider feature flag adapters and flag change breadcrumbs live in `strelton.feature_flags`. Verify with the `ai-budgets` and `feature-flags` drills.
+
+Luigi, Kedro, Snakemake and dbt adapters plus dataset counts live in `strelton.orchestration`. Verify with the `orchestration` drill.

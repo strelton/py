@@ -6,6 +6,8 @@ from .drills import (
     accounting,
     ai,
     ai_agents,
+    ai_budgets,
+    attachments,
     azure_functions,
     breadcrumbs,
     celery,
@@ -23,6 +25,7 @@ from .drills import (
     db,
     db_advisor,
     dependency_audit,
+    disk_usage,
     diskqueue,
     doctor_manifest,
     ed25519,
@@ -37,6 +40,7 @@ from .drills import (
     graphql,
     grpc,
     health,
+    health_alarms,
     hello,
     hostagent,
     impact,
@@ -56,6 +60,7 @@ from .drills import (
     perf,
     performance_loop,
     pools,
+    print_capture,
     privacy_process,
     process_model,
     profiling,
@@ -72,9 +77,11 @@ from .drills import (
     security_signals,
     serverless,
     sessions,
+    slo,
     soak,
     source_context,
     stack_capture,
+    streaming,
     tail_sampling,
     tracing,
     transport,
@@ -83,6 +90,7 @@ from .drills import (
     web,
     wizard,
     wizard_real,
+    worker_health,
 )
 from .evidence import EvidenceStore
 from .runner import Drill, run_drill
@@ -479,6 +487,46 @@ REGISTRY = {
         "replay",
         "Deterministic ordered event replay with timing",
         replay,
+    ),
+    "attachments": Drill(
+        "attachments",
+        "Opt-in typed attachments with size and count caps",
+        attachments,
+    ),
+    "streaming": Drill(
+        "streaming",
+        "Streaming and websocket spans with timing and counts",
+        streaming,
+    ),
+    "print-capture": Drill(
+        "print-capture",
+        "Opt-in bounded stdout and stderr capture with redaction",
+        print_capture,
+    ),
+    "slo": Drill(
+        "slo",
+        "Success ratio, latency SLO and error-budget burn",
+        slo,
+    ),
+    "worker-health": Drill(
+        "worker-health",
+        "Restart, timeout, kill and recycle counts",
+        worker_health,
+    ),
+    "disk-usage": Drill(
+        "disk-usage",
+        "Bounded working-directory usage without file content",
+        disk_usage,
+    ),
+    "health-alarms": Drill(
+        "health-alarms",
+        "Rate-limited threshold alarms as events",
+        health_alarms,
+    ),
+    "ai-budgets": Drill(
+        "ai-budgets",
+        "Token and cost budgets with stream abort tracking",
+        ai_budgets,
     ),
 }
 

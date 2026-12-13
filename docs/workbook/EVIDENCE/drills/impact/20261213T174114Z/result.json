@@ -1,0 +1,22 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/impact_drill.py"
+  },
+  "details": "",
+  "drill_id": "impact",
+  "duration_ms": 56.07544200029224,
+  "invariants": {
+    "bytes": true,
+    "context": true,
+    "deterministic": true,
+    "empty_context": true,
+    "invalid": true,
+    "length": true,
+    "namespace": true,
+    "number": true,
+    "repr": true,
+    "salt": true,
+    "unicode": true
+  },
+  "passed": true
+}

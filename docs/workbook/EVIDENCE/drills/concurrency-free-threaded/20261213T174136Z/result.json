@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13t python /workspace/project/tools/drills/concurrency_drill.py"
+  },
+  "details": "",
+  "drill_id": "concurrency-free-threaded",
+  "duration_ms": 1256.204801997228,
+  "invariants": {
+    "capture_threads": true,
+    "counter": true,
+    "detection": true,
+    "free_threaded_probe": true,
+    "init": true,
+    "isolation": true,
+    "log_threads": true,
+    "metric_threads": true,
+    "no_deadlock": true,
+    "session_threads": true
+  },
+  "passed": true
+}

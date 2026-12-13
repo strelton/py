@@ -94,6 +94,18 @@ def clear_breadcrumbs() -> None:
     _clear_breadcrumbs()
 
 
+def get_dedupe_stats() -> dict[str, dict[str, Any]]:
+    from ._facade import get_dedupe_stats as _get_dedupe_stats
+
+    return _get_dedupe_stats()
+
+
+def clear_dedupe() -> None:
+    from ._facade import clear_dedupe as _clear_dedupe
+
+    _clear_dedupe()
+
+
 def set_consent(categories: Iterable[str]) -> None:
     from ._facade import set_consent as _set_consent
 
@@ -221,6 +233,7 @@ __all__ = [
     "capture_exception",
     "capture_message",
     "clear_breadcrumbs",
+    "clear_dedupe",
     "close",
     "configure_scope",
     "consent_scope",
@@ -228,6 +241,7 @@ __all__ = [
     "flush",
     "get_breadcrumbs",
     "get_consent",
+    "get_dedupe_stats",
     "init",
     "instrument_http",
     "is_initialized",

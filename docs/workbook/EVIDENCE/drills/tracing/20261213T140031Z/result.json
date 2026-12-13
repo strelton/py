@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/tracing_drill.py"
+  },
+  "details": "",
+  "drill_id": "tracing",
+  "duration_ms": 1214.3251480010804,
+  "invariants": {
+    "asgi": true,
+    "config": true,
+    "context": true,
+    "core": true,
+    "decorators": true,
+    "disabled": true,
+    "error": true,
+    "facade": true,
+    "http": true,
+    "optional": true,
+    "patched": true,
+    "propagation": true,
+    "wsgi": true
+  },
+  "passed": true
+}

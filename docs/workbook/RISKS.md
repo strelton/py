@@ -50,3 +50,7 @@ Maintained from workbook section 11.11. Update likelihood/impact and mitigations
 | R44 | A root logging handler can be noisy or duplicate application logging | low | med | Opt-out `breadcrumbs.logging`, SDK namespace skipped, recursion guard, handler never raises | open |
 | R45 | Release and environment detection can mislabel a deployment | med | med | Explicit settings win, source recorded in `Config`, deterministic precedence documented | open |
 | R46 | HTTP breadcrumbs are only recorded while tracing instrumentation is active | low | low | `record_http` available to integrations; future HTTP integration without tracing | open |
+| R47 | An over-broad ignore entry can hide real errors | med | high | Explicit prefixes, bounded glob engine, inspector shows configuration, no regex | open |
+| R48 | The local fingerprint can collapse distinct errors with the same type and message | med | med | Include in-app frames; replace with shared grouping vectors in P-016; expose counts | open |
+| R49 | Capturing control-flow exceptions can create noisy or misleading events | low | med | Drop is the default; capture is opt-in and explicit | open |
+| R50 | The provisional `dedupe` event block may not match the cloud wire schema | med | med | Emit only when counts exist; contract review and schema validation before release | open |

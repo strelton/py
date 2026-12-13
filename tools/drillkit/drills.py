@@ -150,3 +150,7 @@ def ed25519() -> DrillResult:
 
 def breadcrumbs() -> DrillResult:
     return _json_drill("breadcrumbs", "breadcrumbs_drill.py")
+
+
+def filters() -> DrillResult:
+    return _json_drill("filters", "filters_drill.py")

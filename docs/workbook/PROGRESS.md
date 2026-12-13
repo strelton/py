@@ -44,6 +44,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-029 | Privacy and process-model drill suite (D-CTR, D-PRV, D-PRM, D-PRF) | todo | pending |
 | P-030 | Tracing core, W3C/B3 propagation, WSGI/ASGI server spans and outgoing HTTP spans | done | `packages/strelton/src/strelton/tracing.py`, `packages/strelton/src/strelton/web.py`, `tools/drills/tracing_drill.py`, `EVIDENCE/baseline/TRACING.md` |
 | P-031 | Breadcrumbs, logging handler, release and environment detection (PCAP-E30, L02, C05, C06) | done | `packages/strelton/src/strelton/breadcrumbs.py`, `logging_bridge.py`, `environment.py`, `tools/drills/breadcrumbs_drill.py`, `EVIDENCE/baseline/BREADCRUMBS.md` |
+| P-038 | Storm collapse and deduplication, ignore lists, control-flow policy (PCAP-E15, E16, E22, E23) | done | `packages/strelton/src/strelton/filters.py`, `dedupe.py`, `tools/drills/filters_drill.py`, `EVIDENCE/baseline/FILTERS.md` |
 | P-021 | Exception hooks: excepthook, threading, unraisable, asyncio, chained | done | `packages/strelton/src/strelton/hooks.py`, `tools/drills/hooks_drill.py`, `EVIDENCE/baseline/EXCEPTION-HOOKS.md` |
 
 ## Checkpoints

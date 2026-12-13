@@ -17,6 +17,8 @@ from .consent import allows, default_for_region, set_default_consent
 from .consent import get_consent as consent_snapshot
 from .consent import set_consent as consent_set
 from .consent import withdraw_consent as consent_withdraw
+from .dedupe import Deduplicator, event_fingerprint
+from .filters import ErrorFilter
 from .hooks import Hooks, install_hooks
 from .hooks import capture_message as message_snapshot
 from .logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
@@ -39,6 +41,8 @@ class _State:
         hooks: Hooks,
         handler: Optional[Callable[[dict[str, Any]], None]],
         redactor: Redactor,
+        error_filter: ErrorFilter,
+        deduplicator: Deduplicator,
         breadcrumb_handler: Optional[StreltonLoggingHandler] = None,
     ) -> None:
         self.config = config
@@ -46,6 +50,8 @@ class _State:
         self.hooks = hooks
         self.handler = handler
         self.redactor = redactor
+        self.error_filter = error_filter
+        self.deduplicator = deduplicator
         self.breadcrumb_handler = breadcrumb_handler
 
 
@@ -121,6 +127,8 @@ def init(
         hooks,
         handler,
         redactor,
+        ErrorFilter.from_config(config),
+        Deduplicator(config.dedupe_window, config.dedupe_max_entries),
         breadcrumb_handler,
     )
     global _state
@@ -193,6 +201,19 @@ def clear_breadcrumbs() -> None:
     breadcrumb_clear()
 
 
+def get_dedupe_stats() -> dict[str, dict[str, Any]]:
+    state = _state
+    if state is None:
+        return {}
+    return state.deduplicator.stats()
+
+
+def clear_dedupe() -> None:
+    state = _state
+    if state is not None:
+        state.deduplicator.clear()
+
+
 def set_consent(categories: Iterable[str]) -> None:
     consent_set(categories)
 
@@ -242,6 +263,19 @@ def _deliver(
     priority: Priority,
 ) -> dict[str, Any]:
     enriched = _enrich(event)
+    decision = state.error_filter.classify(enriched)
+    if decision.drop:
+        return enriched
+    if enriched.get("event_type") == "exception":
+        fingerprint = event_fingerprint(enriched)
+        result = state.deduplicator.check(fingerprint)
+        if result.suppressed:
+            return enriched
+        if result.suppressed_count:
+            enriched["dedupe"] = {
+                "fingerprint": fingerprint,
+                "suppressed": result.suppressed_count,
+            }
     if not allows(_category(enriched)):
         return enriched
     redacted = state.redactor.redact(enriched)
@@ -316,11 +350,13 @@ __all__ = [
     "capture_exception",
     "capture_message",
     "clear_breadcrumbs",
+    "clear_dedupe",
     "close",
     "configure_scope",
     "flush",
     "get_breadcrumbs",
     "get_consent",
+    "get_dedupe_stats",
     "init",
     "is_initialized",
     "set_consent",

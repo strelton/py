@@ -20,6 +20,8 @@ Ed25519 verification and signed key bundle loading live in `strelton._remote`; v
 
 Breadcrumbs are bounded and redacted in `strelton.breadcrumbs`; `init` installs the logging bridge and attaches breadcrumbs to events. Release/environment detection lives in `strelton.environment`; explicit settings win. Verify with the `breadcrumbs` drill.
 
+Ignore lists and control-flow policy live in `strelton.filters`; deduplication and local fingerprints live in `strelton.dedupe`. `_deliver` applies them before consent and redaction. Verify with the `filters` drill.
+
 Git does not consume `GITHUB_TOKEN` by itself. Push with an inline credential helper:
 
 ```sh

@@ -11,6 +11,7 @@ from .drills import (
     ed25519,
     exception_hooks,
     facade,
+    filters,
     hello,
     ingest_fault_500,
     ingest_roundtrip,
@@ -117,6 +118,11 @@ REGISTRY = {
         "breadcrumbs",
         "Bounded redacted breadcrumbs, logging bridge and release/environment detection",
         breadcrumbs,
+    ),
+    "filters": Drill(
+        "filters",
+        "Ignore lists, control-flow policy, bounded dedupe and counted suppression",
+        filters,
     ),
 }
 

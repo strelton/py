@@ -47,6 +47,10 @@ class Config:
     redaction_entropy: bool = True
     redaction_ip: str = "truncate"
     consent_default: tuple[str, ...] = ()
+    ignore_errors: tuple[str, ...] = ()
+    control_flow: str = "drop"
+    dedupe_window: float = 60.0
+    dedupe_max_entries: int = 1000
     breadcrumbs_logging: bool = True
     breadcrumbs_http: bool = True
     breadcrumbs_db: bool = True
@@ -136,6 +140,18 @@ class Config:
                 "truncate",
             ),
             consent_default=_csv(values.get("STRELTON_CONSENT_DEFAULT")),
+            ignore_errors=_csv(values.get("STRELTON_IGNORE_ERRORS")),
+            control_flow=_choice(
+                values.get("STRELTON_CONTROL_FLOW"),
+                {"drop", "capture"},
+                "drop",
+            ),
+            dedupe_window=_bounded_float(
+                values.get("STRELTON_DEDUPE_WINDOW"), 60.0, 0.0, 3600.0
+            ),
+            dedupe_max_entries=_bounded_int(
+                values.get("STRELTON_DEDUPE_MAX_ENTRIES"), 1000, 1, 100000
+            ),
             breadcrumbs_logging=_bool(
                 values.get("STRELTON_BREADCRUMBS_LOGGING"), True
             ),
@@ -174,6 +190,10 @@ class Config:
             "redaction_entropy": self.redaction_entropy,
             "redaction_ip": self.redaction_ip,
             "consent_default": list(self.consent_default),
+            "ignore_errors": list(self.ignore_errors),
+            "control_flow": self.control_flow,
+            "dedupe_window": self.dedupe_window,
+            "dedupe_max_entries": self.dedupe_max_entries,
             "breadcrumbs_logging": self.breadcrumbs_logging,
             "breadcrumbs_http": self.breadcrumbs_http,
             "breadcrumbs_db": self.breadcrumbs_db,
@@ -194,6 +214,23 @@ def _bounded_int(
         number = int(text)
     except ValueError as exc:
         raise ConfigError("value must be an integer") from exc
+    if not minimum <= number <= maximum:
+        raise ConfigError(f"value must be between {minimum} and {maximum}")
+    return number
+
+
+def _bounded_float(
+    value: Optional[str], default: float, minimum: float, maximum: float
+) -> float:
+    if value is None:
+        return default
+    text = value.strip()
+    if not text:
+        return default
+    try:
+        number = float(text)
+    except ValueError as exc:
+        raise ConfigError("value must be a number") from exc
     if not minimum <= number <= maximum:
         raise ConfigError(f"value must be between {minimum} and {maximum}")
     return number

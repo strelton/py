@@ -1,0 +1,41 @@
+name: edge-os
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - pw7-endpoint-cost
+    paths:
+      - ".github/workflows/edge-os.yml"
+      - "tools/drills/os_spawn_drill.py"
+      - "packages/strelton/**"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Probe spawn and forkserver
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          python tools/drills/os_spawn_drill.py | tee artifacts/result-${{ matrix.os }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: os-spawn-${{ matrix.os }}
+          path: artifacts/result-${{ matrix.os }}.json

@@ -72,6 +72,7 @@ from .drills import (
     n_plus_one,
     notebooks,
     orchestration,
+    os_spawn,
     otel_bridge,
     perf,
     performance_loop,
@@ -696,6 +697,11 @@ REGISTRY = {
         "notebooks",
         "Jupyter, Papermill and cloud notebook job detection",
         notebooks,
+    ),
+    "os-spawn": Drill(
+        "os-spawn",
+        "Spawn and forkserver children across Linux, macOS and Windows",
+        os_spawn,
     ),
     "playbooks": Drill(
         "playbooks",

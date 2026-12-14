@@ -437,6 +437,10 @@ def notebooks() -> DrillResult:
     return _json_drill("notebooks", "notebooks_drill.py")
 
 
+def os_spawn() -> DrillResult:
+    return _json_drill("os-spawn", "os_spawn_drill.py")
+
+
 def continuous_profile() -> DrillResult:
     return _json_drill("continuous-profile", "continuous_profile_drill.py")
 

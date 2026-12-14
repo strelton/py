@@ -515,3 +515,7 @@ def reference() -> DrillResult:
 
 def edge_catalog() -> DrillResult:
     return _json_drill("edge-catalog", "edge_catalog_drill.py")
+
+
+def scorecard() -> DrillResult:
+    return _json_drill("scorecard", "scorecard_drill.py")

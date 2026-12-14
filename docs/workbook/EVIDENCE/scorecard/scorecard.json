@@ -21,13 +21,76 @@
     "drills_total": 108,
     "plan_items_total": 70
   },
-  "generated_at": "2026-12-13T19:36:54Z",
+  "executed": {
+    "done_plan_items": 131,
+    "registered_drills": 115
+  },
+  "generated_at": "2026-12-14T04:18:11Z",
   "implemented": {
     "public_symbols": 606
   },
   "notes": [
     "Sentry baseline recorded in EVIDENCE/comparison/baseline/SENTRY.md (P-008 complete).",
-    "Implemented public symbols is a lower-bound proxy, not a capability count."
+    "Implemented public symbols is a lower-bound proxy, not a capability count.",
+    "The Sentry comparison is a single-run harness, not a statistical benchmark.",
+    "Init and capture configurations differ; read those rows as directional only."
   ],
-  "sentry_baseline": null
+  "sentry_baseline": {
+    "available": true,
+    "commit": "5f9ef55",
+    "comparison": {
+      "capture_1000": {
+        "better": "strelton",
+        "ratio": 0.0027,
+        "sentry": 283.094,
+        "strelton": 0.756
+      },
+      "import": {
+        "better": "strelton",
+        "ratio": 0.018,
+        "sentry": 165.04,
+        "strelton": 2.966
+      },
+      "init": {
+        "better": "sentry",
+        "ratio": 36.8657,
+        "sentry": 3.559,
+        "strelton": 131.205
+      },
+      "rss_delta": {
+        "better": "strelton",
+        "ratio": 0.0333,
+        "sentry": 23064.0,
+        "strelton": 768.0
+      }
+    },
+    "interpreter": "CPython 3.13.15",
+    "run_date": "2026-12-13",
+    "sentry": {
+      "capture_1000_ms": 283.094,
+      "import_ms": 165.04,
+      "init_ms": 3.559,
+      "name": "sentry",
+      "rss_after_kb": 33432,
+      "rss_before_kb": 10368,
+      "rss_delta_kb": 23064,
+      "version": "3.1.0"
+    },
+    "source": "docs/workbook/EVIDENCE/comparison/baseline/SENTRY.md",
+    "strelton": {
+      "capture_1000_ms": 0.756,
+      "import_ms": 2.966,
+      "init_ms": 131.205,
+      "name": "strelton",
+      "rss_after_kb": 11136,
+      "rss_before_kb": 10368,
+      "rss_delta_kb": 768,
+      "version": "0.0.1"
+    },
+    "wheel": {
+      "kib": 475,
+      "name": "sentry_sdk-3.1.0-py3-none-any.whl",
+      "sha256": "5ab5891694afa649a565f04d3568d381d7a44d39344c83646354594113e955e2"
+    }
+  }
 }

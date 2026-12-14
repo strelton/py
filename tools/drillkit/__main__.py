@@ -95,6 +95,7 @@ from .drills import (
     safe_values,
     schedulers,
     scopes,
+    scorecard,
     sdk_soak,
     security_signals,
     serverless,
@@ -233,6 +234,11 @@ REGISTRY = {
         "soak",
         "Bounded randomized soak of the durable queue with fault recovery",
         soak,
+    ),
+    "scorecard": Drill(
+        "scorecard",
+        "Sentry baseline columns and execution counts are populated",
+        scorecard,
     ),
     "sdk-soak": Drill(
         "sdk-soak",

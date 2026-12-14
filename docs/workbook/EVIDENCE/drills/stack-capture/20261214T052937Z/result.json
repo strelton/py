@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/stack_drill.py"
+  },
+  "details": "",
+  "drill_id": "stack-capture",
+  "duration_ms": 60.68988899642136,
+  "invariants": {
+    "abs_paths": true,
+    "cause": true,
+    "chain_limit": true,
+    "external_paths": true,
+    "frame_limit": true,
+    "frames": true,
+    "functions": true,
+    "in_app": true,
+    "message_address": true,
+    "message_id": true,
+    "parent_dirs": true,
+    "relative": true,
+    "sdk_frames": true,
+    "suppressed": true,
+    "type": true
+  },
+  "passed": true
+}

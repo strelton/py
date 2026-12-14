@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/tracing_drill.py"
+  },
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/tracing_drill.py\", line 385, in <module>\n    raise SystemExit(main())\n                     ~~~~^^\n  File \"/workspace/project/tools/drills/tracing_drill.py\", line 314, in main\n    from ingest.simulator import IngestServer\nModuleNotFoundError: No module named 'ingest'",
+  "drill_id": "tracing",
+  "duration_ms": 714.9237279954832,
+  "invariants": {},
+  "passed": false
+}

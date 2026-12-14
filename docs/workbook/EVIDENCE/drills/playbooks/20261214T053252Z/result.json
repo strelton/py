@@ -1,0 +1,22 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/playbooks_drill.py"
+  },
+  "details": "",
+  "drill_id": "playbooks",
+  "duration_ms": 60.90976900304668,
+  "invariants": {
+    "approved": true,
+    "headroom": true,
+    "host_agent": true,
+    "improved": true,
+    "inconclusive": true,
+    "invalid": true,
+    "proposal": true,
+    "receipts": true,
+    "regressed": true,
+    "unapproved": true,
+    "undo": true
+  },
+  "passed": true
+}

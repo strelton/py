@@ -1,0 +1,25 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/timers_drill.py"
+  },
+  "details": "",
+  "drill_id": "timers",
+  "duration_ms": 51.429498998913914,
+  "invariants": {
+    "dom": true,
+    "dom_no": true,
+    "event": true,
+    "five": true,
+    "five_no": true,
+    "invalid": true,
+    "list": true,
+    "next": true,
+    "range": true,
+    "schedule": true,
+    "step_base": true,
+    "sunday": true,
+    "weekday": true,
+    "weekend": true
+  },
+  "passed": true
+}

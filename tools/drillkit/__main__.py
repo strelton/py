@@ -99,6 +99,7 @@ from .drills import (
     schedulers,
     scopes,
     scorecard,
+    sdk_parity,
     sdk_soak,
     security_signals,
     serverless,
@@ -232,6 +233,11 @@ REGISTRY = {
         "sessions",
         "Request and process sessions, crash markers, sampling and consent",
         sessions,
+    ),
+    "sdk-parity": Drill(
+        "sdk-parity",
+        "Reference SDK surface: scopes, hooks, attachments, metrics, logs, profiling and sessions",
+        sdk_parity,
     ),
     "soak": Drill(
         "soak",

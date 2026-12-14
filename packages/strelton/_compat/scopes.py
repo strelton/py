@@ -1,4 +1,5 @@
 from strelton.core.scopes import (
+    Scope,
     clear_global,
     clear_identifiers,
     configure_global,
@@ -11,6 +12,7 @@ from strelton.core.scopes import (
 )
 
 __all__ = [
+    'Scope',
     'clear_global',
     'clear_identifiers',
     'configure_global',

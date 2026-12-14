@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "/usr/local/bin/python3 /workspace/project/tools/drills/wizard_real_drill.py"
+  },
+  "details": "",
+  "drill_id": "wizard-real",
+  "duration_ms": 1293.9749199867947,
+  "invariants": {
+    "celery": true,
+    "django": true,
+    "fastapi": true,
+    "flask": true,
+    "lambda": true
+  },
+  "passed": true
+}

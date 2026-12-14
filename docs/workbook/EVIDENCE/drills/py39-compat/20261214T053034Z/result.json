@@ -1,0 +1,15 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/py39_compat_drill.py"
+  },
+  "details": "",
+  "drill_id": "py39-compat",
+  "duration_ms": 254.25874600477982,
+  "invariants": {
+    "failed": false,
+    "modules": true,
+    "proven": false,
+    "status": true
+  },
+  "passed": false
+}

@@ -1,0 +1,30 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/hostagent_drill.py"
+  },
+  "details": "",
+  "drill_id": "hostagent",
+  "duration_ms": 83.171038000728,
+  "invariants": {
+    "D-HST-001": true,
+    "D-HST-002": true,
+    "D-HST-003": true,
+    "D-HST-004": true,
+    "D-HST-005": true,
+    "close": true,
+    "correlation": true,
+    "envelope": true,
+    "failure": true,
+    "flush": true,
+    "full": true,
+    "generated": true,
+    "invalid": true,
+    "no_sender": true,
+    "retry": true,
+    "socket_flush": true,
+    "socket_payload": true,
+    "socket_permissions": true,
+    "socket_type": true
+  },
+  "passed": true
+}

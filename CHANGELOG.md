@@ -6,6 +6,61 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [1.2.0] - 2026-12-14
+
+### Added
+
+- Top-level scope API: `get_current_scope`, `get_global_scope`,
+  `get_isolation_scope`, `new_scope`, `isolation_scope`, `set_tag`, `set_tags`,
+  `set_context`, `set_extra`, `set_user`, `set_level`, `set_attribute`,
+  `set_attributes` and `remove_attribute`.
+- Lifecycle hooks: `before_send`, `before_send_transaction`,
+  `before_breadcrumb`, `event_scrubber` and `attach_stacktrace`.
+- Attachments through `add_attachment` and the scope, with metadata, SHA-256
+  and optional base64 payload.
+- `strelton.metrics` with `count`, `gauge`, `distribution`, histogram and
+  cardinality helpers; `strelton.logger` with severity helpers; and
+  `strelton.profiler` with process-wide start and stop.
+- Application sessions with `start_session`, `end_session` and
+  `capture_session`.
+- Trace helpers: `new_trace`, `get_traceparent`, `get_baggage`,
+  `get_current_span` and `set_transaction_name`.
+- `start_timestamp` on spans and transactions, plus `traces_sampler`.
+- Public `Scope` with tag, context, extra, user, level, attribute,
+  fingerprint and attachment accessors; scope context managers now yield the
+  active scope.
+- `configure_scope` accepts a callback or works as a context manager.
+- `trace` works both as `@trace` and `@trace(...)`; spans accept `parent_span`,
+  `bind`, `source`, `start_timestamp` and the `transaction` keyword, and bind
+  to the current context on creation.
+- Span helpers: `get_attributes`, `set_attributes`, `remove_attribute`,
+  `add_links`, `end`, `active`, `start_timestamp` and `end_timestamp`.
+- `last_event_id`, `flush_async` and tuple exception capture.
+- Transport rate-limit state that honours `Retry-After` and rate-limit headers
+  and keeps the longest active window.
+- List fingerprints for custom grouping.
+- `metrics.timing`, profiler sampling constants and a `running` state; the
+  profiler starts automatically when `profiles_sample_rate` is positive.
+- `before_send` and `before_send_transaction` now drop events when the hook
+  returns `None`.
+- `sdk-parity` drill covering the new surface.
+
+### Changed
+
+- Scope values now apply tags, contexts, extras, user, level, attributes,
+  transaction and attachments directly to events.
+- Message and exception events carry an explicit level before scope merge.
+- Attachment metadata bypasses generic value redaction while the rest of the
+  event is still redacted.
+- Version aligned to `1.2.0` across the package, workspace, `uv.lock` and
+  drill-kit.
+
+### Verification
+
+- Existing facade, filter, attachment, metric, log, trace, session, profiling,
+  scope and transport drills pass.
+- The new `sdk-parity` drill passes.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added

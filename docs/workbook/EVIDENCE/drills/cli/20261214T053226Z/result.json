@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/cli_drill.py"
+  },
+  "details": "",
+  "drill_id": "cli",
+  "duration_ms": 1166.7053019918967,
+  "invariants": {
+    "bad_login": true,
+    "config": true,
+    "doctor": true,
+    "init": true,
+    "json": true,
+    "login": true,
+    "missing": true,
+    "send": true,
+    "whoami": true
+  },
+  "passed": true
+}

@@ -1,0 +1,15 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/edge_catalog_drill.py"
+  },
+  "details": "",
+  "drill_id": "edge-catalog",
+  "duration_ms": 120.12163799954578,
+  "invariants": {
+    "exit": true,
+    "mapped": true,
+    "problems": true,
+    "rows": true
+  },
+  "passed": true
+}

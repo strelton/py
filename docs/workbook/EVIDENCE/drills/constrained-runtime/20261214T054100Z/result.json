@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/constrained_runtime_drill.py"
+  },
+  "details": "",
+  "drill_id": "constrained-runtime",
+  "duration_ms": 52.50434899062384,
+  "invariants": {
+    "detect": true,
+    "drop": true,
+    "event": true,
+    "failures": true,
+    "invalid": true,
+    "send": true
+  },
+  "passed": true
+}

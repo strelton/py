@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/soak_drill.py"
+  },
+  "details": "",
+  "drill_id": "soak",
+  "duration_ms": 106.54687799979001,
+  "invariants": {
+    "D-PRM-020": true,
+    "bounded": true,
+    "final_empty": true,
+    "iterations": true,
+    "no_host_incidents": true,
+    "payloads": true,
+    "recovery": true
+  },
+  "passed": true
+}

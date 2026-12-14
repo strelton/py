@@ -59,6 +59,14 @@ class SamplingProfiler:
         if self.interval <= 0 or self.limit < 1 or self.depth < 1:
             raise ProfilingError("profiler settings must be positive")
 
+    @property
+    def running(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
+    @property
+    def active(self) -> bool:
+        return self.running
+
     def start(self, target: Optional[int] = None) -> SamplingProfiler:
         if self._thread is not None and self._thread.is_alive():
             return self

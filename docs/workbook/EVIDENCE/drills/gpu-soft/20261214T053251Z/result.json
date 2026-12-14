@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "/usr/local/bin/python3 /workspace/project/tools/drills/gpu_soft_drill.py"
+  },
+  "details": "/home/openhands/.local/lib/python3.13/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n/home/openhands/.local/lib/python3.13/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))",
+  "drill_id": "gpu-soft",
+  "duration_ms": 2869.1829050076194,
+  "invariants": {
+    "device": true,
+    "local": true,
+    "passed": true,
+    "torch": true,
+    "worker": true
+  },
+  "passed": true
+}

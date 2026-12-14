@@ -1,0 +1,15 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/reference_drill.py"
+  },
+  "details": "",
+  "drill_id": "reference",
+  "duration_ms": 266.7465260019526,
+  "invariants": {
+    "api": false,
+    "config": true,
+    "exit": false,
+    "integrations": true
+  },
+  "passed": false
+}

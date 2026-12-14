@@ -63,6 +63,9 @@ class Transport:
         self._failures = 0
         self._wire_version = 1 if config.wire_version == "auto" else int(config.wire_version)
         self._open_until = 0.0
+        self._rate_limited_until = 0.0
+        self._rate_limit_reason = ""
+        self._rate_limited = 0
         self._idle = threading.Event()
         self._idle.set()
         self._stop = threading.Event()
@@ -93,6 +96,10 @@ class Transport:
             with self._lock:
                 self._sent += 1
             return True
+        if self._rate_limit_active():
+            with self._lock:
+                self._rate_limited += 1
+            return False
         with self._lock:
             self._sequence += 1
             item = (int(priority), self._sequence, event)
@@ -128,7 +135,7 @@ class Transport:
         elif self._config.mode == "at_exit":
             self.flush(timeout)
 
-    def stats(self) -> dict[str, int]:
+    def stats(self) -> dict[str, Any]:
         with self._lock:
             return {
                 "sent": self._sent,
@@ -138,6 +145,11 @@ class Transport:
                 "retries": self._retries,
                 "queued": self._queue.qsize(),
                 "wire_version": self._wire_version,
+                "rate_limited": self._rate_limited,
+                "rate_limited_for": max(
+                    0.0, round(self._rate_limited_until - time.monotonic(), 3)
+                ),
+                "rate_limit_reason": self._rate_limit_reason,
             }
 
     def purge(self) -> int:
@@ -176,6 +188,10 @@ class Transport:
                     self._idle.set()
 
     def _deliver(self, event: dict[str, Any]) -> bool:
+        if self._rate_limit_active():
+            with self._lock:
+                self._rate_limited += 1
+            return False
         if self._breaker_open():
             with self._lock:
                 self._failed += 1
@@ -195,6 +211,19 @@ class Transport:
     def _breaker_open(self) -> bool:
         with self._lock:
             return self._open_until > time.monotonic()
+
+    def _rate_limit_active(self) -> bool:
+        with self._lock:
+            return self._rate_limited_until > time.monotonic()
+
+    def _apply_rate_limit(self, seconds: float, reason: str) -> None:
+        if seconds <= 0:
+            return
+        with self._lock:
+            until = time.monotonic() + seconds
+            if until > self._rate_limited_until:
+                self._rate_limited_until = until
+                self._rate_limit_reason = reason
 
     def _send_with_retry(self, event: dict[str, Any]) -> bool:
         attempts = max(0, self._config.max_retries) + 1
@@ -242,7 +271,15 @@ class Transport:
                 self._negotiate_wire(response.headers.get("X-Strelton-Wire"))
                 return 200 <= response.status < 300, None
         except urllib.error.HTTPError as exc:
-            return False, _retry_after(exc.headers.get("Retry-After"))
+            retry_after = _retry_after(exc.headers.get("Retry-After"))
+            header = exc.headers.get("X-Sentry-Rate-Limits") or exc.headers.get(
+                "X-Strelton-Rate-Limits"
+            )
+            header_seconds = _rate_limit_seconds(header)
+            if exc.code == 429 or header_seconds is not None:
+                seconds = max(retry_after or 0.0, header_seconds or 0.0)
+                self._apply_rate_limit(seconds or 60.0, f"http_{exc.code}")
+            return False, retry_after
         except Exception:
             return False, None
 
@@ -255,6 +292,19 @@ class Transport:
         if self._config.wire_version == "2" and version != 1:
             return
         self._wire_version = version
+
+
+def _rate_limit_seconds(value: Optional[str]) -> Optional[float]:
+    if not value:
+        return None
+    for part in value.split(","):
+        candidate = part.strip().split(":", 1)[0].strip()
+        try:
+            seconds = float(candidate)
+        except ValueError:
+            continue
+        return max(0.0, min(seconds, 3600.0))
+    return None
 
 
 def _retry_after(value: Optional[str]) -> Optional[float]:

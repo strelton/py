@@ -44,7 +44,7 @@ import strelton
 strelton.init(
     dsn="http://PUBLIC_KEY@127.0.0.1:8000/demo",
     environment="production",
-    release="1.1.0",
+    release="1.2.0",
 )
 
 try:
@@ -72,6 +72,46 @@ with strelton.start_transaction("GET /users", op="http.server"):
 
 Use `strelton.trace()` as a decorator, `continue_trace(headers)` to continue an
 incoming trace and `instrument_http()` to wrap supported HTTP clients.
+
+## Scopes, hooks and attachments
+
+```python
+import strelton
+
+strelton.init(
+    dsn="https://bra_pub_example@localhost/1",
+    before_send=lambda event, hint: event,
+    attach_stacktrace=True,
+)
+strelton.set_tag("service", "checkout")
+strelton.set_context("runtime", {"python": "3.13"})
+strelton.set_user({"id": "user-1"})
+strelton.add_attachment(b"order=42", filename="order.txt")
+strelton.capture_message("payment retried", level="warning")
+```
+
+Use `new_scope()` or `isolation_scope()` for temporary values, and
+`get_current_scope()` to inspect the active scope. `before_breadcrumb` and
+`event_scrubber` provide additional filtering hooks.
+
+## Metrics, logs and profiles
+
+```python
+import strelton
+
+strelton.metrics.count("requests", 1, attributes={"route": "/users"})
+strelton.metrics.distribution("latency", 12.5, unit="ms")
+strelton.logger.info("request handled", attributes={"route": "/users"})
+strelton.profiler.start_profiler()
+try:
+    do_work()
+finally:
+    strelton.profiler.stop_profiler()
+```
+
+Sessions use `start_session("application")` and `end_session()`. Trace helpers
+include `new_trace()`, `get_traceparent()`, `get_baggage()` and
+`set_transaction_name()`.
 
 ## Jobs and check-ins
 
@@ -137,7 +177,7 @@ module:
 | CPython 3.13 | proven |
 | CPython 3.13 free-threaded | proven |
 
-The probe imports all 209 runtime modules. It does not claim every optional
+The probe imports all 212 runtime modules. It does not claim every optional
 third-party integration was exercised on every interpreter.
 
 ## Repository layout
@@ -165,7 +205,7 @@ python3 tools/scorecard.py
 python3 tools/compat_matrix.py --write
 PYTHONPATH=packages:tools python3 tools/final_report.py --write
 uv build packages/strelton
-python3 tools/release_gate.py --version 1.1.0 --artifacts-dir dist
+python3 tools/release_gate.py --version 1.2.0 --artifacts-dir dist
 ```
 
 `tools/verify.sh` runs conformance, Ruff and mypy. The drill suite runs each

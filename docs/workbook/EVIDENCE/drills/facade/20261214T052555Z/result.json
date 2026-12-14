@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/facade_drill.py"
+  },
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/facade_drill.py\", line 5, in <module>\n    from ingest.simulator import IngestServer\nModuleNotFoundError: No module named 'ingest'",
+  "drill_id": "facade",
+  "duration_ms": 38.065899003413506,
+  "invariants": {},
+  "passed": false
+}

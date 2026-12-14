@@ -33,6 +33,7 @@ _MAX_BAGGAGE_VALUE = 256
 _sink: Optional[Callable[[dict[str, Any]], Any]] = None
 _enabled = False
 _sample_rate = 1.0
+_sampler: Optional[Callable[[dict[str, Any]], Any]] = None
 _instrumented: set[str] = set()
 _lock = threading.Lock()
 
@@ -96,15 +97,46 @@ class Span:
         self._finished = False
         self._token: Any = None
 
+    def get_attributes(self) -> dict[str, Any]:
+        return dict(self.attributes)
+
     def set_attribute(self, key: str, value: Any) -> None:
         if len(self.attributes) >= _MAX_ATTRIBUTES:
             self.truncated = True
             return
         self.attributes[str(key)] = sanitize(value)
 
+    def set_attributes(self, attributes: Mapping[str, Any]) -> None:
+        for key, value in attributes.items():
+            self.set_attribute(key, value)
+
+    def remove_attribute(self, key: str) -> None:
+        self.attributes.pop(str(key), None)
+
+    @property
+    def active(self) -> bool:
+        return not self._finished
+
+    @property
+    def start_timestamp(self) -> float:
+        return self.start_time
+
+    @property
+    def end_timestamp(self) -> Optional[float]:
+        return self.end_time
+
     def set_status(self, status: str, message: str = "") -> None:
         self.status = status if status in _STATUSES else "unset"
         self.status_message = str(message)[:512] if message else ""
+
+    def add_links(self, links: Sequence[Mapping[str, Any]]) -> None:
+        for link in links:
+            attributes = link.get("attributes")
+            self.add_link(
+                str(link.get("trace_id", "")),
+                str(link.get("span_id", "")),
+                attributes if isinstance(attributes, Mapping) else None,
+            )
 
     def add_link(
         self,
@@ -123,21 +155,27 @@ class Span:
             }
         self.links.append(link)
 
-    def __enter__(self) -> Span:
-        if _enabled:
+    def bind(self) -> Span:
+        if _enabled and self._token is None:
             self._token = _current_span.set(self)
         return self
+
+    def __enter__(self) -> Span:
+        return self.bind()
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
         if exc is not None:
             self.set_status("error", getattr(exc_type, "__name__", "Exception"))
         self.finish()
 
-    def finish(self) -> None:
+    def end(self, end_timestamp: Optional[float] = None) -> None:
+        self.finish(end_timestamp)
+
+    def finish(self, end_timestamp: Optional[float] = None) -> None:
         if self._finished:
             return
         self._finished = True
-        self.end_time = time.time()
+        self.end_time = float(end_timestamp) if end_timestamp is not None else time.time()
         token = self._token
         self._token = None
         if token is not None:
@@ -182,6 +220,7 @@ class Span:
 
 
 _current_span: ContextVar[Optional[Span]] = ContextVar("strelton_span", default=None)
+_force_new_trace: ContextVar[bool] = ContextVar("strelton_new_trace", default=False)
 _suppress_http: ContextVar[bool] = ContextVar("strelton_suppress_http", default=False)
 
 
@@ -194,13 +233,18 @@ def _suppress_http_requests() -> Iterator[None]:
         _suppress_http.reset(token)
 
 
-def configure_tracing(enabled: bool, sample_rate: float = 1.0) -> None:
+def configure_tracing(
+    enabled: bool,
+    sample_rate: float = 1.0,
+    sampler: Optional[Callable[[dict[str, Any]], Any]] = None,
+) -> None:
     if not 0.0 <= sample_rate <= 1.0:
         raise ValueError("sample_rate must be between 0 and 1")
-    global _enabled, _sample_rate
+    global _enabled, _sample_rate, _sampler
     with _lock:
         _enabled = bool(enabled)
         _sample_rate = float(sample_rate)
+        _sampler = sampler
 
 
 def tracing_enabled() -> bool:
@@ -218,13 +262,27 @@ def current_span() -> Optional[Span]:
 
 
 def start_span(
-    name: str,
+    name: str = "",
     op: str = "function",
     attributes: Optional[Mapping[str, Any]] = None,
     links: Optional[Sequence[Mapping[str, Any]]] = None,
     sampled: Optional[bool] = None,
+    start_timestamp: Optional[float] = None,
+    bind: bool = True,
+    parent_span: Optional[Any] = None,
 ) -> Span:
-    parent = _current_span.get()
+    if _force_new_trace.get():
+        _force_new_trace.set(False)
+        return start_transaction(
+            name,
+            op=op,
+            attributes=attributes,
+            links=links,
+            sampled=sampled,
+            start_timestamp=start_timestamp,
+            bind=bind,
+        )
+    parent = parent_span if parent_span is not None else _current_span.get()
     if parent is None:
         return start_transaction(
             name,
@@ -232,6 +290,8 @@ def start_span(
             attributes=attributes,
             links=links,
             sampled=sampled,
+            start_timestamp=start_timestamp,
+            bind=bind,
         )
     if not _enabled:
         sampled = False
@@ -245,19 +305,39 @@ def start_span(
         parent.sampled if sampled is None else sampled,
         parent.tracestate,
         parent.baggage,
+        start_timestamp,
     )
+    if bind:
+        span.bind()
     return span
 
 
 def start_transaction(
-    name: str,
+    name: str = "",
     op: str = "http.server",
     attributes: Optional[Mapping[str, Any]] = None,
     links: Optional[Sequence[Mapping[str, Any]]] = None,
     trace_context: Optional[TraceContext] = None,
     sampled: Optional[bool] = None,
+    start_timestamp: Optional[float] = None,
+    bind: bool = True,
+    parent_span: Optional[Any] = None,
+    source: Optional[str] = None,
+    transaction: Optional[str] = None,
+    **options: Any,
 ) -> Span:
-    if trace_context is not None:
+    if transaction is not None:
+        name = str(transaction)
+    if _force_new_trace.get():
+        _force_new_trace.set(False)
+    if parent_span is not None:
+        trace_id = parent_span.trace_id
+        parent_span_id = parent_span.span_id
+        tracestate = parent_span.tracestate
+        baggage = parent_span.baggage
+        if sampled is None:
+            sampled = parent_span.sampled
+    elif trace_context is not None:
         trace_id = trace_context.trace_id
         parent_span_id = trace_context.parent_span_id
         tracestate = trace_context.tracestate
@@ -272,8 +352,8 @@ def start_transaction(
     if not _enabled:
         sampled = False
     elif sampled is None:
-        sampled = _sample(trace_id)
-    return _new_span(
+        sampled = _sample(trace_id, name, op)
+    span = _new_span(
         trace_id,
         parent_span_id,
         name,
@@ -283,41 +363,62 @@ def start_transaction(
         sampled,
         tracestate,
         baggage,
+        start_timestamp,
     )
+    if source:
+        span.set_attribute("transaction.source", source)
+    if bind:
+        span.bind()
+    return span
+
+
+def _trace_decorate(
+    func: Callable[..., Any],
+    span_name: str,
+    op: str,
+    attributes: Optional[Mapping[str, Any]],
+) -> Callable[..., Any]:
+    if inspect.iscoroutinefunction(func):
+
+        @functools.wraps(func)
+        async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
+            with start_span(span_name, op=op, attributes=attributes):
+                return await func(*args, **kwargs)
+
+        return async_wrapper
+
+    @functools.wraps(func)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        with start_span(span_name, op=op, attributes=attributes):
+            return func(*args, **kwargs)
+
+    return wrapper
 
 
 def trace(
+    func: Any = None,
+    *,
     name: Optional[str] = None,
     op: str = "function",
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    def decorate(func: Callable[..., Any]) -> Callable[..., Any]:
-        span_name = (
-            name
-            if name is not None
-            else str(
-                getattr(
-                    func,
-                    "__qualname__",
-                    getattr(func, "__name__", "function"),
-                )
+    attributes: Optional[Mapping[str, Any]] = None,
+    active: bool = True,
+) -> Any:
+    if isinstance(func, str):
+        name = func
+        func = None
+
+    def decorate(target: Callable[..., Any]) -> Callable[..., Any]:
+        span_name = name or str(
+            getattr(
+                target,
+                "__qualname__",
+                getattr(target, "__name__", "function"),
             )
         )
-        if inspect.iscoroutinefunction(func):
+        return _trace_decorate(target, span_name, op, attributes)
 
-            @functools.wraps(func)
-            async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
-                with start_span(span_name, op=op):
-                    return await func(*args, **kwargs)
-
-            return async_wrapper
-
-        @functools.wraps(func)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            with start_span(span_name, op=op):
-                return func(*args, **kwargs)
-
-        return wrapper
-
+    if func is not None:
+        return decorate(func)
     return decorate
 
 
@@ -423,6 +524,7 @@ def _new_span(
     sampled: bool,
     tracestate: str,
     baggage: Mapping[str, str],
+    start_timestamp: Optional[float] = None,
 ) -> Span:
     span = Span(
         trace_id,
@@ -434,6 +536,8 @@ def _new_span(
         tracestate,
         baggage,
     )
+    if start_timestamp is not None:
+        span.start_time = float(start_timestamp)
     for key, value in (attributes or {}).items():
         span.set_attribute(key, value)
     for link in links or ():
@@ -446,14 +550,34 @@ def _new_span(
     return span
 
 
-def _sample(trace_id: str) -> bool:
+def _sample(trace_id: str, name: str = "", op: str = "") -> bool:
     if not _enabled:
         return False
-    if _sample_rate >= 1.0:
+    rate = _sample_rate
+    sampler = _sampler
+    if sampler is not None:
+        try:
+            value = sampler(
+                {
+                    "transaction_context": {"name": name, "op": op},
+                    "parent_sampled": None,
+                }
+            )
+        except Exception:
+            value = None
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, (int, float)):
+            rate = max(0.0, min(1.0, float(value)))
+    if rate >= 1.0:
         return True
-    if _sample_rate <= 0.0:
+    if rate <= 0.0:
         return False
-    return int(trace_id[:16], 16) % 10000 < int(_sample_rate * 10000)
+    return int(trace_id[:16], 16) % 10000 < int(rate * 10000)
+
+
+def new_trace() -> None:
+    _force_new_trace.set(True)
 
 
 def _text(value: Any) -> str:
@@ -761,6 +885,7 @@ __all__ = [
     "continue_trace",
     "current_span",
     "instrument_http",
+    "new_trace",
     "propagation_headers",
     "set_span_sink",
     "start_span",

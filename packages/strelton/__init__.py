@@ -2,7 +2,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Optional
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __path__.append(str(Path(__file__).with_name("_compat")))
 
@@ -16,8 +16,33 @@ _LAZY = {
     "consent_scope": ("consent", "consent_scope"),
     "Span": ("tracing", "Span"),
     "TraceContext": ("tracing", "TraceContext"),
+    "Scope": ("scopes", "Scope"),
     "Transport": ("transport", "Transport"),
     "TransportConfig": ("transport", "TransportConfig"),
+    "add_attachment": ("_facade", "add_attachment"),
+    "end_session": ("_facade", "end_session"),
+    "flush_async": ("_facade", "flush_async"),
+    "get_baggage": ("_facade", "get_baggage"),
+    "get_current_scope": ("_facade", "get_current_scope"),
+    "get_current_span": ("_facade", "get_current_span"),
+    "get_global_scope": ("_facade", "get_global_scope"),
+    "get_isolation_scope": ("_facade", "get_isolation_scope"),
+    "get_traceparent": ("_facade", "get_traceparent"),
+    "isolation_scope": ("_facade", "isolation_scope"),
+    "last_event_id": ("_facade", "last_event_id"),
+    "new_scope": ("_facade", "new_scope"),
+    "new_trace": ("_facade", "new_trace"),
+    "remove_attribute": ("_facade", "remove_attribute"),
+    "set_attribute": ("_facade", "set_attribute"),
+    "set_attributes": ("_facade", "set_attributes"),
+    "set_context": ("_facade", "set_context"),
+    "set_extra": ("_facade", "set_extra"),
+    "set_level": ("_facade", "set_level"),
+    "set_tag": ("_facade", "set_tag"),
+    "set_tags": ("_facade", "set_tags"),
+    "set_transaction_name": ("_facade", "set_transaction_name"),
+    "set_user": ("_facade", "set_user"),
+    "start_session": ("_facade", "start_session"),
     "isolation": ("scopes", "isolation"),
     "merged": ("scopes", "merged"),
     "scope": ("scopes", "scope"),
@@ -37,6 +62,7 @@ def init(
     traces_sample_rate: Optional[float] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     remote_config: Any = None,
+    **options: Any,
 ) -> bool:
     from ._facade import init as _init
 
@@ -52,10 +78,11 @@ def init(
         traces_sample_rate=traces_sample_rate,
         handler=handler,
         remote_config=remote_config,
+        **options,
     )
 
 
-def capture_exception(exc: BaseException, **extra: Any) -> Optional[str]:
+def capture_exception(exc: Any = None, **extra: Any) -> Optional[str]:
     from ._facade import capture_exception as _capture_exception
 
     return _capture_exception(exc, **extra)
@@ -79,10 +106,14 @@ def get_telemetry() -> dict[str, Any]:
     return _get_telemetry()
 
 
-def capture_event(event: dict[str, Any]) -> Optional[str]:
+def capture_event(
+    event: dict[str, Any],
+    hint: Optional[dict[str, Any]] = None,
+    **kwargs: Any,
+) -> Optional[str]:
     from ._facade import capture_event as _capture_event
 
-    return _capture_event(event)
+    return _capture_event(event, hint, **kwargs)
 
 
 def capture_check_in(
@@ -171,7 +202,7 @@ def process_session(
 
 def capture_message(
     message: str,
-    severity: str = "error",
+    severity: Optional[str] = None,
     **extra: Any,
 ) -> Optional[str]:
     from ._facade import capture_message as _capture_message
@@ -179,22 +210,38 @@ def capture_message(
     return _capture_message(message, severity, **extra)
 
 
-def configure_scope(**values: Any) -> None:
+def configure_scope(
+    callback: Optional[Callable[[Any], None]] = None,
+    **values: Any,
+) -> Any:
     from ._facade import configure_scope as _configure_scope
 
-    _configure_scope(**values)
+    return _configure_scope(callback, **values)
 
 
 def add_breadcrumb(
-    category: str,
-    message: Any,
+    category: str = "default",
+    message: Any = "",
     *,
     level: str = "info",
     data: Optional[dict[str, Any]] = None,
+    timestamp: Optional[float] = None,
+    crumb: Optional[dict[str, Any]] = None,
+    hint: Optional[dict[str, Any]] = None,
+    **kwargs: Any,
 ) -> bool:
     from ._facade import add_breadcrumb as _add_breadcrumb
 
-    return _add_breadcrumb(category, message, level=level, data=data)
+    return _add_breadcrumb(
+        category,
+        message,
+        level=level,
+        data=data,
+        timestamp=timestamp,
+        crumb=crumb,
+        hint=hint,
+        **kwargs,
+    )
 
 
 def get_breadcrumbs() -> tuple[dict[str, Any], ...]:
@@ -276,11 +323,14 @@ def redact(value: Any, policy: Optional[Any] = None) -> Any:
 
 
 def start_span(
-    name: str,
+    name: str = "",
     op: str = "function",
     attributes: Optional[Mapping[str, Any]] = None,
     links: Optional[Sequence[Mapping[str, Any]]] = None,
     sampled: Optional[bool] = None,
+    start_timestamp: Optional[float] = None,
+    bind: bool = True,
+    parent_span: Any = None,
 ) -> Any:
     from .observability.tracing import start_span as _start_span
 
@@ -290,16 +340,25 @@ def start_span(
         attributes=attributes,
         links=links,
         sampled=sampled,
+        start_timestamp=start_timestamp,
+        bind=bind,
+        parent_span=parent_span,
     )
 
 
 def start_transaction(
-    name: str,
+    name: str = "",
     op: str = "http.server",
     attributes: Optional[Mapping[str, Any]] = None,
     links: Optional[Sequence[Mapping[str, Any]]] = None,
     trace_context: Optional[Any] = None,
     sampled: Optional[bool] = None,
+    start_timestamp: Optional[float] = None,
+    bind: bool = True,
+    parent_span: Any = None,
+    source: Optional[str] = None,
+    transaction: Optional[str] = None,
+    **options: Any,
 ) -> Any:
     from .observability.tracing import start_transaction as _start_transaction
 
@@ -310,6 +369,12 @@ def start_transaction(
         links=links,
         trace_context=trace_context,
         sampled=sampled,
+        start_timestamp=start_timestamp,
+        bind=bind,
+        parent_span=parent_span,
+        source=source,
+        transaction=transaction,
+        **options,
     )
 
 
@@ -320,15 +385,28 @@ def continue_trace(headers: Mapping[str, Any]) -> Any:
 
 
 def trace(
+    func: Any = None,
+    *,
     name: Optional[str] = None,
     op: str = "function",
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    attributes: Optional[Mapping[str, Any]] = None,
+    active: bool = True,
+) -> Any:
     from .observability.tracing import trace as _trace
 
-    return _trace(name, op)
+    if isinstance(func, str) and name is None:
+        name = func
+        func = None
+    return _trace(func, name=name, op=op, attributes=attributes, active=active)
 
 
 def __getattr__(name: str) -> Any:
+    if name in {"logger", "metrics", "profiler"}:
+        import importlib
+
+        module = importlib.import_module(f".{name}", __name__)
+        globals()[name] = module
+        return module
     target = _LAZY.get(name)
     if target is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
@@ -345,11 +423,13 @@ __all__ = [
     "Connection",
     "RedactionPolicy",
     "Redactor",
+    "Scope",
     "Span",
     "TraceContext",
     "Transport",
     "TransportConfig",
     "__version__",
+    "add_attachment",
     "add_breadcrumb",
     "apply_remote_config",
     "azure_function_handler",
@@ -365,28 +445,55 @@ __all__ = [
     "configure_scope",
     "consent_scope",
     "continue_trace",
+    "end_session",
     "flush",
+    "flush_async",
+    "get_baggage",
     "get_breadcrumbs",
     "get_consent",
+    "get_current_scope",
+    "get_current_span",
     "get_dedupe_stats",
+    "get_global_scope",
     "get_init_diagnostics",
+    "get_isolation_scope",
     "get_remote_config",
     "get_telemetry",
+    "get_traceparent",
     "init",
     "instrument_http",
     "is_initialized",
     "isolation",
+    "isolation_scope",
     "lambda_handler",
+    "last_event_id",
+    "logger",
     "manifest",
     "merged",
+    "metrics",
     "monitor",
+    "new_scope",
+    "new_trace",
     "process_session",
+    "profiler",
     "redact",
+    "remove_attribute",
     "request_session",
     "scope",
+    "set_attribute",
+    "set_attributes",
     "set_consent",
+    "set_context",
+    "set_extra",
+    "set_level",
+    "set_tag",
+    "set_tags",
+    "set_transaction_name",
+    "set_user",
+    "start_session",
     "start_span",
     "start_transaction",
     "trace",
     "withdraw_consent",
 ]
+

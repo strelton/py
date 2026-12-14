@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/model_serving_drill.py"
+  },
+  "details": "",
+  "drill_id": "model-serving",
+  "duration_ms": 105.21980799967423,
+  "invariants": {
+    "call": true,
+    "error": true,
+    "event": true,
+    "health": true,
+    "metadata": true,
+    "ray": true,
+    "unknown": true,
+    "vllm": true
+  },
+  "passed": true
+}

@@ -1,0 +1,43 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/config_drill.py"
+  },
+  "details": "",
+  "drill_id": "config",
+  "duration_ms": 73.77937900309917,
+  "invariants": {
+    "breadcrumbs_logging": true,
+    "connection": true,
+    "consent_default": true,
+    "debug": true,
+    "defaults": true,
+    "detected_environment": true,
+    "detected_release": true,
+    "dry_run": true,
+    "enabled": true,
+    "environment": true,
+    "environment_source": true,
+    "init": true,
+    "inspect": true,
+    "invalid_perf": true,
+    "invalid_rate": true,
+    "log_level": true,
+    "logger": true,
+    "max_breadcrumbs": true,
+    "no_connection": true,
+    "no_key": true,
+    "perf": true,
+    "process_model": true,
+    "queue_dir": true,
+    "rate": true,
+    "redaction_entropy": true,
+    "redaction_ip": true,
+    "redaction_keys": true,
+    "redaction_patterns": true,
+    "region": true,
+    "release": true,
+    "release_source": true,
+    "service": true
+  },
+  "passed": true
+}

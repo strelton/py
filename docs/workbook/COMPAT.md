@@ -5,12 +5,12 @@ every runtime module imported on that interpreter.
 
 | Interpreter | Version | Implementation | OS | Arch | Modules | Status |
 |---|---|---|---|---|---:|---|
-| CPython | 3.9.25 | CPython | Linux | x86_64 | 209 | proven |
-| CPython | 3.10.22 | CPython | Linux | x86_64 | 209 | proven |
-| CPython | 3.11.18 | CPython | Linux | x86_64 | 209 | proven |
-| CPython | 3.12.16 | CPython | Linux | x86_64 | 209 | proven |
-| CPython | 3.13.15 | CPython | Linux | x86_64 | 209 | proven |
-| CPython free-threaded | 3.13.18 | CPython | Linux | x86_64 | 209 | proven |
+| CPython | 3.9.25 | CPython | Linux | x86_64 | 212 | proven |
+| CPython | 3.10.22 | CPython | Linux | x86_64 | 212 | proven |
+| CPython | 3.11.18 | CPython | Linux | x86_64 | 212 | proven |
+| CPython | 3.12.16 | CPython | Linux | x86_64 | 212 | proven |
+| CPython | 3.13.15 | CPython | Linux | x86_64 | 212 | proven |
+| CPython free-threaded | 3.13.18 | CPython | Linux | x86_64 | 212 | proven |
 
 ## Notes
 

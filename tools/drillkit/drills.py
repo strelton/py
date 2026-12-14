@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "1.1.0"
+CORE_VERSION = "1.2.0"
 
 
 def _json_drill(
@@ -235,6 +235,10 @@ def metrics() -> DrillResult:
     return _json_drill("metrics", "metrics_drill.py")
 def memory() -> DrillResult:
     return _json_drill("memory", "memory_drill.py")
+def sdk_parity() -> DrillResult:
+    return _json_drill("sdk-parity", "sdk_parity_drill.py", system=True)
+
+
 def sessions() -> DrillResult:
     return _json_drill("sessions", "sessions_drill.py")
 def soak() -> DrillResult:

@@ -1,0 +1,42 @@
+{
+  "artifacts": {
+    "argv": "/usr/local/bin/python3 /workspace/project/tools/drills/sdk_parity_drill.py"
+  },
+  "details": "",
+  "drill_id": "sdk-parity",
+  "duration_ms": 232.92395699536428,
+  "invariants": {
+    "attachment": true,
+    "attachment_data": true,
+    "before_send": true,
+    "before_send_drop": true,
+    "breadcrumb_before_send": true,
+    "child_span": true,
+    "default_message_level": true,
+    "dist": true,
+    "exception": true,
+    "fingerprint_list": true,
+    "initialized": true,
+    "last_event_id": true,
+    "log": true,
+    "message_id": true,
+    "message_level": true,
+    "metric_count": true,
+    "metric_distribution": true,
+    "metric_gauge": true,
+    "profiler": true,
+    "rate_limit_header": true,
+    "scope_attributes": true,
+    "scope_context": true,
+    "scope_extra": true,
+    "scope_tags": true,
+    "scope_user": true,
+    "scrubber": true,
+    "server_name": true,
+    "session": true,
+    "stacktrace": true,
+    "traceparent": true,
+    "transaction_name": true
+  },
+  "passed": true
+}

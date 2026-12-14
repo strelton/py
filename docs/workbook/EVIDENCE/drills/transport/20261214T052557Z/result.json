@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/transport_drill.py"
+  },
+  "details": "Traceback (most recent call last):\n  File \"/workspace/project/tools/drills/transport_drill.py\", line 3, in <module>\n    from ingest.simulator import IngestServer\nModuleNotFoundError: No module named 'ingest'",
+  "drill_id": "transport",
+  "duration_ms": 36.62112899473868,
+  "invariants": {},
+  "passed": false
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from typing import Any, Optional
 
 from .redaction import Redactor
@@ -15,6 +16,7 @@ _REDACTOR = Redactor()
 _LOGGING_ENABLED = True
 _HTTP_ENABLED = True
 _DB_ENABLED = True
+_BEFORE_HOOK: Optional[Callable[..., Any]] = None
 
 
 def configure_breadcrumbs(
@@ -36,6 +38,11 @@ def configure_breadcrumbs(
         _DB_ENABLED = bool(db)
 
 
+def set_before_breadcrumb(hook: Optional[Callable[..., Any]]) -> None:
+    global _BEFORE_HOOK
+    _BEFORE_HOOK = hook
+
+
 def add_breadcrumb(
     category: str,
     message: Any,
@@ -43,6 +50,8 @@ def add_breadcrumb(
     level: str = "info",
     data: Optional[dict[str, Any]] = None,
     timestamp: Optional[float] = None,
+    crumb_type: str = "default",
+    hint: Optional[dict[str, Any]] = None,
 ) -> bool:
     try:
         record: dict[str, Any] = {
@@ -50,12 +59,23 @@ def add_breadcrumb(
             "category": str(category)[:64],
             "message": _message(message),
             "level": str(level)[:16],
+            "type": str(crumb_type)[:32],
         }
         if data is not None:
             record["data"] = sanitize(data)
         redacted = _REDACTOR.redact(record)
         if isinstance(redacted, dict):
             record = redacted
+        hook = _BEFORE_HOOK
+        if hook is not None:
+            try:
+                result = hook(dict(record), hint or {})
+            except Exception:
+                result = record
+            if result is None:
+                return False
+            if isinstance(result, dict):
+                record = result
         with _LOCK:
             _BUFFER.append(record)
         return True
@@ -116,4 +136,5 @@ __all__ = [
     "logging_enabled",
     "record_db",
     "record_http",
+    "set_before_breadcrumb",
 ]

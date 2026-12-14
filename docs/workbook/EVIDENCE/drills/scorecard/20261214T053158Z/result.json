@@ -1,0 +1,15 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/scorecard_drill.py"
+  },
+  "details": "",
+  "drill_id": "scorecard",
+  "duration_ms": 274.710136000067,
+  "invariants": {
+    "baseline": true,
+    "counts": true,
+    "exit": true,
+    "metrics": true
+  },
+  "passed": true
+}

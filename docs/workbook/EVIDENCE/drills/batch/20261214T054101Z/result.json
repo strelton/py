@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/batch_drill.py"
+  },
+  "details": "",
+  "drill_id": "batch",
+  "duration_ms": 60.58122900140006,
+  "invariants": {
+    "bad": true,
+    "dask": true,
+    "event": true,
+    "metadata": true,
+    "metrics": true,
+    "ray": true,
+    "spark": true,
+    "unknown": true
+  },
+  "passed": true
+}

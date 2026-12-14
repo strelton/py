@@ -1,4 +1,5 @@
 import contextlib
+import contextvars
 import functools
 import inspect
 import json
@@ -49,8 +50,8 @@ class Session:
     ) -> None:
         if not str(name).strip():
             raise ValueError("session name is required")
-        if mode not in {"request", "process"}:
-            raise ValueError("mode must be request or process")
+        if mode not in {"application", "request", "process"}:
+            raise ValueError("mode must be application, request or process")
         self.name = str(name)[:200]
         self.mode = mode
         self.sampler = SessionSampler(sample_rate)
@@ -62,7 +63,7 @@ class Session:
         self._marker_path: Optional[Path] = None
         self._sampled = True
 
-    def __enter__(self) -> "Session":
+    def start(self) -> "Session":
         self.started = time.perf_counter()
         self._started_wall = time.time()
         self._sampled = self.sampler.should_sample()
@@ -70,12 +71,18 @@ class Session:
             self._begin_process()
         return self
 
-    def __exit__(self, exc_type: Any, exc: Any, traceback: Any) -> None:
-        status = _status(exc_type, exc)
-        errors = 1 if exc_type is not None else 0
+    def finish(self, status: str = "ok", errors: int = 0) -> None:
         self._finish(status, errors)
         if self.mode == "process":
             self._remove_marker()
+
+    def __enter__(self) -> "Session":
+        return self.start()
+
+    def __exit__(self, exc_type: Any, exc: Any, traceback: Any) -> None:
+        status = _status(exc_type, exc)
+        errors = 1 if exc_type is not None else 0
+        self.finish(status, errors)
 
     def __call__(self, function: Callable[..., Any]) -> Callable[..., Any]:
         if inspect.iscoroutinefunction(function):
@@ -147,6 +154,29 @@ class Session:
             errors,
             self.attributes,
         )
+
+
+_current_session: contextvars.ContextVar[Optional[Session]] = contextvars.ContextVar(
+    "strelton_session",
+    default=None,
+)
+
+
+def start_session(session_mode: str = "application") -> Session:
+    if session_mode not in {"application", "request", "process"}:
+        raise ValueError("session_mode must be application, request or process")
+    session = Session(session_mode, mode=session_mode)
+    session.start()
+    _current_session.set(session)
+    return session
+
+
+def end_session(status: str = "ok") -> None:
+    session = _current_session.get()
+    if session is None:
+        return
+    _current_session.set(None)
+    session.finish(status)
 
 
 def request_session(
@@ -293,6 +323,8 @@ __all__ = [
     "Session",
     "SessionSampler",
     "capture_session",
+    "end_session",
     "process_session",
     "request_session",
+    "start_session",
 ]

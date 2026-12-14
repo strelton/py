@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/ml_jobs_drill.py"
+  },
+  "details": "",
+  "drill_id": "ml-jobs",
+  "duration_ms": 51.514519000193104,
+  "invariants": {
+    "detect": true,
+    "explicit": true,
+    "failure": true,
+    "invalid": true,
+    "manual": true,
+    "privacy": true,
+    "tracked": true
+  },
+  "passed": true
+}

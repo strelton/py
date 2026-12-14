@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/continuous_profile_drill.py"
+  },
+  "details": "",
+  "drill_id": "continuous-profile",
+  "duration_ms": 168.00361800414976,
+  "invariants": {
+    "bounded": true,
+    "drop": true,
+    "event": true,
+    "invalid": true,
+    "profiler": true,
+    "reset": true,
+    "summary": true,
+    "top": true,
+    "window": true
+  },
+  "passed": true
+}

@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/sdk_soak_drill.py"
+  },
+  "details": "",
+  "drill_id": "sdk-soak",
+  "duration_ms": 755.0097079947591,
+  "invariants": {
+    "events": true,
+    "exit": true,
+    "growth": true,
+    "initialized": true,
+    "passed": true,
+    "threads": true
+  },
+  "passed": true
+}

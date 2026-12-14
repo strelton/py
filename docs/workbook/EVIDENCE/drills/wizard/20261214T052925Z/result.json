@@ -1,0 +1,35 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/wizard_drill.py"
+  },
+  "details": "",
+  "drill_id": "wizard",
+  "duration_ms": 90.1670689927414,
+  "invariants": {
+    "apply_celery": true,
+    "apply_django": true,
+    "apply_fastapi": true,
+    "apply_flask": true,
+    "apply_lambda": true,
+    "cli_apply": true,
+    "cli_detect": true,
+    "cli_plan": true,
+    "cli_undo": true,
+    "conflict": true,
+    "detect": true,
+    "existing": true,
+    "preview_celery": true,
+    "preview_django": true,
+    "preview_fastapi": true,
+    "preview_flask": true,
+    "preview_lambda": true,
+    "undo_celery": true,
+    "undo_django": true,
+    "undo_fastapi": true,
+    "undo_flask": true,
+    "undo_lambda": true,
+    "undo_last": true,
+    "unknown": true
+  },
+  "passed": true
+}

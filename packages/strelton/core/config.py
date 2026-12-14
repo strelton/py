@@ -64,9 +64,17 @@ class Config:
         cls,
         env: Optional[Mapping[str, str]] = None,
         *,
-        allowed_hosts: Sequence[str] = DEFAULT_ALLOWED_HOSTS,
+        allowed_hosts: Optional[Sequence[str]] = None,
     ) -> "Config":
         values = dict(os.environ if env is None else env)
+        if allowed_hosts is None:
+            configured = values.get("STRELTON_ALLOWED_HOSTS", "")
+            extra_hosts = tuple(
+                host.strip() for host in configured.split(",") if host.strip()
+            )
+            allowed_hosts = tuple(
+                dict.fromkeys((*DEFAULT_ALLOWED_HOSTS, *extra_hosts))
+            )
         connection = None
         if values.get("STRELTON_DSN") or values.get("STRELTON_KEY"):
             connection = connection_from_environment(values, allowed_hosts=allowed_hosts)

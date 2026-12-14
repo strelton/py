@@ -39,6 +39,18 @@ def main() -> int:
             "VERCEL_ENV": "preview",
         }
     )
+    custom_host = Config.from_environment(
+        {
+            "STRELTON_DSN": f"https://{KEY}@collect.example.internal/demo",
+            "STRELTON_ALLOWED_HOSTS": "collect.example.internal",
+        }
+    )
+    custom_with_default = Config.from_environment(
+        {
+            "STRELTON_DSN": f"https://{KEY}@strelton.io/demo",
+            "STRELTON_ALLOWED_HOSTS": "collect.example.internal",
+        }
+    )
     checks = {
         "enabled": config.enabled is True,
         "debug": config.debug is True,
@@ -69,6 +81,9 @@ def main() -> int:
         "redaction_ip": config.redaction_ip == "remove",
         "consent_default": config.consent_default == ("errors", "logs"),
         "connection": connection is not None and connection.project == "demo",
+        "allowed_hosts_env": custom_host.connection is not None
+        and custom_host.connection.origin == "https://collect.example.internal",
+        "allowed_hosts_keeps_default": custom_with_default.connection is not None,
         "logger": logger.name == "strelton" and logger.level == logging.DEBUG,
         "inspect": connection is not None
         and report["config"]["connection"]["key_fingerprint"]

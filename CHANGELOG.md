@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [1.3.1] - 2026-12-14
+
+### Added
+
+- `allowed_hosts` on `strelton.init` and the `STRELTON_ALLOWED_HOSTS`
+  environment variable, so self-hosted endpoints outside the default
+  `strelton.io` allowlist can be configured without patching the SDK.
+
+### Fixed
+
+- README DSN examples now use an allowlisted host and explain that `bra_pat_`
+  and `bra_sa_` credentials are management keys, not runtime ingest keys.
+
+### Verification
+
+- `config` and `facade` drills cover the new host allowlist paths.
+- Conformance, Ruff, mypy and the full drill suite pass.
+
 ## [1.3.0] - 2026-12-14
 
 ### Added

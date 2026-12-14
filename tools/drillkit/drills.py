@@ -6,7 +6,7 @@ from .evidence import DrillResult
 from .ingest import send_event
 from .sandbox import ROOT, base_env, interpreter_argv, run_command
 
-CORE_VERSION = "1.3.0"
+CORE_VERSION = "1.3.1"
 
 
 def _json_drill(

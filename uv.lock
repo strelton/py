@@ -1576,7 +1576,7 @@ wheels = [
 
 [[package]]
 name = "strelton"
-version = "1.3.0"
+version = "1.3.1"
 source = { editable = "packages/strelton" }
 
 [package.optional-dependencies]
@@ -1614,7 +1614,7 @@ provides-extras = ["django", "fastapi", "celery", "openai", "apscheduler"]
 
 [[package]]
 name = "strelton-workspace"
-version = "1.3.0"
+version = "1.3.1"
 source = { virtual = "." }
 
 [[package]]

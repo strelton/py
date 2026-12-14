@@ -13,7 +13,7 @@ Generated from `strelton.__all__` and live signatures by `tools/gen_reference.py
 | `TraceContext` | class | `(trace_id: 'str', parent_span_id: 'str', sampled: 'bool' = True, tracestate: 'str' = '', baggage: 'Mapping[str, str]' = <factory>) -> None` | `strelton.observability.tracing` |
 | `Transport` | class | `(config: 'TransportConfig') -> 'None'` | `strelton.observability.transport` |
 | `TransportConfig` | class | `(endpoint: 'str', mode: 'str' = 'thread', max_queue: 'int' = 1000, timeout: 'float' = 2.0, max_retries: 'int' = 3, base_backoff: 'float' = 0.05, max_backoff: 'float' = 1.0, breaker_threshold: 'int' = 5, breaker_reset: 'float' = 5.0, headers: 'dict[str, str]' = <factory>, wire_version: 'str' = 'auto') -> None` | `strelton.observability.transport` |
-| `__version__` | constant | `'1.3.0'` | `strelton` |
+| `__version__` | constant | `'1.3.1'` | `strelton` |
 | `add_attachment` | function | `(data: 'Any' = None, filename: 'Optional[str]' = None, path: 'Optional[str]' = None, content_type: 'Optional[str]' = None, **options: 'Any') -> 'None'` | `strelton._facade` |
 | `add_breadcrumb` | function | `(category: str = 'default', message: Any = '', *, level: str = 'info', data: Optional[dict[str, Any]] = None, timestamp: Optional[float] = None, crumb: Optional[dict[str, Any]] = None, hint: Optional[dict[str, Any]] = None, **kwargs: Any) -> bool` | `strelton` |
 | `apply_remote_config` | function | `(remote: Any) -> bool` | `strelton` |
@@ -46,7 +46,7 @@ Generated from `strelton.__all__` and live signatures by `tools/gen_reference.py
 | `get_remote_config` | function | `() -> dict[str, Any]` | `strelton` |
 | `get_telemetry` | function | `() -> dict[str, Any]` | `strelton` |
 | `get_traceparent` | function | `() -> 'Optional[str]'` | `strelton._facade` |
-| `init` | function | `(dsn: Optional[str] = None, *, environment: Optional[str] = None, release: Optional[str] = None, debug: Optional[bool] = None, dry_run: Optional[bool] = None, sample_rate: Optional[float] = None, mode: Optional[str] = None, tracing: Optional[bool] = None, traces_sample_rate: Optional[float] = None, handler: Optional[collections.abc.Callable[[dict[str, Any]], None]] = None, remote_config: Any = None, **options: Any) -> bool` | `strelton` |
+| `init` | function | `(dsn: Optional[str] = None, *, environment: Optional[str] = None, release: Optional[str] = None, debug: Optional[bool] = None, dry_run: Optional[bool] = None, sample_rate: Optional[float] = None, mode: Optional[str] = None, tracing: Optional[bool] = None, traces_sample_rate: Optional[float] = None, allowed_hosts: Optional[collections.abc.Sequence[str]] = None, handler: Optional[collections.abc.Callable[[dict[str, Any]], None]] = None, remote_config: Any = None, **options: Any) -> bool` | `strelton` |
 | `instrument_http` | function | `() -> list[str]` | `strelton` |
 | `is_initialized` | function | `() -> bool` | `strelton` |
 | `isolation` | function | `(**values: Any) -> collections.abc.Iterator[None]` | `strelton.core.scopes` |

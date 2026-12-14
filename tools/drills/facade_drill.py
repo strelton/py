@@ -50,6 +50,12 @@ def main() -> int:
         strelton.flush(2.0)
         handler_ok = bool(seen) and seen[-1].get("event_type") == "message"
         strelton.close()
+        custom_host = strelton.init(
+            dsn=f"https://{KEY}@collect.example.internal/demo",
+            allowed_hosts=("collect.example.internal",),
+            dry_run=True,
+        )
+        strelton.close()
         received = [request["payload"] for request in server.requests()]
         checks = {
             "lazy_transport": lazy_transport,
@@ -75,6 +81,7 @@ def main() -> int:
             "late": late is None,
             "dry_run": dry_ok,
             "handler": handler_ok,
+            "custom_host": custom_host is True,
             "lazy_class": transport_class.__name__ == "Transport",
             "scope_export": hasattr(strelton, "scope"),
             "json": isinstance(json.dumps(received), str),

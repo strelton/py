@@ -63,13 +63,33 @@ strelton --help
 https://PUBLIC_KEY@HOST/PROJECT_ID
 ```
 
-Keys start with `bra_pub_`, `bra_live_`, `bra_test_`, `bra_pat_` or `bra_sa_`.
+Runtime ingest keys start with `bra_pub_`, `bra_live_` or `bra_test_`.
+Management keys with `bra_pat_` or `bra_sa_` are rejected by `init`.
+
 Set the DSN in the environment rather than committing it:
 
 ```bash
-export STRELTON_DSN="https://bra_live_your_key@ingest.example.com/42"
+export STRELTON_DSN="https://bra_live_your_key@strelton.io/42"
 export STRELTON_ENVIRONMENT="production"
 export STRELTON_RELEASE="$(git rev-parse --short HEAD)"
+```
+
+For a self-hosted endpoint, add its host to the allowlist. The default
+allowlist contains `strelton.io`, `*.strelton.io`, `localhost`, `127.0.0.1`
+and `::1`:
+
+```bash
+export STRELTON_ALLOWED_HOSTS="ingest.example.com,telemetry.example.com"
+```
+
+`STRELTON_ALLOWED_HOSTS` extends the default allowlist. The `allowed_hosts`
+argument replaces it:
+
+```python
+strelton.init(
+    dsn="https://bra_live_your_key@ingest.example.com/42",
+    allowed_hosts=("ingest.example.com",),
+)
 ```
 
 Then initialise once, as early as possible in the process:
@@ -365,7 +385,7 @@ python3 tools/scorecard.py
 python3 tools/compat_matrix.py --write
 PYTHONPATH=packages:tools python3 tools/final_report.py --write
 uv build packages/strelton
-python3 tools/release_gate.py --version 1.3.0 --artifacts-dir dist
+python3 tools/release_gate.py --version 1.3.1 --artifacts-dir dist
 ```
 
 `tools/verify.sh` runs conformance, Ruff and mypy. The drill suite runs each

@@ -2,7 +2,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Optional
 
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 
 __path__.append(str(Path(__file__).with_name("_compat")))
 
@@ -60,6 +60,7 @@ def init(
     mode: Optional[str] = None,
     tracing: Optional[bool] = None,
     traces_sample_rate: Optional[float] = None,
+    allowed_hosts: Optional[Sequence[str]] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     remote_config: Any = None,
     **options: Any,
@@ -76,6 +77,7 @@ def init(
         mode=mode,
         tracing=tracing,
         traces_sample_rate=traces_sample_rate,
+        allowed_hosts=allowed_hosts,
         handler=handler,
         remote_config=remote_config,
         **options,

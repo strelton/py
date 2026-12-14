@@ -8,7 +8,7 @@ import threading
 import time
 import traceback
 import uuid
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from typing import Any, Optional
 
 from . import __version__
@@ -111,6 +111,7 @@ def init(
     mode: Optional[str] = None,
     tracing: Optional[bool] = None,
     traces_sample_rate: Optional[float] = None,
+    allowed_hosts: Optional[Sequence[str]] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     remote_config: Optional[RemoteConfig] = None,
     **options: Any,
@@ -158,7 +159,7 @@ def init(
         env["STRELTON_MAX_BREADCRUMBS"] = str(options["max_breadcrumbs"])
     if options.get("send_default_pii"):
         env["STRELTON_REDACTION_IP"] = "keep"
-    config = Config.from_environment(env)
+    config = Config.from_environment(env, allowed_hosts=allowed_hosts)
     if not config.enabled or config.connection is None:
         return False
     set_default_consent(

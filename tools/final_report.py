@@ -42,6 +42,7 @@ def adr_count() -> int:
 
 def build() -> dict[str, Any]:
     from drillkit.__main__ import REGISTRY
+    from edge_catalog import ledger_rows
     from scorecard import build as scorecard
 
     rows = progress_rows()
@@ -61,6 +62,8 @@ def build() -> dict[str, Any]:
         "compat": compat_rows(),
         "evidence": evidence_count(),
         "adrs": adr_count(),
+        "edge_covered": sum(1 for row in ledger_rows()[0] if row[4] == "covered"),
+        "edge_partial": sum(1 for row in ledger_rows()[0] if row[4] == "partial"),
         "risks_open": (WORKBOOK / "RISKS.md").read_text(encoding="utf-8").count("| open |"),
     }
 
@@ -89,6 +92,8 @@ def render(data: dict[str, Any]) -> str:
         f"| Runtime modules | {data['modules']} |",
         f"| ADRs | {data['adrs']} |",
         f"| Evidence documents | {data['evidence']} |",
+        f"| Edge cases covered | {data['edge_covered']} of 54 |",
+        f"| Edge cases partial | {data['edge_partial']} |",
         f"| Open risk entries | {data['risks_open']} |",
         "",
         "## Compatibility",
@@ -125,9 +130,12 @@ def render(data: dict[str, Any]) -> str:
             "These activities are tracked outside the 1.0.0 release gate and do not",
             "block the shipped artifacts.",
             "",
-            "- Seven-day soak on each launcher class.",
-            "- External threat-model and privacy review scheduling.",
-            "- Signed artifact attestations and an independent rebuild check.",
+            "- Seven-day soak: resumable harness and two-minute smoke are complete;",
+            "  the seven-day execution is an owner-run release activity.",
+            "- External review: packet and commands are complete; independent sign-off",
+            "  is an owner-run release activity.",
+            "- Signed attestations: a development key signs the local release; the",
+            "  organisation key and an independent rebuild check remain owner-run.",
             "- Owner decisions `Q-P1` to `Q-P11`.",
             "",
         ]

@@ -11,15 +11,17 @@ compatibility matrix.
 
 | Metric | Value |
 |---|---|
-| Tracked plan items | 133 |
-| Done plan items | 133 |
+| Tracked plan items | 137 |
+| Done plan items | 137 |
 | Capabilities in workbook | 204 |
 | Workbook drills | 108 |
 | Executed drills | 117 |
 | Public runtime symbols | 606 |
 | Runtime modules | 209 |
-| ADRs | 89 |
+| ADRs | 91 |
 | Evidence documents | 90 |
+| Edge cases covered | 52 of 54 |
+| Edge cases partial | 2 |
 | Open risk entries | 128 |
 
 ## Compatibility
@@ -57,7 +59,10 @@ compatibility matrix.
 These activities are tracked outside the 1.0.0 release gate and do not
 block the shipped artifacts.
 
-- Seven-day soak on each launcher class.
-- External threat-model and privacy review scheduling.
-- Signed artifact attestations and an independent rebuild check.
+- Seven-day soak: resumable harness and two-minute smoke are complete;
+  the seven-day execution is an owner-run release activity.
+- External review: packet and commands are complete; independent sign-off
+  is an owner-run release activity.
+- Signed attestations: a development key signs the local release; the
+  organisation key and an independent rebuild check remain owner-run.
 - Owner decisions `Q-P1` to `Q-P11`.

@@ -186,6 +186,10 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-131 | Map every workbook edge case to a registered drill and add the `edge-catalog` coverage gate | done | `docs/workbook/EDGE-CASES.md`, `tools/edge_catalog.py`, `tools/drills/edge_catalog_drill.py`, `docs/adr/0087-edge-case-catalog.md`, `EVIDENCE/drills/edge-catalog/` |
 | P-132 | Populate the Sentry baseline columns in the scorecard and add the `scorecard` gate | done | `tools/scorecard.py`, `docs/workbook/SCORECARD.md`, `docs/workbook/EVIDENCE/scorecard/scorecard.json`, `tools/drills/scorecard_drill.py`, `docs/adr/0088-scorecard-baseline.md`, `EVIDENCE/drills/scorecard/` |
 | P-133 | Add runtime drills for symlinked frames, warning errors, MemoryError capture and spawn/forkserver children | done | `tools/drills/edge_runtime_drill.py`, `docs/workbook/EDGE-CASES.md`, `docs/adr/0089-edge-runtime-cases.md`, `EVIDENCE/drills/edge-runtime/` |
+| P-134 | Expand `edge-runtime` to editable installs, fork-in-thread, double fork, gevent, PyPy, subinterpreters, pytest and Docker | done | `tools/drills/edge_runtime_drill.py`, `docs/workbook/EDGE-CASES.md`, `docs/adr/0090-expanded-edge-runtime.md`, `EVIDENCE/drills/edge-runtime/` |
+| P-135 | Add resumable seven-day soak runner and smoke evidence | done | `tools/soak_week.py`, `docs/workbook/SOAK-RUNBOOK.md`, `docs/workbook/EVIDENCE/soak/weekly-smoke.json`, `docs/adr/0091-owner-run-release-activities.md` |
+| P-136 | Add signed release attestation tool and development-key signature | done | `tools/sign_release.py`, `docs/workbook/SIGNING.md`, `docs/adr/0091-owner-run-release-activities.md` |
+| P-137 | Add external review packet with scope, evidence, questions and sign-off | done | `docs/workbook/EXTERNAL-REVIEW.md`, `docs/adr/0091-owner-run-release-activities.md` |
 
 ## Checkpoints
 

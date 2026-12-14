@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+PAYLOAD = DIST / "attestation.json"
+SIGNATURE = DIST / "attestation.json.asc"
+PUBLIC_KEY = DIST / "strelton-release.asc"
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _git(*args: str) -> str:
+    completed = subprocess.run(
+        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False
+    )
+    return completed.stdout.strip()
+
+
+def _key_field(key: str, field: str) -> str:
+    completed = subprocess.run(
+        ["gpg", "--with-colons", "--list-secret-keys", key],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    for line in completed.stdout.splitlines():
+        parts = line.split(":")
+        if parts[0] == field and len(parts) > 9:
+            return parts[9]
+    return ""
+
+
+def _artifacts() -> list[Path]:
+    paths = sorted(DIST.glob("strelton-1.0.0*"))
+    paths.append(DIST / "SHA256SUMS")
+    paths.append(ROOT / "docs" / "release" / "provenance.json")
+    paths.append(ROOT / "docs" / "release" / "SBOM.json")
+    return [path for path in paths if path.is_file()]
+
+
+def build(key: str) -> dict[str, Any]:
+    fingerprint = _key_field(key, "fpr")
+    uid = _key_field(key, "uid")
+    artifacts = [
+        {
+            "name": str(path.relative_to(ROOT)),
+            "size": path.stat().st_size,
+            "sha256": _sha256(path),
+        }
+        for path in _artifacts()
+    ]
+    payload = {
+        "schema": "strelton-attestation/1",
+        "version": "1.0.0",
+        "tag": "v1.0.0",
+        "commit": _git("rev-parse", "HEAD"),
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "signer": {"fingerprint": fingerprint, "uid": uid},
+        "artifacts": artifacts,
+    }
+    PAYLOAD.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return payload
+
+
+def sign(key: str) -> None:
+    subprocess.run(
+        [
+            "gpg",
+            "--batch",
+            "--yes",
+            "--armor",
+            "--detach-sign",
+            "--local-user",
+            key,
+            "--output",
+            str(SIGNATURE),
+            str(PAYLOAD),
+        ],
+        check=True,
+        timeout=60,
+    )
+    subprocess.run(
+        [
+            "gpg",
+            "--batch",
+            "--yes",
+            "--armor",
+            "--output",
+            str(PUBLIC_KEY),
+            "--export",
+            key,
+        ],
+        check=True,
+        timeout=60,
+    )
+
+
+def verify() -> int:
+    completed = subprocess.run(
+        ["gpg", "--verify", str(SIGNATURE), str(PAYLOAD)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    print(completed.stderr.strip())
+    return completed.returncode
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="strelton-attest")
+    parser.add_argument("--key", default=os.environ.get("STRELTON_GPG_KEY", ""))
+    parser.add_argument("--verify", action="store_true")
+    args = parser.parse_args(argv)
+    if args.verify:
+        return verify()
+    if not args.key:
+        print(
+            "set --key or STRELTON_GPG_KEY to the release signing key",
+            file=sys.stderr,
+        )
+        return 2
+    payload = build(args.key)
+    sign(args.key)
+    print(
+        json.dumps(
+            {
+                "payload": str(PAYLOAD.relative_to(ROOT)),
+                "signature": str(SIGNATURE.relative_to(ROOT)),
+                "public_key": str(PUBLIC_KEY.relative_to(ROOT)),
+                "artifacts": len(payload["artifacts"]),
+                "fingerprint": payload["signer"]["fingerprint"],
+            },
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

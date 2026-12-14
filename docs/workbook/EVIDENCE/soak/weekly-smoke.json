@@ -1,0 +1,24 @@
+{
+  "chunks": [
+    {
+      "baseline_threads": 1,
+      "events": 10724,
+      "growth_mb": 0.001,
+      "initialized": true,
+      "max_growth_mb": 8.0,
+      "max_threads": 8,
+      "passed": true,
+      "peak_bytes": 26268,
+      "peak_threads": 1,
+      "seconds": 120.0
+    }
+  ],
+  "completed_seconds": 120.0,
+  "events": 10724,
+  "max_growth_mb": 0.001,
+  "max_peak_threads": 1,
+  "passed": true,
+  "started_at": "2026-12-14T04:40:39Z",
+  "target_seconds": 120.0,
+  "updated_at": "2026-12-14T04:42:39Z"
+}

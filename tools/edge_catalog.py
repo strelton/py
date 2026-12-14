@@ -10,7 +10,7 @@ from drillkit.__main__ import REGISTRY
 ROOT = Path(__file__).resolve().parents[1]
 WORKBOOK = ROOT / "STRELTON_PY_ULTIMATE_SDK_WORKBOOK.txt"
 LEDGER = ROOT / "docs" / "workbook" / "EDGE-CASES.md"
-STATUSES = {"covered", "partial"}
+STATUSES = {"covered", "partial", "simulated"}
 
 
 def workbook_cases() -> list[tuple[str, str]]:
@@ -66,11 +66,13 @@ def main(argv: list[str] | None = None) -> int:
         if status not in STATUSES:
             problems.append(f"{expected_id}: invalid status {status}")
     covered = sum(1 for row in rows if row[4] == "covered")
+    simulated = sum(1 for row in rows if row[4] == "simulated")
     partial = sum(1 for row in rows if row[4] == "partial")
     result = {
         "cases": len(cases),
         "rows": len(rows),
         "covered": covered,
+        "simulated": simulated,
         "partial": partial,
         "problems": problems,
     }
@@ -78,8 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, sort_keys=True))
     else:
         print(
-            f"{len(rows)} rows, {covered} covered, {partial} partial, "
-            f"{len(problems)} problems"
+            f"{len(rows)} rows, {covered} covered, {simulated} simulated, "
+            f"{partial} partial, {len(problems)} problems"
         )
         for problem in problems:
             print(problem)

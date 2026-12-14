@@ -1,4 +1,0 @@
-{"bytes": 20, "path": "/", "payload": {"message": "fault1"}, "received_at": 1797175680.4868433, "sequence": 1}
-{"bytes": 20, "path": "/", "payload": {"message": "fault1"}, "received_at": 1797175680.48813, "sequence": 2}
-{"bytes": 20, "path": "/", "payload": {"message": "fault2"}, "received_at": 1797175680.4888709, "sequence": 3}
-{"bytes": 20, "path": "/", "payload": {"message": "fault2"}, "received_at": 1797175680.4909854, "sequence": 4}

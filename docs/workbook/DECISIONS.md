@@ -107,3 +107,6 @@ implementation record; no duplicate ADR files were created.
 | [0089](../adr/0089-edge-runtime-cases.md) | Runtime cases for feasible edge cases | accepted | 2026-12-14 |
 | [0090](../adr/0090-expanded-edge-runtime.md) | Expanded edge-runtime matrix | accepted | 2026-12-14 |
 | [0091](../adr/0091-owner-run-release-activities.md) | Owner-run release activities | accepted | 2026-12-14 |
+| [0092](../adr/0092-cross-os-and-gpu-validation.md) | Cross-OS and GPU-shaped validation | accepted | 2026-12-14 |
+| [0093](../adr/0093-sigstore-keyless-signing.md) | Sigstore keyless release signature | accepted | 2026-12-14 |
+| [0094](../adr/0094-owner-decision-record.md) | Owner decision record | accepted | 2026-12-14 |

@@ -20,7 +20,9 @@ def main() -> int:
     checks = {
         "exit": completed.returncode == 0,
         "rows": result.get("cases") == result.get("rows"),
-        "mapped": result.get("covered", 0) + result.get("partial", 0)
+        "mapped": result.get("covered", 0)
+        + result.get("simulated", 0)
+        + result.get("partial", 0)
         == result.get("cases"),
         "problems": result.get("problems") == [],
     }

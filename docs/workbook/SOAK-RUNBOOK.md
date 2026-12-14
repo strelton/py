@@ -25,7 +25,10 @@ PYTHONPATH=packages python3 tools/soak_week.py \
 
 The runner writes a checkpoint after every hour. Re-running the same command
 resumes from `completed_seconds`, so a host restart does not discard the run.
-The command exits non-zero if any chunk exceeds the memory or thread bounds.
+A failed chunk is not counted as completed, so a re-run retries it. The
+`last_failure` field records the most recent failure and is cleared after a
+successful retry. The command exits non-zero if any chunk exceeds the memory or
+thread bounds.
 
 ## Pass criteria
 

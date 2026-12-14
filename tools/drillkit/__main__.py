@@ -48,6 +48,7 @@ from .drills import (
     framework_integrations,
     frameworks,
     gpu_health,
+    gpu_soft,
     graphql,
     grpc,
     gui_frameworks,
@@ -697,6 +698,11 @@ REGISTRY = {
         "notebooks",
         "Jupyter, Papermill and cloud notebook job detection",
         notebooks,
+    ),
+    "gpu-soft": Drill(
+        "gpu-soft",
+        "PyTorch OOM and NCCL-shaped errors in main and spawned worker",
+        gpu_soft,
     ),
     "os-spawn": Drill(
         "os-spawn",

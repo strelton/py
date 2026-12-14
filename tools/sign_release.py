@@ -113,6 +113,21 @@ def sign(key: str) -> None:
     )
 
 
+def _artifact_problems(payload: dict[str, Any]) -> list[str]:
+    problems: list[str] = []
+    for item in payload.get("artifacts", []):
+        path = ROOT / item["name"]
+        if not path.is_file():
+            problems.append(f"missing artifact: {item['name']}")
+            continue
+        if path.stat().st_size != item["size"]:
+            problems.append(f"size mismatch: {item['name']}")
+            continue
+        if _sha256(path) != item["sha256"]:
+            problems.append(f"sha256 mismatch: {item['name']}")
+    return problems
+
+
 def verify() -> int:
     completed = subprocess.run(
         ["gpg", "--verify", str(SIGNATURE), str(PAYLOAD)],
@@ -121,7 +136,13 @@ def verify() -> int:
         timeout=60,
     )
     print(completed.stderr.strip())
-    return completed.returncode
+    if completed.returncode != 0:
+        return completed.returncode
+    payload = json.loads(PAYLOAD.read_text(encoding="utf-8"))
+    problems = _artifact_problems(payload)
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    return 1 if problems else 0
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -21,3 +21,6 @@ htmlcov/
 
 # local credential runner; never commit
 /tools/secret_manager.py
+
+# Generated ingest events
+docs/workbook/EVIDENCE/ingest/

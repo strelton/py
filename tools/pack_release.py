@@ -51,6 +51,7 @@ def curated_files() -> list[Path]:
         WORKBOOK / "SOAK-RUNBOOK.md",
         WORKBOOK / "EXTERNAL-REVIEW.md",
         WORKBOOK / "SIGNING.md",
+        WORKBOOK / "OWNER-DECISIONS.md",
     ]
     paths.extend(sorted((ROOT / "docs" / "adr").glob("*.md")))
     paths.extend(sorted((ROOT / "docs" / "reference").glob("*.md")))

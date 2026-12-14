@@ -63,6 +63,9 @@ def build() -> dict[str, Any]:
         "evidence": evidence_count(),
         "adrs": adr_count(),
         "edge_covered": sum(1 for row in ledger_rows()[0] if row[4] == "covered"),
+        "edge_simulated": sum(
+            1 for row in ledger_rows()[0] if row[4] == "simulated"
+        ),
         "edge_partial": sum(1 for row in ledger_rows()[0] if row[4] == "partial"),
         "risks_open": (WORKBOOK / "RISKS.md").read_text(encoding="utf-8").count("| open |"),
     }
@@ -93,6 +96,7 @@ def render(data: dict[str, Any]) -> str:
         f"| ADRs | {data['adrs']} |",
         f"| Evidence documents | {data['evidence']} |",
         f"| Edge cases covered | {data['edge_covered']} of 54 |",
+        f"| Edge cases simulated | {data['edge_simulated']} |",
         f"| Edge cases partial | {data['edge_partial']} |",
         f"| Open risk entries | {data['risks_open']} |",
         "",
@@ -134,9 +138,12 @@ def render(data: dict[str, Any]) -> str:
             "  the seven-day execution is an owner-run release activity.",
             "- External review: packet and commands are complete; independent sign-off",
             "  is an owner-run release activity.",
-            "- Signed attestations: a development key signs the local release; the",
-            "  organisation key and an independent rebuild check remain owner-run.",
-            "- Owner decisions `Q-P1` to `Q-P11`.",
+            "- Signed attestations: the development GPG key and Sigstore keyless",
+            "  GitHub OIDC both sign the release; the organisation key remains owner-run.",
+            "- GPU hardware: the OOM and NCCL shapes are simulated with CPU PyTorch;",
+            "  real CUDA/NCCL validation remains owner-run.",
+            "- Owner decisions: `docs/workbook/OWNER-DECISIONS.md` records all eleven;",
+            "  PyPI name reservation and cloud regions remain owner actions.",
             "",
         ]
     )

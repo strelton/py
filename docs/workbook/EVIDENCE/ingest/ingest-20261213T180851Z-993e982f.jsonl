@@ -1,1 +1,0 @@
-{"bytes": 20, "headers": {"Accept-Encoding": "identity", "Connection": "close", "Content-Length": "20", "Content-Type": "application/json", "Host": "127.0.0.1:39387", "User-Agent": "Python-urllib/3.13"}, "path": "/ingest", "payload": {"message": "fault"}, "received_at": 1797185331.2383366, "sequence": 1}

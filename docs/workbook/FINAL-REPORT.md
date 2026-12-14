@@ -11,17 +11,18 @@ compatibility matrix.
 
 | Metric | Value |
 |---|---|
-| Tracked plan items | 137 |
-| Done plan items | 137 |
+| Tracked plan items | 141 |
+| Done plan items | 141 |
 | Capabilities in workbook | 204 |
 | Workbook drills | 108 |
-| Executed drills | 117 |
+| Executed drills | 119 |
 | Public runtime symbols | 606 |
 | Runtime modules | 209 |
-| ADRs | 91 |
-| Evidence documents | 90 |
-| Edge cases covered | 52 of 54 |
-| Edge cases partial | 2 |
+| ADRs | 94 |
+| Evidence documents | 91 |
+| Edge cases covered | 53 of 54 |
+| Edge cases simulated | 1 |
+| Edge cases partial | 0 |
 | Open risk entries | 128 |
 
 ## Compatibility
@@ -39,7 +40,7 @@ compatibility matrix.
 
 | Gate | Result |
 |---|---|
-| Full drill suite | 117 passed |
+| Full drill suite | 119 passed |
 | Conformance | clean |
 | Ruff | clean |
 | Mypy | clean, 209 source files |
@@ -63,6 +64,9 @@ block the shipped artifacts.
   the seven-day execution is an owner-run release activity.
 - External review: packet and commands are complete; independent sign-off
   is an owner-run release activity.
-- Signed attestations: a development key signs the local release; the
-  organisation key and an independent rebuild check remain owner-run.
-- Owner decisions `Q-P1` to `Q-P11`.
+- Signed attestations: the development GPG key and Sigstore keyless
+  GitHub OIDC both sign the release; the organisation key remains owner-run.
+- GPU hardware: the OOM and NCCL shapes are simulated with CPU PyTorch;
+  real CUDA/NCCL validation remains owner-run.
+- Owner decisions: `docs/workbook/OWNER-DECISIONS.md` records all eleven;
+  PyPI name reservation and cloud regions remain owner actions.

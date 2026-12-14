@@ -1,1 +1,0 @@
-{"bytes": 33, "headers": {"Accept-Encoding": "identity", "Connection": "close", "Content-Length": "33", "Content-Type": "application/json", "Host": "127.0.0.1:42101", "User-Agent": "Python-urllib/3.13"}, "path": "/ingest", "payload": {"message": "hello", "value": 42}, "received_at": 1797186072.5096793, "sequence": 1}

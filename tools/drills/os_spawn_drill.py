@@ -10,12 +10,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "packages"))
 
-import strelton  # noqa: E402
-
 DSN = f"http://bra_test_{'a' * 24}@127.0.0.1:9/os-spawn"
 
 
 def _child(path: str) -> None:
+    import strelton
+
     seen: list[dict] = []
     strelton.init(dsn=DSN, dry_run=True, mode="inline", handler=seen.append)
     try:

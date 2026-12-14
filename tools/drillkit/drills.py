@@ -437,6 +437,10 @@ def notebooks() -> DrillResult:
     return _json_drill("notebooks", "notebooks_drill.py")
 
 
+def gpu_soft() -> DrillResult:
+    return _json_drill("gpu-soft", "gpu_soft_drill.py", system=True)
+
+
 def os_spawn() -> DrillResult:
     return _json_drill("os-spawn", "os_spawn_drill.py")
 

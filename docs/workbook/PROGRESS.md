@@ -197,6 +197,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-142 | Release version 1.1.0 on a new branch with signed artifacts | done | `CHANGELOG.md`, `tools/sign_release.py`, `.github/workflows/sign-release.yml`, `docs/workbook/EXTERNAL-REVIEW.md` |
 
 | P-143 | Sentry 3.1.0 parity: crons module, APScheduler monitor conversion, HTTP server span attributes, longest rate-limit window and safe regex matching | done | `packages/strelton/crons.py`, `packages/strelton/integrations/apscheduler.py`, `packages/strelton/integrations/web.py`, `packages/strelton/core/matching.py`, `tools/drills/sdk_parity_drill.py`, `docs/adr/0095-sentry-3-1-parity.md` |
+| P-144 | Publish 1.3.0 and 1.3.1 wheels to PyPI, complete the wheel contents, add the APScheduler extra, rewrite the README and support self-hosted DSN allowlists | done | `packages/strelton/pyproject.toml`, `packages/strelton/core/config.py`, `packages/strelton/_facade.py`, `README.md`, `CHANGELOG.md`, `https://pypi.org/project/strelton/` |
 
 ## Checkpoints
 

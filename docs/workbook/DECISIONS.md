@@ -104,3 +104,4 @@ implementation record; no duplicate ADR files were created.
 | [0086](../adr/0086-generated-reference.md) | Generated configuration, API and integration reference | accepted | 2026-12-13 |
 | [0087](../adr/0087-edge-case-catalog.md) | Edge-case catalog coverage ledger | accepted | 2026-12-13 |
 | [0088](../adr/0088-scorecard-baseline.md) | Scorecard baseline columns | accepted | 2026-12-14 |
+| [0089](../adr/0089-edge-runtime-cases.md) | Runtime cases for feasible edge cases | accepted | 2026-12-14 |

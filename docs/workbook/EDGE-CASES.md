@@ -9,7 +9,7 @@ Workbook section 12.6 cases mapped to the drills that exercise them.
 | D-EDG-003 | E-003 | ExceptionGroup trees with nested groups, notes, and except* handling that re-raises subsets. | `exception-groups` | covered | Nested groups, notes and except* handling. |
 | D-EDG-004 | E-004 | Tracebacks with frames from exec and eval strings, compiled code without files, interactive sessions, notebooks and zipped modules. | `stack-capture`, `notebooks` | covered | Synthetic, compiled and notebook frames. |
 | D-EDG-005 | E-005 | Tracebacks through C extensions with missing frames; decorators that hide frames; functools.wraps chains; generated code. | `stack-capture` | covered | Missing C frames and wrapped decorators. |
-| D-EDG-006 | E-006 | Frames from namespace packages, editable installs, symlinked virtualenvs, relocated virtualenvs and Docker layers. | `stack-capture`, `dependency-audit` | partial | Path normalization; no symlink or editable-install matrix. |
+| D-EDG-006 | E-006 | Frames from namespace packages, editable installs, symlinked virtualenvs, relocated virtualenvs and Docker layers. | `stack-capture`, `dependency-audit`, `edge-runtime` | partial | Symlinked module import verified; editable and Docker-layer matrix remains. |
 | D-EDG-007 | E-007 | Source files that change after import (hot reload) so line numbers drift. | `source-context` | covered | Source context is bounded and opt-in. |
 | D-EDG-008 | E-008 | Deep recursion producing RecursionError with thousands of frames; truncation with counts. | `stack-capture` | covered | Deep recursion truncation with counts. |
 | D-EDG-009 | E-009 | Exceptions raised during interpreter shutdown, in __del__, in atexit handlers and in signal handlers. | `crashfiles`, `transport` | covered | Shutdown, atexit and signal paths. |
@@ -17,8 +17,8 @@ Workbook section 12.6 cases mapped to the drills that exercise them.
 | D-EDG-011 | E-011 | asyncio: never-retrieved task exceptions, cancelled tasks, TimeoutError wrapping, exceptions in callbacks, in call_soon, in run_in_executor. | `exception-hooks`, `concurrency` | covered | asyncio handlers and task failures. |
 | D-EDG-012 | E-012 | Threads that die silently; daemon threads at exit; thread-local state in thread pools. | `process-model`, `worker-health` | covered | Thread death and worker recycling. |
 | D-EDG-013 | E-013 | KeyboardInterrupt in the middle of SDK code; SystemExit with non-integer codes. | `filters` | covered | KeyboardInterrupt and SystemExit policy. |
-| D-EDG-014 | E-014 | Warnings turned into errors by -W error; deprecation warning floods. | `filters` | partial | Warning-as-error is not a dedicated runtime case. |
-| D-EDG-015 | E-015 | MemoryError while capturing an error (the SDK must degrade without further allocation storms). | `memory` | partial | MemoryError capture is not a dedicated runtime case. |
+| D-EDG-014 | E-014 | Warnings turned into errors by -W error; deprecation warning floods. | `filters`, `edge-runtime` | covered | Warning-as-error capture and a 1,000-warning flood are verified. |
+| D-EDG-015 | E-015 | MemoryError while capturing an error (the SDK must degrade without further allocation storms). | `memory`, `edge-runtime` | covered | A simulated MemoryError is captured without a secondary failure. |
 | D-EDG-016 | E-016 | UnicodeDecodeError messages containing raw bytes; surrogate escapes in file names; non-UTF-8 locales. | `safe-values` | covered | Unicode and surrogate sanitization. |
 | D-EDG-017 | O-001 | Django QuerySets, lazy translation strings, SimpleLazyObject; SQLAlchemy lazy attributes; pandas DataFrames with side-effecting repr. | `safe-values`, `db`, `data-jobs` | covered | Lazy framework objects are sanitized. |
 | D-EDG-018 | O-002 | Objects with __getattr__ returning anything, __repr__ that blocks on I/O, __eq__ that raises, __hash__ that recurses. | `safe-values` | covered | Hostile dunder methods are never called. |
@@ -29,7 +29,7 @@ Workbook section 12.6 cases mapped to the drills that exercise them.
 | D-EDG-023 | O-007 | Recursive dataclasses, attrs classes and pydantic models with validators that run on access. | `safe-values` | covered | Recursive models are depth-bounded. |
 | D-EDG-024 | P-001 | fork inside a thread; fork while another thread holds the SDK's locks; fork after the worker thread started a TLS handshake. | `process-model` | partial | Fork from a worker thread is documented, not executed. |
 | D-EDG-025 | P-002 | os.fork in children of children; daemonizing processes (double fork) and setsid. | `process-model` | partial | Double fork is documented, not executed. |
-| D-EDG-026 | P-003 | multiprocessing with spawn on macOS and Windows; forkserver; pools with maxtasksperchild. | `process-model` | partial | Spawn and forkserver coverage is limited to local Linux. |
+| D-EDG-026 | P-003 | multiprocessing with spawn on macOS and Windows; forkserver; pools with maxtasksperchild. | `process-model`, `edge-runtime` | partial | Spawn and forkserver verified on Linux; Windows and macOS remain. |
 | D-EDG-027 | P-004 | gunicorn preload with application imports that initialise the SDK before fork; workers killed by timeout and replaced. | `launchers`, `process-model` | covered | Gunicorn preload and worker replacement. |
 | D-EDG-028 | P-005 | uWSGI with enable-threads off, with lazy-apps off, with harakiri; mule processes; spooler. | `launchers` | covered | uWSGI launcher behavior. |
 | D-EDG-029 | P-006 | Celery prefork pools reusing children; worker_process_init versus worker_init; task_prerun and task_postrun ordering; eventlet and gevent monkey patching order. | `celery` | covered | Prefork, worker hooks and task ordering. |

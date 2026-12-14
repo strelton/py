@@ -185,6 +185,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-130 | Generate the configuration, public API and integration reference, with a drift-check drill | done | `tools/gen_reference.py`, `docs/reference/`, `tools/drills/reference_drill.py`, `docs/adr/0086-generated-reference.md`, `EVIDENCE/drills/reference/` |
 | P-131 | Map every workbook edge case to a registered drill and add the `edge-catalog` coverage gate | done | `docs/workbook/EDGE-CASES.md`, `tools/edge_catalog.py`, `tools/drills/edge_catalog_drill.py`, `docs/adr/0087-edge-case-catalog.md`, `EVIDENCE/drills/edge-catalog/` |
 | P-132 | Populate the Sentry baseline columns in the scorecard and add the `scorecard` gate | done | `tools/scorecard.py`, `docs/workbook/SCORECARD.md`, `docs/workbook/EVIDENCE/scorecard/scorecard.json`, `tools/drills/scorecard_drill.py`, `docs/adr/0088-scorecard-baseline.md`, `EVIDENCE/drills/scorecard/` |
+| P-133 | Add runtime drills for symlinked frames, warning errors, MemoryError capture and spawn/forkserver children | done | `tools/drills/edge_runtime_drill.py`, `docs/workbook/EDGE-CASES.md`, `docs/adr/0089-edge-runtime-cases.md`, `EVIDENCE/drills/edge-runtime/` |
 
 ## Checkpoints
 

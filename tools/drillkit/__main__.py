@@ -37,6 +37,7 @@ from .drills import (
     doctor_manifest,
     ed25519,
     edge_catalog,
+    edge_runtime,
     endpoint_cost,
     exception_groups,
     exception_hooks,
@@ -404,6 +405,11 @@ REGISTRY = {
         "edge-catalog",
         "Workbook edge-case catalog mapped to registered drills",
         edge_catalog,
+    ),
+    "edge-runtime": Drill(
+        "edge-runtime",
+        "Feasible edge cases: symlinks, warning errors, MemoryError and spawn",
+        edge_runtime,
     ),
     "ed25519": Drill(
         "ed25519",

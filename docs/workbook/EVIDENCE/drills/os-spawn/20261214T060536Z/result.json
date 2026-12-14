@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/os_spawn_drill.py"
+  },
+  "details": "",
+  "drill_id": "os-spawn",
+  "duration_ms": 487.6864029938588,
+  "invariants": {
+    "methods": true,
+    "passed": true,
+    "platform": true,
+    "python": true,
+    "release": true
+  },
+  "passed": true
+}

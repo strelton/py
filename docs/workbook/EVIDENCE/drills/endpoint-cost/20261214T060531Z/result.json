@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/endpoint_cost_drill.py"
+  },
+  "details": "",
+  "drill_id": "endpoint-cost",
+  "duration_ms": 67.0262490020832,
+  "invariants": {
+    "assumptions": true,
+    "bounded": true,
+    "direct": true,
+    "event": true,
+    "invalid": true,
+    "merge": true,
+    "normalise": true,
+    "record": true,
+    "reset": true,
+    "sorted": true
+  },
+  "passed": true
+}

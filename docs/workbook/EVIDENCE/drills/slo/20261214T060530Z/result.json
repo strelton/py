@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/slo_drill.py"
+  },
+  "details": "",
+  "drill_id": "slo",
+  "duration_ms": 51.12959998950828,
+  "invariants": {
+    "budget": true,
+    "empty": true,
+    "invalid": true,
+    "latency": true,
+    "ok": true,
+    "ratio": true
+  },
+  "passed": true
+}

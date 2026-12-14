@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/mcp_drill.py"
+  },
+  "details": "",
+  "drill_id": "mcp",
+  "duration_ms": 166.02446700562723,
+  "invariants": {
+    "async": true,
+    "error": true,
+    "event": true,
+    "idempotent": true,
+    "no_args": true,
+    "server_event": true,
+    "server_tool": true,
+    "span": true,
+    "tool": true,
+    "wrapped": true
+  },
+  "passed": true
+}

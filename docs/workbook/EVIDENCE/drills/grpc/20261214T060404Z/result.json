@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/grpc_drill.py"
+  },
+  "details": "",
+  "drill_id": "grpc",
+  "duration_ms": 93.41896900150459,
+  "invariants": {
+    "client_error": true,
+    "client_response": true,
+    "client_span": true,
+    "propagation": true,
+    "server_result": true,
+    "server_span": true,
+    "trace_continued": true
+  },
+  "passed": true
+}

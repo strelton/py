@@ -1,0 +1,25 @@
+{
+  "artifacts": {
+    "argv": "/usr/local/bin/python3 /workspace/project/tools/drills/relay_drill.py"
+  },
+  "details": "",
+  "drill_id": "relay",
+  "duration_ms": 1163.2287940010428,
+  "invariants": {
+    "asgi": true,
+    "direct": true,
+    "django": true,
+    "empty": true,
+    "fastapi": true,
+    "flask": true,
+    "forwarded": true,
+    "headers": true,
+    "method": true,
+    "origin": true,
+    "rate": true,
+    "size": true,
+    "starlette": true,
+    "wsgi": true
+  },
+  "passed": true
+}

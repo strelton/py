@@ -85,12 +85,14 @@ class SchedulerRunner:
             async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
                 return await _run_async(self, name, function, schedule, *args, **kwargs)
 
+            vars(async_wrapper)["_strelton_monitored"] = True
             return async_wrapper
 
         @functools.wraps(function)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             return self.run(name, function, *args, schedule=schedule, **kwargs)
 
+        vars(wrapper)["_strelton_monitored"] = True
         return wrapper
 
 

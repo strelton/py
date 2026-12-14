@@ -196,6 +196,8 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-141 | Record all owner decisions with status and evidence | done | `docs/workbook/OWNER-DECISIONS.md`, `docs/adr/0094-owner-decision-record.md` |
 | P-142 | Release version 1.1.0 on a new branch with signed artifacts | done | `CHANGELOG.md`, `tools/sign_release.py`, `.github/workflows/sign-release.yml`, `docs/workbook/EXTERNAL-REVIEW.md` |
 
+| P-143 | Sentry 3.1.0 parity: crons module, APScheduler monitor conversion, HTTP server span attributes, longest rate-limit window and safe regex matching | done | `packages/strelton/crons.py`, `packages/strelton/integrations/apscheduler.py`, `packages/strelton/integrations/web.py`, `packages/strelton/core/matching.py`, `tools/drills/sdk_parity_drill.py`, `docs/adr/0095-sentry-3-1-parity.md` |
+
 ## Checkpoints
 
 | Wave | Report | Status |

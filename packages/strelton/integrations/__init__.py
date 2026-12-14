@@ -1,3 +1,4 @@
+from .apscheduler import APSchedulerIntegration
 from .gui import (
     GuiExceptionHooks,
     GuiFramework,
@@ -6,6 +7,7 @@ from .gui import (
 )
 
 __all__ = [
+    'APSchedulerIntegration',
     'GuiExceptionHooks',
     'GuiFramework',
     'detect_gui_framework',

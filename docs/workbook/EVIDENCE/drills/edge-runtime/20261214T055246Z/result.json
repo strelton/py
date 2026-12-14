@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/edge_runtime_drill.py"
+  },
+  "details": "",
+  "drill_id": "edge-runtime",
+  "duration_ms": 4640.71251101268,
+  "invariants": {
+    "docker_layer": true,
+    "double_fork": true,
+    "editable_install": true,
+    "fork_in_thread": true,
+    "gevent": true,
+    "memory_error": true,
+    "pypy": true,
+    "pytest_host": true,
+    "spawn_forkserver": true,
+    "subinterpreters": true,
+    "symlink_import": true,
+    "warnings_error": true
+  },
+  "passed": true
+}

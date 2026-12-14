@@ -6,6 +6,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [Unreleased]
+
+### Added
+
+- Sentry 3.1.0 parity for cron monitors: `strelton.crons` with
+  `capture_checkin`, `MonitorStatus` and `monitor`, generated check-in ids,
+  `monitor_slug`, `monitor_config`, and `APSchedulerIntegration` with crontab
+  and interval conversion, timezone names and executor patching.
+- HTTP server spans now carry standard request attributes at span start,
+  including `http.request.method`, `url.path`, `url.full`,
+  `network.protocol.name`, `server.address`, `server.port`,
+  `client.address` and `user_agent.original`.
+- Rate-limit parsing keeps the longest window across all categories in a
+  single `X-Sentry-Rate-Limits` header.
+- `strelton.core.matching.match_regex_list` tolerates empty and invalid
+  patterns without raising `IndexError` or `re.error`.
+
+### Changed
+
+- `strelton.init` runs `setup` or `setup_once` on integration objects passed
+  through `integrations=[...]`.
+- `capture_check_in` accepts an omitted check-in id and reference-compatible
+  monitor fields while preserving the existing positional API.
+
+### Verification
+
+- The `sdk-parity`, `jobs`, `schedulers`, `web` and `scopes` drills pass.
+
 ## [1.2.0] - 2026-12-14
 
 ### Added

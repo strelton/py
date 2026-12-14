@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -29,6 +30,62 @@ def _emit(
 
 def _noop(event: dict[str, Any]) -> None:
     return None
+
+
+def _wsgi_span_attributes(environ: dict[str, Any]) -> dict[str, Any]:
+    method = str(environ.get("REQUEST_METHOD", "")).upper()
+    path = str(environ.get("PATH_INFO", "") or "/")
+    scheme = str(environ.get("wsgi.url_scheme", "") or "http")
+    host = str(environ.get("HTTP_HOST") or environ.get("SERVER_NAME") or "")
+    attributes: dict[str, Any] = {
+        "http.method": method,
+        "http.path": path,
+        "http.request.method": method,
+        "url.path": path,
+        "network.protocol.name": scheme,
+    }
+    if host:
+        attributes["server.address"] = host
+        attributes["url.full"] = f"{scheme}://{host}{path}"
+    port = environ.get("SERVER_PORT")
+    if port:
+        with contextlib.suppress(TypeError, ValueError):
+            attributes["server.port"] = int(port)
+    client = environ.get("REMOTE_ADDR")
+    if client:
+        attributes["client.address"] = str(client)
+    user_agent = environ.get("HTTP_USER_AGENT")
+    if user_agent:
+        attributes["user_agent.original"] = str(user_agent)
+    return attributes
+
+
+def _asgi_span_attributes(scope: dict[str, Any], path: str) -> dict[str, Any]:
+    method = str(scope.get("method", "")).upper()
+    scheme = str(scope.get("scheme", "") or "http")
+    headers = _asgi_trace_headers(scope)
+    host = headers.get("host", "")
+    attributes: dict[str, Any] = {
+        "http.method": method,
+        "http.path": path,
+        "http.request.method": method,
+        "url.path": path,
+        "network.protocol.name": scheme,
+    }
+    if host:
+        attributes["server.address"] = host
+        attributes["url.full"] = f"{scheme}://{host}{path}"
+        if ":" in host:
+            _, _, port = host.rpartition(":")
+            if port.isdigit():
+                attributes["server.port"] = int(port)
+    client = scope.get("client")
+    if client:
+        attributes["client.address"] = str(client[0])
+    user_agent = headers.get("user-agent")
+    if user_agent:
+        attributes["user_agent.original"] = user_agent
+    return attributes
 
 
 def _wsgi_trace_headers(environ: dict[str, Any]) -> dict[str, str]:
@@ -103,10 +160,7 @@ class WSGIMiddleware:
             span = start_transaction(
                 f"{event['method']} {event['path']}",
                 op="http.server",
-                attributes={
-                    "http.method": event["method"],
-                    "http.path": event["path"],
-                },
+                attributes=_wsgi_span_attributes(environ),
                 trace_context=continue_trace(_wsgi_trace_headers(environ)),
             )
             span.__enter__()
@@ -179,14 +233,12 @@ class ASGIMiddleware:
         if use_tracing:
             route = scope.get("route")
             span_path = route if isinstance(route, str) else event["path"]
+            attributes = _asgi_span_attributes(scope, event["path"])
+            attributes["http.route"] = span_path
             span = start_transaction(
                 f"{event['method']} {span_path}",
                 op="http.server",
-                attributes={
-                    "http.method": event["method"],
-                    "http.path": event["path"],
-                    "http.route": span_path,
-                },
+                attributes=attributes,
                 trace_context=continue_trace(_asgi_trace_headers(scope)),
             )
             span.__enter__()

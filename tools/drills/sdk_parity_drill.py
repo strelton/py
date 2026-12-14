@@ -1,7 +1,14 @@
 import json
+from datetime import timezone
 
 import strelton
 from strelton.core.dedupe import event_fingerprint
+from strelton.core.matching import match_regex_list
+from strelton.integrations.apscheduler import (
+    _get_interval_schedule,
+    _get_timezone_name,
+)
+from strelton.integrations.web import WSGIMiddleware
 from strelton.observability.transport import _rate_limit_seconds
 
 
@@ -32,7 +39,7 @@ def main() -> int:
         default_integrations=True,
         auto_enabling_integrations=True,
         disabled_integrations=[],
-        traces_sampler=lambda context: 0.5,
+        traces_sampler=lambda context: 1.0,
         before_send=before_send,
         before_breadcrumb=before_breadcrumb,
         event_scrubber=scrubber,
@@ -87,6 +94,41 @@ def main() -> int:
         session_event = next(
             event for event in reversed(events) if event.get("event_type") == "session"
         )
+        check_in_id = strelton.crons.capture_checkin(
+            monitor_slug="nightly",
+            status="in_progress",
+            monitor_config={"schedule": {"type": "interval", "value": 5, "unit": "minute"}},
+        )
+        check_in_event = events[-1]
+        strelton.capture_checkin(
+            monitor_slug="nightly",
+            status="ok",
+            duration=1.5,
+            monitor_config={"schedule": {"type": "interval", "value": 5, "unit": "minute"}},
+        )
+        finished_check_in = events[-1]
+
+        def wsgi_app(environ, start_response):
+            start_response("200 OK", [("Content-Type", "text/plain")])
+            return [b"ok"]
+
+        WSGIMiddleware(wsgi_app, tracing=True)(
+            {
+                "REQUEST_METHOD": "get",
+                "PATH_INFO": "/parity",
+                "wsgi.url_scheme": "https",
+                "HTTP_HOST": "example.test:8443",
+                "SERVER_PORT": "8443",
+                "REMOTE_ADDR": "203.0.113.9",
+                "HTTP_USER_AGENT": "parity-drill",
+            },
+            lambda status, headers, exc_info=None: None,
+        )
+        http_span = next(
+            event
+            for event in reversed(events)
+            if event.get("type") == "span" and event.get("op") == "http.server"
+        )
         checks = {
             "initialized": initialized is True,
             "breadcrumb_before_send": len(breadcrumbs) == 1
@@ -129,6 +171,37 @@ def main() -> int:
             and session_event.get("mode") == "application",
             "fingerprint_list": len(event_fingerprint({"fingerprint": ["a", "b"]})) == 64,
             "rate_limit_header": _rate_limit_seconds("60:organization") == 60.0,
+            "rate_limit_longest": _rate_limit_seconds(
+                "60:organization, 120:error"
+            )
+            == 120.0,
+            "regex_empty": match_regex_list("value", [""]) is True,
+            "regex_invalid": match_regex_list("value", ["["]) is False,
+            "crons_event": check_in_event.get("monitor_slug") == "nightly"
+            and check_in_event.get("monitor_config", {})
+            .get("schedule", {})
+            .get("unit")
+            == "minute"
+            and isinstance(check_in_id, str)
+            and len(check_in_id) == 32,
+            "crons_finish": finished_check_in.get("status") == "ok"
+            and finished_check_in.get("duration") == 1.5
+            and finished_check_in.get("check_in_id") != check_in_id,
+            "http_start_attributes": http_span.get("attributes", {}).get(
+                "http.request.method"
+            )
+            == "GET"
+            and http_span.get("attributes", {}).get("url.path") == "/parity"
+            and http_span.get("attributes", {}).get("server.address")
+            == "example.test:8443"
+            and http_span.get("attributes", {}).get("client.address")
+            == "203.0.113.9"
+            and http_span.get("attributes", {}).get("user_agent.original")
+            == "parity-drill",
+            "apscheduler_interval": _get_interval_schedule(300)
+            == {"type": "interval", "value": 5, "unit": "minute"}
+            and _get_interval_schedule(90) is None,
+            "apscheduler_timezone": _get_timezone_name(timezone.utc) == "UTC",
         }
         print(json.dumps(checks, sort_keys=True))
         return 0 if all(checks.values()) else 1

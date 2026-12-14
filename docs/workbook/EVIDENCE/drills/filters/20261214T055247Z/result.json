@@ -1,0 +1,41 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/filters_drill.py"
+  },
+  "details": "",
+  "drill_id": "filters",
+  "duration_ms": 615.5737400113139,
+  "invariants": {
+    "config_control": true,
+    "config_entries": true,
+    "config_ignore": true,
+    "config_invalid": true,
+    "config_window": true,
+    "dedupe_bounded": true,
+    "dedupe_disabled": true,
+    "dedupe_first": true,
+    "dedupe_second": true,
+    "dedupe_window": true,
+    "facade_clear": true,
+    "facade_control_capture": true,
+    "facade_control_drop": true,
+    "facade_dedupe": true,
+    "facade_ignore": true,
+    "facade_init": true,
+    "facade_stats": true,
+    "filter_capture": true,
+    "filter_control_flow": true,
+    "filter_framework": true,
+    "filter_invalid": true,
+    "filter_keep": true,
+    "filter_message": true,
+    "filter_module": true,
+    "filter_too_long": true,
+    "filter_too_many": true,
+    "filter_type": true,
+    "fingerprint_changes": true,
+    "fingerprint_explicit": true,
+    "fingerprint_stable": true
+  },
+  "passed": true
+}

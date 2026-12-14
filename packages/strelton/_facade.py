@@ -234,6 +234,17 @@ def init(
             ):
                 uninstall_logging(previous.breadcrumb_handler)
             previous.transport.close()
+    for integration in options.get("integrations") or ():
+        setup = getattr(integration, "setup", None) or getattr(
+            integration, "setup_once", None
+        )
+        if callable(setup):
+            try:
+                setup()
+            except Exception:
+                logging.getLogger("strelton").warning(
+                    "integration setup failed: %s", type(integration).__name__
+                )
     logger.debug("strelton initialised")
     from .observability.tracing import configure_tracing, instrument_http, set_span_sink
 

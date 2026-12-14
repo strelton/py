@@ -117,13 +117,38 @@ def capture_event(
 
 
 def capture_check_in(
-    check_in_id: str,
-    status: str,
+    check_in_id: Optional[str] = None,
+    status: str = "in_progress",
+    *,
+    monitor_slug: Optional[str] = None,
+    monitor_config: Optional[dict[str, Any]] = None,
     **options: Any,
 ) -> Optional[str]:
     from .runtime.jobs import capture_check_in as _capture_check_in
 
-    return _capture_check_in(check_in_id, status, **options)
+    return _capture_check_in(
+        check_in_id,
+        status,
+        monitor_slug=monitor_slug,
+        monitor_config=monitor_config,
+        **options,
+    )
+
+
+def capture_checkin(
+    monitor_slug: Optional[str] = None,
+    check_in_id: Optional[str] = None,
+    status: str = "in_progress",
+    **options: Any,
+) -> Optional[str]:
+    from .runtime.jobs import capture_check_in as _capture_check_in
+
+    return _capture_check_in(
+        check_in_id,
+        status,
+        monitor_slug=monitor_slug,
+        **options,
+    )
 
 
 def monitor(
@@ -401,7 +426,7 @@ def trace(
 
 
 def __getattr__(name: str) -> Any:
-    if name in {"logger", "metrics", "profiler"}:
+    if name in {"crons", "logger", "metrics", "profiler"}:
         import importlib
 
         module = importlib.import_module(f".{name}", __name__)
@@ -434,6 +459,7 @@ __all__ = [
     "apply_remote_config",
     "azure_function_handler",
     "capture_check_in",
+    "capture_checkin",
     "capture_event",
     "capture_exception",
     "capture_log",

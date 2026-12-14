@@ -1,6 +1,7 @@
 import functools
 import inspect
 import time
+import uuid
 from enum import Enum
 from typing import Any, Callable, Literal, Optional
 
@@ -26,9 +27,11 @@ _STATUSES = {status.value for status in CheckInStatus}
 
 
 def capture_check_in(
-    check_in_id: str,
-    status: str,
+    check_in_id: Optional[str] = None,
+    status: str = "in_progress",
     *,
+    monitor_slug: Optional[str] = None,
+    monitor_config: Optional[dict[str, Any]] = None,
     duration: Optional[float] = None,
     schedule: Optional[str] = None,
     environment: Optional[str] = None,
@@ -37,14 +40,23 @@ def capture_check_in(
 ) -> Optional[str]:
     from strelton._facade import capture_event
 
-    identifier = _clean(check_in_id, _MAX_NAME, "check_in_id")
-    status_value = _status(status)
+    if check_in_id is not None:
+        identifier = _clean(check_in_id, _MAX_NAME, "check_in_id")
+    else:
+        identifier = uuid.uuid4().hex
+    slug = _clean(monitor_slug, _MAX_NAME, "monitor_slug") if monitor_slug else identifier
+    status_value = _status(status or CheckInStatus.IN_PROGRESS.value)
     event: dict[str, Any] = {
         "type": "check_in",
         "event_type": "job",
+        "monitor_slug": slug,
         "check_in_id": identifier,
         "status": status_value,
     }
+    if monitor_config:
+        cleaned_config = sanitize(monitor_config)
+        if isinstance(cleaned_config, dict):
+            event["monitor_config"] = cleaned_config
     if duration is not None:
         if duration < 0:
             raise CheckInError("duration must not be negative")
@@ -188,5 +200,9 @@ __all__ = [
     "CheckInStatus",
     "Monitor",
     "capture_check_in",
+    "capture_checkin",
     "monitor",
 ]
+
+
+capture_checkin = capture_check_in

@@ -18,7 +18,7 @@ which metrics it exposes, and where Strelton matches or exceeds the surface.
 | Profiles | Sampling stacks, thread and frame linkage | `strelton.profiler`, sampling, allocation, async and lock profilers |
 | Attachments | Raw or path-backed payloads with metadata | `add_attachment`, scope attachments, SHA-256, optional base64 payload |
 | Breadcrumbs | Category, level, type, data, timestamp | Breadcrumb buffer with `before_breadcrumb`, redaction and bounded size |
-| Check-ins | Cron and job status with duration | `capture_check_in`, monitors, crash capture |
+| Check-ins | Cron and job status with duration | `capture_check_in`, `strelton.crons`, monitors, monitor configs, crash capture |
 | Replays | Session replay metadata and privacy controls | Replay envelopes, masking and privacy policy |
 | Feature flags | Flag evaluation context | Feature-flag integration and evaluation capture |
 
@@ -86,9 +86,28 @@ which metrics it exposes, and where Strelton matches or exceeds the surface.
 | List fingerprints | Covered | Custom grouping arrays |
 | Last event identifier | Covered | `last_event_id` |
 | Async flush | Covered | `flush_async` |
+| Cron monitors | Covered | `strelton.crons`, monitor configs and APScheduler executor checks |
+| HTTP server span start | Covered | Standard request attributes on WSGI and ASGI transactions |
 | Server-only issue workflow | Local equivalent | Grouping, dedupe, impact and inventory tools |
 | Server-only discover and dashboards | Local equivalent | Data apps, dashboards, explain inventory |
 | Server-only Seer-style fixes | Local equivalent | Doctor, playbooks, source context and AI signals |
+
+## Sentry 3.1.0 parity
+
+The 3.1.0 reference release added APScheduler cron monitoring, request
+attributes at HTTP server span start, longer rate-limit retention and a
+regex-list guard. Strelton now matches those behaviours:
+
+- `strelton.crons.capture_checkin` accepts `monitor_slug`, `monitor_config`
+  and an optional `check_in_id`, and returns a generated id when none is
+  supplied.
+- `APSchedulerIntegration` converts cron and interval triggers into monitor
+  configurations, rejects unsupported triggers, honours exclusion patterns
+  and opens and closes check-ins around executor runs.
+- WSGI and ASGI middleware set standard request attributes when the server
+  span starts, before the application runs.
+- Rate-limit headers retain the longest window across every category.
+- Regex-list matching skips empty and invalid patterns safely.
 
 ## Beyond the reference surface
 
@@ -118,6 +137,7 @@ which metrics it exposes, and where Strelton matches or exceeds the surface.
 ## Validation
 
 The `sdk-parity` drill exercises scopes, hooks, attachments, metrics, logs,
-profiling, sessions, trace propagation, list fingerprints and rate-limit
-parsing. The existing facade, filter, attachment, metric, log, trace, session,
-profiling, scope and transport drills remain green.
+profiling, sessions, trace propagation, list fingerprints, cron check-ins,
+HTTP server span attributes and rate-limit parsing. The existing facade,
+filter, attachment, metric, log, trace, session, profiling, scope, jobs,
+schedulers and transport drills remain green.

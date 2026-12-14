@@ -297,14 +297,16 @@ class Transport:
 def _rate_limit_seconds(value: Optional[str]) -> Optional[float]:
     if not value:
         return None
+    windows = []
     for part in value.split(","):
         candidate = part.strip().split(":", 1)[0].strip()
         try:
-            seconds = float(candidate)
+            windows.append(float(candidate))
         except ValueError:
             continue
-        return max(0.0, min(seconds, 3600.0))
-    return None
+    if not windows:
+        return None
+    return max(0.0, min(max(windows), 3600.0))
 
 
 def _retry_after(value: Optional[str]) -> Optional[float]:

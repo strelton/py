@@ -4,6 +4,7 @@ Generated from `strelton/integrations` by `tools/gen_reference.py`.
 
 | Module | Exported names |
 |---|---|
+| `strelton.integrations.apscheduler` | `APSchedulerIntegration`, `APSchedulerNotInstalledError`, `_get_crontab`, `_get_interval_schedule`, `_get_monitor_config`, `_get_timezone_name` |
 | `strelton.integrations.celery_integration` | `CeleryError`, `CeleryInstrumentation`, `CeleryTaskState`, `instrument_celery`, `instrument_celery_task` |
 | `strelton.integrations.data_apps` | `dash_app`, `gradio_app`, `instrument_data_app`, `nicegui_app`, `panel_app`, `reflex_app`, `shiny_app`, `streamlit_app` |
 | `strelton.integrations.db` | `AsyncConnectionProxy`, `ConnectionProxy`, `CursorProxy`, `DBSpan`, `db_span`, `django_execute_wrapper`, `emit_db_span`, `instrument_async_redis`, `instrument_asyncpg`, `instrument_connection`, `instrument_psycopg`, `instrument_pymongo`, `instrument_pymysql`, `instrument_redis`, `instrument_sqlalchemy`, `instrument_sqlite3`, `sanitize_statement`, `statement_fingerprint` |

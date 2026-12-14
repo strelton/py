@@ -129,3 +129,7 @@ Python 3.9 is the runtime floor. Runtime modules use `from __future__ import ann
 `tools/final_report.py --write` refreshes `docs/workbook/FINAL-REPORT.md` from the ledgers, drill registry and compatibility matrix.
 
 `tools/pack_release.py --version 1.1.0 --artifacts-dir dist` builds the release bundle with docs, artifacts, `RELEASE.json` and `SHA256SUMS`; add `--evidence` for the full drill evidence bundle.
+
+Sentry 3.1.0 parity lives in `strelton.crons` and `strelton.integrations.apscheduler`: monitor configs, generated check-in ids, APScheduler cron and interval conversion. HTTP server spans set standard request attributes at start in `strelton.integrations.web`. Verify with the `sdk-parity`, `jobs` and `schedulers` drills.
+
+`tools/conformance.py` rejects comments, docstrings and static third-party imports anywhere under `packages/strelton`. Use `importlib.import_module` for optional dependencies and keep runtime modules comment-free.

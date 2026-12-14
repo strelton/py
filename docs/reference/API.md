@@ -18,7 +18,8 @@ Generated from `strelton.__all__` and live signatures by `tools/gen_reference.py
 | `add_breadcrumb` | function | `(category: str = 'default', message: Any = '', *, level: str = 'info', data: Optional[dict[str, Any]] = None, timestamp: Optional[float] = None, crumb: Optional[dict[str, Any]] = None, hint: Optional[dict[str, Any]] = None, **kwargs: Any) -> bool` | `strelton` |
 | `apply_remote_config` | function | `(remote: Any) -> bool` | `strelton` |
 | `azure_function_handler` | function | `(function: Optional[collections.abc.Callable[..., Any]] = None, *, flush_timeout: Optional[float] = 2.0) -> Any` | `strelton` |
-| `capture_check_in` | function | `(check_in_id: str, status: str, **options: Any) -> Optional[str]` | `strelton` |
+| `capture_check_in` | function | `(check_in_id: Optional[str] = None, status: str = 'in_progress', *, monitor_slug: Optional[str] = None, monitor_config: Optional[dict[str, Any]] = None, **options: Any) -> Optional[str]` | `strelton` |
+| `capture_checkin` | function | `(monitor_slug: Optional[str] = None, check_in_id: Optional[str] = None, status: str = 'in_progress', **options: Any) -> Optional[str]` | `strelton` |
 | `capture_event` | function | `(event: dict[str, Any], hint: Optional[dict[str, Any]] = None, **kwargs: Any) -> Optional[str]` | `strelton` |
 | `capture_exception` | function | `(exc: Any = None, **extra: Any) -> Optional[str]` | `strelton` |
 | `capture_log` | function | `(message: str, level: str = 'info', **kwargs: Any) -> Optional[str]` | `strelton` |

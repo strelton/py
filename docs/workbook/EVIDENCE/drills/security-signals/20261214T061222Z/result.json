@@ -1,0 +1,20 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/security_signals_drill.py"
+  },
+  "details": "",
+  "drill_id": "security-signals",
+  "duration_ms": 56.587708997540176,
+  "invariants": {
+    "env_file": true,
+    "env_no_content": true,
+    "eval_event": true,
+    "exec": true,
+    "no_values": true,
+    "outbound": true,
+    "pickle_loaded": true,
+    "secret_names": true,
+    "unsafe": true
+  },
+  "passed": true
+}

@@ -1,0 +1,43 @@
+{
+  "artifacts": {
+    "argv": "uv run --no-project --python 3.13 python /workspace/project/tools/drills/redaction_drill.py"
+  },
+  "details": "",
+  "drill_id": "redaction",
+  "duration_ms": 744.0698989958037,
+  "invariants": {
+    "aadhaar": true,
+    "adversarial": true,
+    "allowlist": true,
+    "aws": true,
+    "build": true,
+    "card": true,
+    "custom_pattern": true,
+    "entropy": true,
+    "entropy_off": true,
+    "facade": true,
+    "github": true,
+    "iban": true,
+    "idempotent": true,
+    "ifsc": true,
+    "ip": true,
+    "ip_keep": true,
+    "ip_remove": true,
+    "ip_truncated": true,
+    "jwt": true,
+    "key_rule": true,
+    "marker": true,
+    "oversized": true,
+    "pan": true,
+    "password": true,
+    "phone": true,
+    "private": true,
+    "safe": true,
+    "ssn": true,
+    "stats": true,
+    "unsafe_pattern": true,
+    "upi": true,
+    "url": true
+  },
+  "passed": true
+}

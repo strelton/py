@@ -1,0 +1,46 @@
+name: sign-release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - pw7-endpoint-cost
+    paths:
+      - ".github/workflows/sign-release.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sigstore/cosign-installer@v3
+      - name: Download release checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh release download v1.0.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern SHA256SUMS \
+            --dir dist \
+            --clobber
+      - name: Sign checksums with GitHub OIDC
+        run: |
+          cosign sign-blob --yes \
+            --bundle dist/SHA256SUMS.sigstore.json \
+            dist/SHA256SUMS
+      - name: Verify the signature
+        run: |
+          cosign verify-blob \
+            --bundle dist/SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/sign-release.yml@refs/heads/pw7-endpoint-cost" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sigstore-bundle
+          path: dist/SHA256SUMS.sigstore.json

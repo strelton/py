@@ -1,9 +1,9 @@
-# Provenance — 1.1.0
+# Provenance — 1.2.0
 
-- Commit: `218574766d31eb658994ee5a8eb7dba96c4585be`
-- Tag: `v1.1.0`
+- Commit: `d8675da4aad8662e81905dc83b91c82ddeacd13a`
+- Tag: `v1.2.0`
 - Builder: OpenHands
-- Built at: 2026-12-14T05:12:46+00:00
+- Built at: 2026-12-14T05:43:24+00:00
 - Python: CPython 3.13.15
 - System: Linux x86_64
 
@@ -11,11 +11,11 @@
 
 | Artifact | Bytes | Files | SHA-256 |
 |---|---:|---:|---|
-| strelton-1.1.0-py3-none-any.whl | 250,888 | 215 | `deb72f6d7262e95dd74b5143771a0df74764d9c65bf18cfde4aa1a9f4d16f7df` |
-| strelton-1.1.0.tar.gz | 171,591 | 215 | `67b795238484972a10a4c23be5025c6cb5667668f696c421ed324d24d9bbe137` |
+| strelton-1.2.0-py3-none-any.whl | 257,374 | 215 | `38d2e665fb747b5c93ef44d46dec949021cfe52d30d00055dd05c3392accb120` |
+| strelton-1.2.0.tar.gz | 178,700 | 218 | `957b0f4bbd2cc9752531176e84d0c055b50bd04c7bb5dc83eb728879e2c0e199` |
 
 ## Gate
 
-- Version sources: {"changelog": "1.1.0", "drillkit": "1.1.0", "init": "1.1.0", "pyproject": "1.1.0", "uv.lock": "1.1.0"}
-- Evidence: {"baseline_documents": 88, "drill_directories": 119}
+- Version sources: {"changelog": "1.2.0", "drillkit": "1.2.0", "init": "1.2.0", "pyproject": "1.2.0", "uv.lock": "1.2.0"}
+- Evidence: {"baseline_documents": 88, "drill_directories": 120}
 - Problems: 0

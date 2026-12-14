@@ -1,6 +1,6 @@
 # FINAL REPORT — STRELTON-PY
 
-Version: `1.1.0`
+Version: `1.3.1`
 
 Release status: complete. The validation below is recorded at release time.
 
@@ -11,14 +11,14 @@ compatibility matrix.
 
 | Metric | Value |
 |---|---|
-| Tracked plan items | 142 |
-| Done plan items | 142 |
+| Tracked plan items | 144 |
+| Done plan items | 144 |
 | Capabilities in workbook | 204 |
 | Workbook drills | 108 |
-| Executed drills | 119 |
-| Public runtime symbols | 606 |
-| Runtime modules | 209 |
-| ADRs | 94 |
+| Executed drills | 120 |
+| Public runtime symbols | 658 |
+| Runtime modules | 215 |
+| ADRs | 95 |
 | Evidence documents | 91 |
 | Edge cases covered | 53 of 54 |
 | Edge cases simulated | 1 |
@@ -29,18 +29,18 @@ compatibility matrix.
 
 | Interpreter | Version | Modules | Status |
 |---|---|---:|---|
-| CPython | 3.9.25 | 209 | proven |
-| CPython | 3.10.22 | 209 | proven |
-| CPython | 3.11.18 | 209 | proven |
-| CPython | 3.12.16 | 209 | proven |
-| CPython | 3.13.15 | 209 | proven |
-| CPython free-threaded | 3.13.18 | 209 | proven |
+| CPython | 3.9.25 | 212 | proven |
+| CPython | 3.10.22 | 212 | proven |
+| CPython | 3.11.18 | 212 | proven |
+| CPython | 3.12.16 | 212 | proven |
+| CPython | 3.13.15 | 212 | proven |
+| CPython free-threaded | 3.13.18 | 212 | proven |
 
 ## Verification
 
 | Gate | Result |
 |---|---|
-| Full drill suite | 119 passed |
+| Full drill suite | 120 passed |
 | Conformance | clean |
 | Ruff | clean |
 | Mypy | clean, 209 source files |
@@ -57,7 +57,7 @@ compatibility matrix.
 
 ## Owner-run validation
 
-These activities are tracked outside the 1.1.0 release gate and do not
+These activities are tracked outside the 1.3.1 release gate and do not
 block the shipped artifacts.
 
 - Seven-day soak: resumable harness and two-minute smoke are complete;

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "strelton"
-version = "1.2.0"
+version = "1.3.0"
 description = "Pure-Python observability SDK for applications, jobs and AI/ML workloads"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -28,8 +28,8 @@ dependencies = []
 [project.urls]
 Homepage = "https://github.com/strelton/py"
 Repository = "https://github.com/strelton/py"
-Documentation = "https://github.com/strelton/py/tree/pw7-endpoint-cost/docs"
-Changelog = "https://github.com/strelton/py/blob/pw7-endpoint-cost/CHANGELOG.md"
+Documentation = "https://github.com/strelton/py"
+Changelog = "https://github.com/strelton/py/blob/pw9-1.2.0/CHANGELOG.md"
 
 [project.scripts]
 strelton = "strelton.cli:main"
@@ -40,12 +40,17 @@ django = ["django>=4.2"]
 fastapi = ["fastapi>=0.100"]
 celery = ["celery>=5.3"]
 openai = ["openai>=1.0"]
+apscheduler = ["apscheduler>=3.10"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "__init__.py" = "strelton/__init__.py"
 "__main__.py" = "strelton/__main__.py"
 "_facade.py" = "strelton/_facade.py"
 "cli.py" = "strelton/cli.py"
+"crons.py" = "strelton/crons.py"
+"logger.py" = "strelton/logger.py"
+"metrics.py" = "strelton/metrics.py"
+"profiler.py" = "strelton/profiler.py"
 "py.typed" = "strelton/py.typed"
 "_compat" = "strelton/_compat"
 "_remote" = "strelton/_remote"

@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-14
 
 ### Added
 
@@ -22,6 +22,9 @@ Entries are newest first and describe work landed in this repository.
   single `X-Sentry-Rate-Limits` header.
 - `strelton.core.matching.match_regex_list` tolerates empty and invalid
   patterns without raising `IndexError` or `re.error`.
+- `apscheduler` package extra.
+- PyPI-ready README with install, DSN, tracing, cron, framework, CLI and
+  troubleshooting guidance.
 
 ### Changed
 
@@ -29,10 +32,24 @@ Entries are newest first and describe work landed in this repository.
   through `integrations=[...]`.
 - `capture_check_in` accepts an omitted check-in id and reference-compatible
   monitor fields while preserving the existing positional API.
+- Version aligned to `1.3.0` across the package, workspace, `uv.lock`,
+  drill-kit and release drill.
+
+### Fixed
+
+- The wheel now includes the top-level `crons`, `logger`, `metrics` and
+  `profiler` modules. Earlier wheels omitted them because only a fixed list of
+  top-level files was mapped into the wheel.
+- Scheduler wrappers are marked so APScheduler monitor integration does not
+  create duplicate check-ins when `instrument_apscheduler` is also used.
 
 ### Verification
 
-- The `sdk-parity`, `jobs`, `schedulers`, `web` and `scopes` drills pass.
+- Conformance, Ruff and mypy pass.
+- The full drill suite passes, including `sdk-parity`, `jobs`, `schedulers`,
+  `web`, `scopes`, `reference`, `py39-compat` and `release-pack`.
+- A clean virtual environment installs the wheel and exercises the public
+  package, CLI and cron modules.
 
 ## [1.2.0] - 2026-12-14
 

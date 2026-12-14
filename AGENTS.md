@@ -128,4 +128,4 @@ Python 3.9 is the runtime floor. Runtime modules use `from __future__ import ann
 
 `tools/final_report.py --write` refreshes `docs/workbook/FINAL-REPORT.md` from the ledgers, drill registry and compatibility matrix.
 
-`tools/pack_release.py --version 1.0.0 --artifacts-dir dist` builds the release bundle with docs, artifacts, `RELEASE.json` and `SHA256SUMS`; add `--evidence` for the full drill evidence bundle.
+`tools/pack_release.py --version 1.1.0 --artifacts-dir dist` builds the release bundle with docs, artifacts, `RELEASE.json` and `SHA256SUMS`; add `--evidence` for the full drill evidence bundle.

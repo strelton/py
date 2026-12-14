@@ -2,15 +2,23 @@ name: sign-release
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to sign
+        required: true
+        default: v1.1.0
   push:
     branches:
-      - pw7-endpoint-cost
+      - pw8-1.1.0
     paths:
       - ".github/workflows/sign-release.yml"
 
 permissions:
   contents: read
   id-token: write
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || 'v1.1.0' }}
 
 jobs:
   sign:
@@ -23,7 +31,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dist
-          gh release download v1.0.0 \
+          gh release download "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
             --pattern SHA256SUMS \
             --dir dist \
@@ -37,7 +45,7 @@ jobs:
         run: |
           cosign verify-blob \
             --bundle dist/SHA256SUMS.sigstore.json \
-            --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/sign-release.yml@refs/heads/pw7-endpoint-cost" \
+            --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/sign-release.yml@refs/heads/${GITHUB_REF_NAME}" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
             dist/SHA256SUMS
       - uses: actions/upload-artifact@v4

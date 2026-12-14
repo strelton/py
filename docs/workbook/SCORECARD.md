@@ -1,6 +1,6 @@
 # SCORECARD
 
-Generated: 2026-12-14T05:00:38Z
+Generated: 2026-12-14T05:12:29Z
 
 ## Catalog (from the workbook)
 
@@ -36,7 +36,7 @@ Generated: 2026-12-14T05:00:38Z
 |---|---|
 | Public symbols in runtime package | 606 |
 | Registered drills | 119 |
-| Done plan items | 141 |
+| Done plan items | 142 |
 
 ## Sentry baseline
 

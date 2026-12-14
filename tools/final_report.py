@@ -131,7 +131,7 @@ def render(data: dict[str, Any]) -> str:
             "",
             "## Owner-run validation",
             "",
-            "These activities are tracked outside the 1.0.0 release gate and do not",
+            f"These activities are tracked outside the {version()} release gate and do not",
             "block the shipped artifacts.",
             "",
             "- Seven-day soak: resumable harness and two-minute smoke are complete;",

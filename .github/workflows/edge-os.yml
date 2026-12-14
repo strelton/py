@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - pw7-endpoint-cost
+      - pw8-1.1.0
     paths:
       - ".github/workflows/edge-os.yml"
       - "tools/drills/os_spawn_drill.py"

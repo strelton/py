@@ -12,7 +12,7 @@ Generated from `strelton.__all__` and live signatures by `tools/gen_reference.py
 | `TraceContext` | class | `(trace_id: 'str', parent_span_id: 'str', sampled: 'bool' = True, tracestate: 'str' = '', baggage: 'Mapping[str, str]' = <factory>) -> None` | `strelton.observability.tracing` |
 | `Transport` | class | `(config: 'TransportConfig') -> 'None'` | `strelton.observability.transport` |
 | `TransportConfig` | class | `(endpoint: 'str', mode: 'str' = 'thread', max_queue: 'int' = 1000, timeout: 'float' = 2.0, max_retries: 'int' = 3, base_backoff: 'float' = 0.05, max_backoff: 'float' = 1.0, breaker_threshold: 'int' = 5, breaker_reset: 'float' = 5.0, headers: 'dict[str, str]' = <factory>, wire_version: 'str' = 'auto') -> None` | `strelton.observability.transport` |
-| `__version__` | constant | `'1.0.0'` | `strelton` |
+| `__version__` | constant | `'1.1.0'` | `strelton` |
 | `add_breadcrumb` | function | `(category: str, message: Any, *, level: str = 'info', data: Optional[dict[str, Any]] = None) -> bool` | `strelton` |
 | `apply_remote_config` | function | `(remote: Any) -> bool` | `strelton` |
 | `azure_function_handler` | function | `(function: Optional[collections.abc.Callable[..., Any]] = None, *, flush_timeout: Optional[float] = 2.0) -> Any` | `strelton` |

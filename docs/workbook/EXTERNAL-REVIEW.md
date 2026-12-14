@@ -6,8 +6,8 @@ partial cases.
 
 ## Scope
 
-Review the `v1.0.0` release of the Strelton Python SDK on branch
-`pw7-endpoint-cost`:
+Review the `v1.1.0` release of the Strelton Python SDK on branch
+`pw8-1.1.0`:
 
 - public API and facade behavior in `packages/strelton`;
 - capture, transport, redaction and consent boundaries;
@@ -47,10 +47,10 @@ Review the `v1.0.0` release of the Strelton Python SDK on branch
 bash tools/verify.sh
 PYTHONPATH=packages:tools python3 -m drillkit
 python3 tools/edge_catalog.py --json
-python3 tools/release_gate.py --version 1.0.0 --artifacts-dir dist
+python3 tools/release_gate.py --version 1.1.0 --artifacts-dir dist
 python3 tools/sign_release.py --verify
 cosign verify-blob --bundle SHA256SUMS.sigstore.json \
-  --certificate-identity "https://github.com/strelton/py/.github/workflows/sign-release.yml@refs/heads/pw7-endpoint-cost" \
+  --certificate-identity "https://github.com/strelton/py/.github/workflows/sign-release.yml@refs/heads/pw8-1.1.0" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   SHA256SUMS
 ```

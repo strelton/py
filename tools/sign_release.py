@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -46,15 +47,23 @@ def _key_field(key: str, field: str) -> str:
     return ""
 
 
-def _artifacts() -> list[Path]:
-    paths = sorted(DIST.glob("strelton-1.0.0*"))
+def _version() -> str:
+    text = (ROOT / "packages" / "strelton" / "__init__.py").read_text(
+        encoding="utf-8"
+    )
+    match = re.search(r'^__version__ = "([^"]+)"', text, re.M)
+    return match.group(1) if match else "0.0.0"
+
+
+def _artifacts(version: str) -> list[Path]:
+    paths = sorted(DIST.glob(f"strelton-{version}*"))
     paths.append(DIST / "SHA256SUMS")
     paths.append(ROOT / "docs" / "release" / "provenance.json")
     paths.append(ROOT / "docs" / "release" / "SBOM.json")
     return [path for path in paths if path.is_file()]
 
 
-def build(key: str) -> dict[str, Any]:
+def build(key: str, version: str, tag: str) -> dict[str, Any]:
     fingerprint = _key_field(key, "fpr")
     uid = _key_field(key, "uid")
     artifacts = [
@@ -63,12 +72,12 @@ def build(key: str) -> dict[str, Any]:
             "size": path.stat().st_size,
             "sha256": _sha256(path),
         }
-        for path in _artifacts()
+        for path in _artifacts(version)
     ]
     payload = {
         "schema": "strelton-attestation/1",
-        "version": "1.0.0",
-        "tag": "v1.0.0",
+        "version": version,
+        "tag": tag,
         "commit": _git("rev-parse", "HEAD"),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "signer": {"fingerprint": fingerprint, "uid": uid},
@@ -148,6 +157,8 @@ def verify() -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="strelton-attest")
     parser.add_argument("--key", default=os.environ.get("STRELTON_GPG_KEY", ""))
+    parser.add_argument("--version", default=_version())
+    parser.add_argument("--tag", default="")
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args(argv)
     if args.verify:
@@ -158,7 +169,8 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    payload = build(args.key)
+    tag = args.tag or f"v{args.version}"
+    payload = build(args.key, args.version, tag)
     sign(args.key)
     print(
         json.dumps(

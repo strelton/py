@@ -52,7 +52,7 @@ duplicated in the repository.
 cosign verify-blob \
   --bundle SHA256SUMS.sigstore.json \
   --certificate-identity \
-    "https://github.com/strelton/py/.github/workflows/sign-release.yml@refs/heads/pw7-endpoint-cost" \
+    "https://github.com/strelton/py/.github/workflows/sign-release.yml@refs/heads/pw8-1.1.0" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   SHA256SUMS
 ```

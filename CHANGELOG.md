@@ -6,6 +6,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries are newest first and describe work landed in this repository.
 
+## [1.1.0] - 2026-12-14
+
+### Added
+
+- Cross-OS spawn workflow for Linux, macOS and Windows with committed runner
+  evidence.
+- GPU-shaped OOM and NCCL timeout drill using CPU PyTorch error classes in the
+  main process and a spawned worker.
+- Sigstore keyless signing of the release checksums through the GitHub Actions
+  OIDC identity.
+- Owner decision record for `Q-P1` to `Q-P11`.
+- ADRs 0092 to 0094.
+
+### Changed
+
+- `tools/sign_release.py --verify` recomputes every artifact size and SHA-256
+  named in the attestation, so a signed but modified artifact fails.
+- The soak runner retries a failed chunk instead of counting it as completed.
+- The release signing workflow takes the tag as a dispatch input and derives
+  the certificate identity from the branch that runs it.
+- Release version aligned to `1.1.0` across the package, workspace, `uv.lock`
+  and drill-kit.
+
+### Verification
+
+- 119 drills pass, including cross-OS spawn and GPU-shaped errors.
+- 54 edge cases: 53 covered, 1 simulated, 0 partial.
+- Conformance, Ruff and mypy pass.
+- Release gate reports zero problems for the 1.1.0 wheel and sdist.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added

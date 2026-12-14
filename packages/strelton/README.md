@@ -44,7 +44,7 @@ import strelton
 strelton.init(
     dsn="http://PUBLIC_KEY@127.0.0.1:8000/demo",
     environment="production",
-    release="1.0.0",
+    release="1.1.0",
 )
 
 try:
@@ -165,7 +165,7 @@ python3 tools/scorecard.py
 python3 tools/compat_matrix.py --write
 PYTHONPATH=packages:tools python3 tools/final_report.py --write
 uv build packages/strelton
-python3 tools/release_gate.py --version 1.0.0 --artifacts-dir dist
+python3 tools/release_gate.py --version 1.1.0 --artifacts-dir dist
 ```
 
 `tools/verify.sh` runs conformance, Ruff and mypy. The drill suite runs each

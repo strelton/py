@@ -194,6 +194,7 @@ Status values: `done`, `in_progress`, `todo`, `partial`, `blocked`.
 | P-139 | Add GPU-shaped OOM and NCCL error drill with CPU PyTorch | done | `tools/drills/gpu_soft_drill.py`, `docs/workbook/EDGE-CASES.md`, `docs/adr/0092-cross-os-and-gpu-validation.md` |
 | P-140 | Sign release checksums with Sigstore keyless GitHub OIDC | done | `.github/workflows/sign-release.yml`, `docs/workbook/SIGNING.md`, `docs/workbook/EVIDENCE/sigstore/`, `docs/adr/0093-sigstore-keyless-signing.md` |
 | P-141 | Record all owner decisions with status and evidence | done | `docs/workbook/OWNER-DECISIONS.md`, `docs/adr/0094-owner-decision-record.md` |
+| P-142 | Release version 1.1.0 on a new branch with signed artifacts | done | `CHANGELOG.md`, `tools/sign_release.py`, `.github/workflows/sign-release.yml`, `docs/workbook/EXTERNAL-REVIEW.md` |
 
 ## Checkpoints
 

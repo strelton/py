@@ -75,6 +75,8 @@ Entries are newest first and describe work landed in this repository.
 - WSGI middleware accepts integer status codes from frameworks such as Falcon.
 - Combined `traceparent` and B3 headers use the first non-empty value, and
   duplicate ASGI or gRPC metadata entries keep the first occurrence.
+- Async gRPC client and server interceptors keep isolation scopes and spans
+  active across awaits, including streaming handlers.
 - Database spans include `db.system.name`, `db.operation.name`, `db.namespace`
   and `db.query.text` alongside the legacy attribute names.
 

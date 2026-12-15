@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import functools
+import inspect
 from typing import Any, Callable, Optional
 
 from strelton.core.scopes import isolation
@@ -72,18 +73,40 @@ class GrpcClientInterceptor:
             propagation_headers(span),
         )
         details = _replace_details(client_call_details, metadata)
+        span.__enter__()
         try:
-            with span:
-                response = continuation(details, request)
-                status = _status_code(response)
-                span.set_attribute("rpc.system", "grpc")
-                span.set_attribute("rpc.method", method)
-                if status not in (None, 0):
-                    span.set_status("error", f"grpc status {status}")
-                return response
+            response = continuation(details, request)
         except Exception as exc:
             span.set_status("error", type(exc).__name__)
+            span.finish()
             raise
+        if inspect.isawaitable(response):
+
+            async def await_response() -> Any:
+                try:
+                    result = await response
+                    _finish_client_span(span, method, result)
+                    return result
+                except Exception as exc:
+                    span.set_status("error", type(exc).__name__)
+                    raise
+                finally:
+                    span.finish()
+
+            return await_response()
+        try:
+            _finish_client_span(span, method, response)
+            return response
+        finally:
+            span.finish()
+
+
+def _finish_client_span(span: Any, method: str, response: Any) -> None:
+    status = _status_code(response)
+    span.set_attribute("rpc.system", "grpc")
+    span.set_attribute("rpc.method", method)
+    if status not in (None, 0):
+        span.set_status("error", f"grpc status {status}")
 
 
 class GrpcServerInterceptor:
@@ -119,6 +142,14 @@ def _wrap_behavior(
     context: Any,
 ) -> Callable[..., Any]:
     if kind == "unary_unary":
+        if inspect.iscoroutinefunction(behavior):
+
+            @functools.wraps(behavior)
+            async def unary_unary_async(request: Any, grpc_context: Any) -> Any:
+                with isolation(), _server_span(method, context):
+                    return await behavior(request, grpc_context)
+
+            return unary_unary_async
 
         @functools.wraps(behavior)
         def unary_unary(request: Any, grpc_context: Any) -> Any:
@@ -128,6 +159,15 @@ def _wrap_behavior(
         return unary_unary
 
     if kind == "unary_stream":
+        if inspect.isasyncgenfunction(behavior):
+
+            @functools.wraps(behavior)
+            async def unary_stream_async(request: Any, grpc_context: Any) -> Any:
+                with isolation(), _server_span(method, context):
+                    async for item in behavior(request, grpc_context):
+                        yield item
+
+            return unary_stream_async
 
         @functools.wraps(behavior)
         def unary_stream(request: Any, grpc_context: Any) -> Any:
@@ -137,6 +177,16 @@ def _wrap_behavior(
         return unary_stream
 
     if kind == "stream_unary":
+        if inspect.iscoroutinefunction(behavior):
+
+            @functools.wraps(behavior)
+            async def stream_unary_async(
+                request_iterator: Any, grpc_context: Any
+            ) -> Any:
+                with isolation(), _server_span(method, context):
+                    return await behavior(request_iterator, grpc_context)
+
+            return stream_unary_async
 
         @functools.wraps(behavior)
         def stream_unary(request_iterator: Any, grpc_context: Any) -> Any:
@@ -144,6 +194,18 @@ def _wrap_behavior(
                 return behavior(request_iterator, grpc_context)
 
         return stream_unary
+
+    if inspect.isasyncgenfunction(behavior):
+
+        @functools.wraps(behavior)
+        async def stream_stream_async(
+            request_iterator: Any, grpc_context: Any
+        ) -> Any:
+            with isolation(), _server_span(method, context):
+                async for item in behavior(request_iterator, grpc_context):
+                    yield item
+
+        return stream_stream_async
 
     @functools.wraps(behavior)
     def stream_stream(request_iterator: Any, grpc_context: Any) -> Any:

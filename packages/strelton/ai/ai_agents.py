@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import functools
 import inspect
 import time
@@ -41,7 +42,8 @@ def _emit(
     event: dict[str, Any],
 ) -> None:
     if handler is not None:
-        handler(event)
+        with contextlib.suppress(Exception):
+            handler(event)
 
 
 @contextmanager
@@ -55,9 +57,15 @@ def agent_run(
     span = start_span(f"agent {name}", op="ai.agent")
     started = time.perf_counter()
     token = _current_run.set(run)
+    error: Optional[BaseException] = None
     try:
         with span:
-            yield run
+            try:
+                yield run
+            except BaseException as exc:
+                error = exc
+                run.status = "error"
+                raise
             span.set_attribute("agent.name", run.name)
             span.set_attribute("agent.run_id", run.run_id)
             span.set_attribute("agent.steps", len(run.steps))
@@ -65,9 +73,7 @@ def agent_run(
                 span.set_status("error")
     finally:
         _current_run.reset(token)
-    _emit(
-        handler,
-        {
+        event = {
             "type": "agent",
             "kind": "run",
             "name": run.name,
@@ -75,8 +81,10 @@ def agent_run(
             "status": run.status,
             "steps": list(run.steps),
             "duration_ms": round((time.perf_counter() - started) * 1000.0, 3),
-        },
-    )
+        }
+        if error is not None:
+            event["error_type"] = type(error).__name__
+        _emit(handler, event)
 
 
 def instrument_agent_step(

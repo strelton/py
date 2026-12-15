@@ -92,6 +92,8 @@ Entries are newest first and describe work landed in this repository.
   finishes the span when a stream is closed early.
 - AI instrumentation tolerates responses with failing properties and handlers
   that raise, so observability errors cannot fail a successful model call.
+- Failed AI agent runs emit a run event with `error` status and the exception
+  type instead of leaving the run marked as successful.
 - Database spans include `db.system.name`, `db.operation.name`, `db.namespace`
   and `db.query.text` alongside the legacy attribute names.
 - Stack frame snapshots tolerate filenames that cannot be resolved to absolute

@@ -89,6 +89,8 @@ Entries are newest first and describe work landed in this repository.
 - AI streaming instrumentation keeps async spans open until the stream is
   consumed, records iteration failures instead of leaking an open span, and
   finishes the span when a stream is closed early.
+- AI instrumentation tolerates responses with failing properties and handlers
+  that raise, so observability errors cannot fail a successful model call.
 - Database spans include `db.system.name`, `db.operation.name`, `db.namespace`
   and `db.query.text` alongside the legacy attribute names.
 - Stack frame snapshots tolerate filenames that cannot be resolved to absolute

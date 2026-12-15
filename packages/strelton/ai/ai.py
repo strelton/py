@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import functools
 import inspect
 import sys
@@ -129,9 +130,12 @@ class ContentPolicy:
 
 def _get(value: Any, *keys: str) -> Any:
     for key in keys:
-        if isinstance(value, dict) and key in value:
-            return value[key]
-        result = getattr(value, key, None)
+        try:
+            if isinstance(value, dict) and key in value:
+                return value[key]
+            result = getattr(value, key, None)
+        except Exception:
+            continue
         if result is not None:
             return result
     return None
@@ -168,27 +172,38 @@ def _usage(response: Any) -> dict[str, Optional[int]]:
 
 
 def _model(response: Any, kwargs: dict[str, Any]) -> str:
-    value = kwargs.get("model") or _get(response, "model", "model_name", "model_id")
-    return str(value or "unknown")
+    try:
+        value = kwargs.get("model") or _get(
+            response, "model", "model_name", "model_id"
+        )
+        return str(value or "unknown")
+    except Exception:
+        return "unknown"
 
 
 def _finish_reason(response: Any) -> Optional[str]:
-    choices = _get(response, "choices")
-    if isinstance(choices, (list, tuple)) and choices:
-        reason = _get(choices[0], "finish_reason", "stop_reason")
-        if reason:
-            return str(reason)
-    candidates = _get(response, "candidates")
-    if isinstance(candidates, (list, tuple)) and candidates:
-        reason = _get(candidates[0], "finish_reason", "stop_reason")
-        if reason:
-            return str(reason)
-    reason = _get(response, "stop_reason", "finish_reason")
-    return str(reason) if reason else None
+    try:
+        choices = _get(response, "choices")
+        if isinstance(choices, (list, tuple)) and choices:
+            reason = _get(choices[0], "finish_reason", "stop_reason")
+            if reason:
+                return str(reason)
+        candidates = _get(response, "candidates")
+        if isinstance(candidates, (list, tuple)) and candidates:
+            reason = _get(candidates[0], "finish_reason", "stop_reason")
+            if reason:
+                return str(reason)
+        reason = _get(response, "stop_reason", "finish_reason")
+        return str(reason) if reason else None
+    except Exception:
+        return None
 
 
 def _content(value: Any, limit: int) -> str:
-    text = str(redact(str(value)))
+    try:
+        text = str(redact(str(value)))
+    except Exception:
+        return ""
     return text[:limit] + ("...[truncated]" if len(text) > limit else "")
 
 
@@ -200,36 +215,44 @@ def _request_content(args: tuple[Any, ...], kwargs: dict[str, Any]) -> Any:
 
 
 def _response_content(response: Any) -> Any:
-    content = _get(response, "content")
-    if isinstance(content, (list, tuple)):
-        parts = [_get(block, "text") for block in content]
-        joined = "".join(str(part) for part in parts if part is not None)
-        if joined:
-            return joined
-    candidates = _get(response, "candidates")
-    if isinstance(candidates, (list, tuple)) and candidates:
-        candidate_content = _get(candidates[0], "content")
-        parts = _get(candidate_content, "parts")
-        if isinstance(parts, (list, tuple)):
-            joined = "".join(
-                str(part) for part in (_get(item, "text") for item in parts) if part is not None
-            )
+    try:
+        content = _get(response, "content")
+        if isinstance(content, (list, tuple)):
+            parts = [_get(block, "text") for block in content]
+            joined = "".join(str(part) for part in parts if part is not None)
             if joined:
                 return joined
-    text = _get(response, "output_text", "text", "content")
-    if text is not None:
-        return text
-    choices = _get(response, "choices")
-    if isinstance(choices, (list, tuple)) and choices:
-        message = _get(choices[0], "message")
-        return _get(message, "content") if message is not None else None
+        candidates = _get(response, "candidates")
+        if isinstance(candidates, (list, tuple)) and candidates:
+            candidate_content = _get(candidates[0], "content")
+            parts = _get(candidate_content, "parts")
+            if isinstance(parts, (list, tuple)):
+                joined = "".join(
+                    str(part)
+                    for part in (_get(item, "text") for item in parts)
+                    if part is not None
+                )
+                if joined:
+                    return joined
+        text = _get(response, "output_text", "text", "content")
+        if text is not None:
+            return text
+        choices = _get(response, "choices")
+        if isinstance(choices, (list, tuple)) and choices:
+            message = _get(choices[0], "message")
+            return _get(message, "content") if message is not None else None
+    except Exception:
+        return None
     return None
 
 
 def _stream_like(result: Any) -> bool:
     if isinstance(result, (str, bytes, bytearray, dict, list, tuple)):
         return False
-    return hasattr(result, "__iter__") or hasattr(result, "__aiter__")
+    try:
+        return hasattr(result, "__iter__") or hasattr(result, "__aiter__")
+    except Exception:
+        return False
 
 
 def _operation(path: str) -> str:
@@ -251,10 +274,16 @@ class _AIStream:
         finalize: Callable[..., None],
     ) -> None:
         self._stream = stream
-        self._iterator = iter(stream) if hasattr(stream, "__iter__") else None
-        self._async_iterator = (
-            stream.__aiter__() if hasattr(stream, "__aiter__") else None
-        )
+        try:
+            self._iterator = iter(stream) if hasattr(stream, "__iter__") else None
+        except Exception:
+            self._iterator = None
+        try:
+            self._async_iterator = (
+                stream.__aiter__() if hasattr(stream, "__aiter__") else None
+            )
+        except Exception:
+            self._async_iterator = None
         self._span = span
         self._started = started
         self._finalize = finalize
@@ -336,8 +365,12 @@ class _AIStream:
         if self._done:
             return
         self._done = True
-        self._finalize(None, self._first, self._count, error)
-        self._span.finish()
+        try:
+            self._finalize(None, self._first, self._count, error)
+        except Exception:
+            pass
+        finally:
+            self._span.finish()
 
 
 def _finalize(
@@ -361,9 +394,12 @@ def _finalize(
     duration_ms = round((time.perf_counter() - started) * 1000.0, 3)
     cost = None
     if price_table is not None:
-        cost = price_table.estimate(
-            provider, model, usage.get("input_tokens"), usage.get("output_tokens")
-        )
+        try:
+            cost = price_table.estimate(
+                provider, model, usage.get("input_tokens"), usage.get("output_tokens")
+            )
+        except Exception:
+            cost = None
     event: dict[str, Any] = {
         "type": "ai",
         "provider": provider,
@@ -379,21 +415,32 @@ def _finalize(
         **usage,
     }
     if content_policy.enabled:
-        if "prompt" in content_policy.fields and request_content is not None:
-            event["prompt"] = _content(request_content, content_policy.max_chars)
-        if "completion" in content_policy.fields and response_content is not None:
-            event["completion"] = _content(response_content, content_policy.max_chars)
-    span.set_attribute("gen_ai.system", provider)
-    span.set_attribute("gen_ai.request.model", model)
-    span.set_attribute("gen_ai.operation.name", event["operation"])
-    span.set_attribute("gen_ai.usage.input_tokens", usage.get("input_tokens") or 0)
-    span.set_attribute("gen_ai.usage.output_tokens", usage.get("output_tokens") or 0)
-    if cost is not None:
-        span.set_attribute("strelton.ai.estimated_cost", cost)
-    if error is not None:
-        span.set_status("error", type(error).__name__)
+        try:
+            if "prompt" in content_policy.fields and request_content is not None:
+                event["prompt"] = _content(request_content, content_policy.max_chars)
+            if "completion" in content_policy.fields and response_content is not None:
+                event["completion"] = _content(
+                    response_content, content_policy.max_chars
+                )
+        except Exception:
+            pass
+    try:
+        span.set_attribute("gen_ai.system", provider)
+        span.set_attribute("gen_ai.request.model", model)
+        span.set_attribute("gen_ai.operation.name", event["operation"])
+        span.set_attribute("gen_ai.usage.input_tokens", usage.get("input_tokens") or 0)
+        span.set_attribute(
+            "gen_ai.usage.output_tokens", usage.get("output_tokens") or 0
+        )
+        if cost is not None:
+            span.set_attribute("strelton.ai.estimated_cost", cost)
+        if error is not None:
+            span.set_status("error", type(error).__name__)
+    except Exception:
+        pass
     if handler is not None:
-        handler(event)
+        with contextlib.suppress(Exception):
+            handler(event)
     return event
 
 

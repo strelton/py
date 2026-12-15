@@ -174,6 +174,29 @@ class AsyncClosingStreaming:
         return self.last
 
 
+class HostileResponse:
+    @property
+    def model(self):
+        raise RuntimeError("model unavailable")
+
+    @property
+    def usage(self):
+        raise RuntimeError("usage unavailable")
+
+    @property
+    def choices(self):
+        raise RuntimeError("choices unavailable")
+
+    @property
+    def content(self):
+        raise RuntimeError("content unavailable")
+
+
+class HostileCompletions:
+    def create(self, **kwargs):
+        return HostileResponse()
+
+
 class OptCompletions:
     def create(self, **kwargs):
         return Response("gpt-test", Usage(12, 5, 2), [Choice({"content": "hello"})])
@@ -288,6 +311,26 @@ def main() -> int:
         events[-1]["status"] == "error"
         and events[-1]["error_type"] == "RuntimeError"
         and spans[-1]["status"] == "error"
+    )
+
+    hostile_client = HostileCompletions()
+
+    def broken_handler(event):
+        raise RuntimeError("handler failed")
+
+    instrument_ai_client(
+        hostile_client,
+        "openai",
+        paths=("create",),
+        handler=broken_handler,
+        content_policy=ContentPolicy(enabled=True),
+    )
+    span_count = len(spans)
+    hostile_result = hostile_client.create(messages=["hello"])
+    checks["hostile_response"] = (
+        isinstance(hostile_result, HostileResponse)
+        and len(spans) == span_count + 1
+        and spans[-1]["attributes"]["gen_ai.request.model"] == "unknown"
     )
 
     closing_client = ClosingStreaming()

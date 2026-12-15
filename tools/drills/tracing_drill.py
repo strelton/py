@@ -120,6 +120,12 @@ def main() -> int:
     leading_context = continue_trace(
         {"traceparent": f",00-{incoming_trace}-{incoming_parent}-01"}
     )
+    sentry_context = continue_trace(
+        {
+            "sentry-trace": f"{'7' * 32}-{'8' * 16}-0",
+            "traceparent": f"00-{incoming_trace}-{incoming_parent}-01",
+        }
+    )
     context_ok = (
         context is not None
         and context.trace_id == incoming_trace
@@ -136,12 +142,19 @@ def main() -> int:
         and combined_context.parent_span_id == incoming_parent
         and leading_context is not None
         and leading_context.trace_id == incoming_trace
+        and sentry_context is not None
+        and sentry_context.trace_id == "7" * 32
+        and sentry_context.parent_span_id == "8" * 16
+        and sentry_context.sampled is False
     )
     with start_transaction("continued", trace_context=context) as continued:
         headers = propagation_headers(continued)
         continued_parent = continued.parent_span_id
     propagation_ok = (
         continued_parent == incoming_parent
+        and headers["sentry-trace"].startswith(
+            f"{incoming_trace}-{continued.span_id}-1"
+        )
         and headers["traceparent"].startswith(
             f"00-{incoming_trace}-{continued.span_id}-01"
         )
@@ -179,6 +192,10 @@ def main() -> int:
         {"baggage": "vendor=value,sentry-trace_id=existing"},
         signed_span,
     )
+    existing_sentry_trace = _inject_propagation(
+        {"sentry-trace": "existing-trace", "baggage": "vendor=value"},
+        signed_span,
+    )
     signed_span.finish()
     signed_ok = (
         signed["baggage"] == "vendor=value"
@@ -186,6 +203,7 @@ def main() -> int:
         and "b3" not in signed
         and existing_sentry_baggage["baggage"]
         == "vendor=value,sentry-trace_id=existing"
+        and existing_sentry_trace["sentry-trace"] == "existing-trace"
     )
 
     @trace("decorated")

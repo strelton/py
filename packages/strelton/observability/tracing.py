@@ -22,6 +22,9 @@ from strelton.core.safe_value import format_attribute
 _TRACEPARENT_RE = re.compile(
     r"^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$"
 )
+_SENTRY_TRACE_RE = re.compile(
+    r"^([0-9a-f]{32})-([0-9a-f]{16})(?:-([01]))?(?:-[0-9a-f]+)?$"
+)
 _B3_RE = re.compile(r"^([0-9a-f]{16}|[0-9a-f]{32})-([0-9a-f]{16})(?:-([0-9a-d]{1}))?$")
 _SIGNED_HEADERS_RE = re.compile(r"SignedHeaders=([^,\s]+)", re.IGNORECASE)
 _STATUSES = frozenset({"ok", "error", "cancelled", "unset"})
@@ -486,6 +489,22 @@ def _first_header_value(value: str) -> str:
 
 def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
     values = {str(key).lower(): _text(value) for key, value in headers.items()}
+    baggage = _parse_baggage(values.get("baggage", ""))
+    sentry_trace = _first_header_value(values.get("sentry-trace", ""))
+    if sentry_trace.startswith("00-") and sentry_trace.endswith("-00"):
+        sentry_trace = sentry_trace[3:-3]
+    if sentry_trace:
+        match = _SENTRY_TRACE_RE.match(sentry_trace)
+        if match is not None:
+            trace_id, parent_span_id, sampled = match.groups()
+            if _valid_trace(trace_id) and _valid_span(parent_span_id):
+                return TraceContext(
+                    trace_id,
+                    parent_span_id,
+                    sampled != "0",
+                    values.get("tracestate", ""),
+                    baggage,
+                )
     traceparent = _first_header_value(values.get("traceparent", ""))
     if traceparent:
         match = _TRACEPARENT_RE.match(traceparent)
@@ -501,7 +520,7 @@ def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
                     parent_span_id,
                     bool(int(flags, 16) & 1),
                     values.get("tracestate", ""),
-                    _parse_baggage(values.get("baggage", "")),
+                    baggage,
                 )
     b3 = _first_header_value(values.get("b3", ""))
     if b3:
@@ -514,7 +533,7 @@ def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
                     parent_span_id,
                     flag in {None, "1", "d"},
                     values.get("tracestate", ""),
-                    _parse_baggage(values.get("baggage", "")),
+                    baggage,
                 )
     trace_id = _first_header_value(values.get("x-b3-traceid", ""))
     parent_span_id = _first_header_value(values.get("x-b3-spanid", ""))
@@ -527,18 +546,20 @@ def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
             parent_span_id,
             sampled_header in {"1", "true", "d"},
             values.get("tracestate", ""),
-            _parse_baggage(values.get("baggage", "")),
+            baggage,
         )
     return None
 
 
 def propagation_headers(span: Span) -> dict[str, str]:
+    sampled = "1" if span.sampled else "0"
     headers = {
+        "sentry-trace": f"{span.trace_id}-{span.span_id}-{sampled}",
         "traceparent": (
             f"00-{span.trace_id}-{span.span_id}-"
             f"{'01' if span.sampled else '00'}"
         ),
-        "b3": f"{span.trace_id}-{span.span_id}-{'1' if span.sampled else '0'}",
+        "b3": f"{span.trace_id}-{span.span_id}-{sampled}",
         "x-b3-traceid": span.trace_id,
         "x-b3-spanid": span.span_id,
         "x-b3-sampled": "1" if span.sampled else "0",
@@ -588,9 +609,11 @@ def _inject_propagation(headers: Any, span: Span) -> dict[str, Any]:
     }
     existing = ""
     for key, value in merged.items():
-        if str(key).lower() == "baggage":
+        name = str(key).lower()
+        if name == "sentry-trace" and str(value):
+            propagation.pop("sentry-trace", None)
+        elif name == "baggage":
             existing = str(value)
-            break
     if existing:
         items = [item.strip() for item in existing.split(",") if item.strip()]
         if "baggage" in signed or any(

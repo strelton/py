@@ -2,7 +2,7 @@ import asyncio
 import io
 import json
 
-from strelton.integrations.web import _status_code
+from strelton.integrations.web import _status_code, _wsgi_trace_headers
 from strelton.web import asgi_middleware, wsgi_middleware
 
 events = []
@@ -180,6 +180,10 @@ def main() -> int:
         "isolated": result == [b"ok"] and isolated == [b"ok"],
         "int_status": int_status_events[-1]["status"] == 202
         and _status_code(None) == 0,
+        "wsgi_sentry_trace": _wsgi_trace_headers(
+            {"HTTP_SENTRY_TRACE": "trace-value"}
+        ).get("sentry-trace")
+        == "trace-value",
         "json": isinstance(json.dumps(events), str),
     }
     print(json.dumps(checks, sort_keys=True))

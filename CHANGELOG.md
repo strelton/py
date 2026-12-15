@@ -92,9 +92,14 @@ Entries are newest first and describe work landed in this repository.
   paths and line numbers that are missing or invalid.
 - Attached stacktraces now use the same in-app and absolute-path rules as
   exception frames instead of marking every frame as application code.
+- Missing attachment paths degrade to an empty payload instead of raising.
 - Source context handles frames without a usable line number.
 - Celery task publishing propagates the active trace context while preserving
   user-provided headers and third-party baggage members.
+- Incoming `sentry-trace` headers are honored ahead of generic W3C trace
+  headers, WSGI middleware forwards `HTTP_SENTRY_TRACE`, outgoing propagation
+  emits `sentry-trace`, and a caller-supplied `sentry-trace` value is not
+  overwritten.
 
 ### Removed
 

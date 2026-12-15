@@ -263,6 +263,7 @@ def _asgi_span_attributes(scope: dict[str, Any], path: str) -> dict[str, Any]:
 
 def _wsgi_trace_headers(environ: dict[str, Any]) -> dict[str, str]:
     return {
+        "sentry-trace": environ.get("HTTP_SENTRY_TRACE", ""),
         "traceparent": environ.get("HTTP_TRACEPARENT", ""),
         "tracestate": environ.get("HTTP_TRACESTATE", ""),
         "baggage": environ.get("HTTP_BAGGAGE", ""),

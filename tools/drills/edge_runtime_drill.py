@@ -373,10 +373,10 @@ print(json.dumps({{"events": len(seen), "ready": greenlet.ready()}}))
         return code == 0 and data.get("events") == 1 and data.get("ready") is True
 
 
-def _pypy() -> bool:
+def _pypy() -> bool | None:
     pypy = shutil.which("pypy3")
     if pypy is None:
-        return False
+        return None
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         (root / "main.py").write_text(

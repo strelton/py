@@ -262,8 +262,25 @@ def _slow_ingest() -> bool:
 
 
 def _subprocess(name: str) -> bool:
+    script = str(DRILLS / f"{name}_drill.py")
+    deps = {
+        "relay": ("django", "flask", "fastapi", "starlette", "httpx"),
+    }.get(name, ())
+    if deps:
+        argv = [
+            "uv",
+            "run",
+            "--no-project",
+            "--python",
+            "3.13",
+            *(f"--with={dependency}" for dependency in deps),
+            "python",
+            script,
+        ]
+    else:
+        argv = [sys.executable, script]
     result = subprocess.run(
-        [sys.executable, str(DRILLS / f"{name}_drill.py")],
+        argv,
         capture_output=True,
         text=True,
         env=os.environ.copy(),

@@ -220,11 +220,19 @@ def filters() -> DrillResult:
 def frameworks() -> DrillResult:
     return _json_drill("frameworks", "frameworks_drill.py")
 def relay() -> DrillResult:
-    return _json_drill("relay", "relay_drill.py", system=True)
+    return _json_drill(
+        "relay",
+        "relay_drill.py",
+        deps=("django", "flask", "fastapi", "starlette", "httpx"),
+    )
 
 
 def wizard_real() -> DrillResult:
-    return _json_drill("wizard-real", "wizard_real_drill.py", system=True)
+    return _json_drill(
+        "wizard-real",
+        "wizard_real_drill.py",
+        deps=("django", "flask", "fastapi", "starlette", "httpx", "celery"),
+    )
 
 
 def wizard() -> DrillResult:

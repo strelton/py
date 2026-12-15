@@ -653,7 +653,10 @@ def add_attachment(
         data = data()
     if path is not None:
         source = Path(path)
-        data = source.read_bytes()
+        try:
+            data = source.read_bytes()
+        except OSError:
+            data = b""
         filename = filename or source.name
     if not isinstance(data, (bytes, bytearray)):
         raise TypeError("attachment data must be bytes or a path")

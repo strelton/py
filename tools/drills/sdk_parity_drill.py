@@ -88,6 +88,9 @@ def main() -> int:
         strelton.add_attachment(b"hello", filename="notes.txt", content_type="text/plain")
         strelton.capture_event({"type": "message", "message": "second"}, {"hint": True})
         attachment_event = events[-1]
+        strelton.add_attachment(path="/nonexistent/strelton-missing.txt")
+        strelton.capture_message("missing attachment")
+        missing_attachment_event = events[-1]
         exception_id = strelton.capture_exception((ValueError, ValueError("boom"), None))
         exception_event = events[-1]
         exception_last_id = strelton.last_event_id()
@@ -193,6 +196,10 @@ def main() -> int:
             == "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
             "attachment_data": attachment_event.get("attachments", [{}])[0].get("data")
             == "aGVsbG8=",
+            "attachment_missing": any(
+                item.get("name") == "strelton-missing.txt" and item.get("size") == 0
+                for item in missing_attachment_event.get("attachments", [])
+            ),
             "exception": exception_event.get("event_type") == "exception"
             and exception_event.get("type") == "ValueError",
             "metric_count": isinstance(metric_count, str),

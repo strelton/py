@@ -87,7 +87,8 @@ Entries are newest first and describe work landed in this repository.
 - Async gRPC client and server interceptors keep isolation scopes and spans
   active across awaits, including streaming handlers.
 - AI streaming instrumentation keeps async spans open until the stream is
-  consumed, and records iteration failures instead of leaking an open span.
+  consumed, records iteration failures instead of leaking an open span, and
+  finishes the span when a stream is closed early.
 - Database spans include `db.system.name`, `db.operation.name`, `db.namespace`
   and `db.query.text` alongside the legacy attribute names.
 - Stack frame snapshots tolerate filenames that cannot be resolved to absolute

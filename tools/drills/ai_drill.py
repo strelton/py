@@ -123,6 +123,57 @@ class AsyncFailingStreaming:
         return AsyncFailingStream()
 
 
+class ClosingStream:
+    def __init__(self):
+        self.items = iter([{"delta": "a"}, {"delta": "b"}])
+        self.closed = False
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self.items)
+
+    def close(self):
+        self.closed = True
+
+
+class ClosingStreaming:
+    def __init__(self):
+        self.last = None
+
+    def create(self, **kwargs):
+        self.last = ClosingStream()
+        return self.last
+
+
+class AsyncClosingStream:
+    def __init__(self):
+        self.items = iter([{"delta": "a"}, {"delta": "b"}])
+        self.closed = False
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        try:
+            return next(self.items)
+        except StopIteration:
+            raise StopAsyncIteration from None
+
+    async def aclose(self):
+        self.closed = True
+
+
+class AsyncClosingStreaming:
+    def __init__(self):
+        self.last = None
+
+    async def create(self, **kwargs):
+        self.last = AsyncClosingStream()
+        return self.last
+
+
 class OptCompletions:
     def create(self, **kwargs):
         return Response("gpt-test", Usage(12, 5, 2), [Choice({"content": "hello"})])
@@ -237,6 +288,36 @@ def main() -> int:
         events[-1]["status"] == "error"
         and events[-1]["error_type"] == "RuntimeError"
         and spans[-1]["status"] == "error"
+    )
+
+    closing_client = ClosingStreaming()
+    instrument_ai_client(
+        closing_client, "openai", paths=("create",), handler=events.append
+    )
+    closing_stream = closing_client.create(model="gpt-stream")
+    next(closing_stream)
+    closing_stream.close()
+    checks["stream_close"] = (
+        closing_client.last.closed
+        and events[-1]["chunks"] == 1
+        and spans[-1]["op"] == "ai"
+    )
+
+    async def consume_async_close() -> AsyncClosingStreaming:
+        async_client = AsyncClosingStreaming()
+        instrument_ai_client(
+            async_client, "openai", paths=("create",), handler=events.append
+        )
+        stream = await async_client.create(model="gpt-stream")
+        await stream.__anext__()
+        await stream.aclose()
+        return async_client
+
+    async_client = asyncio.run(consume_async_close())
+    checks["async_stream_close"] = (
+        async_client.last.closed
+        and events[-1]["chunks"] == 1
+        and spans[-1]["op"] == "ai"
     )
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1

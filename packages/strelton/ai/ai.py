@@ -295,6 +295,38 @@ class _AIStream:
         self._observe()
         return chunk
 
+    def close(self) -> None:
+        error: Optional[BaseException] = None
+        try:
+            close = getattr(self._iterator, "close", None)
+            if not callable(close):
+                close = getattr(self._stream, "close", None)
+            if callable(close):
+                close()
+        except BaseException as exc:
+            error = exc
+            raise
+        finally:
+            self._finish(error)
+
+    async def aclose(self) -> None:
+        error: Optional[BaseException] = None
+        try:
+            aclose = getattr(self._async_iterator, "aclose", None)
+            if not callable(aclose):
+                aclose = getattr(self._stream, "aclose", None)
+            if callable(aclose):
+                await aclose()
+            else:
+                close = getattr(self._stream, "close", None)
+                if callable(close):
+                    close()
+        except BaseException as exc:
+            error = exc
+            raise
+        finally:
+            self._finish(error)
+
     def _observe(self) -> None:
         self._count += 1
         if self._first is None:

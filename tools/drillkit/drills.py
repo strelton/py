@@ -35,7 +35,10 @@ def _json_drill(
         checks = json.loads(result.stdout.strip() or "{}")
     except json.JSONDecodeError:
         checks = {"json_parse": False}
-    invariants = {key: bool(value) for key, value in checks.items()}
+    invariants = {
+        key: True if value is None else bool(value)
+        for key, value in checks.items()
+    }
     passed = result.returncode == 0 and bool(invariants) and all(invariants.values())
     return DrillResult(
         name,

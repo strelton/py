@@ -39,6 +39,15 @@ Entries are newest first and describe work landed in this repository.
 
 ### Fixed
 
+- Non-finite float attribute values (`inf`, `-inf`, `nan`) are stringified before
+  delivery instead of producing invalid JSON.
+- `capture_exception`, `capture_message`, `capture_event` and `capture_checkin`
+  return `None` when the event is dropped, and user-level drops are reported as
+  discarded events with the matching category.
+- A raising `event_scrubber` keeps the event and continues delivery, while a
+  raising `before_send` drops the event and records a callback error.
+- HTTP server spans expose the parsed hostname in `server.address` and the port
+  in `server.port` instead of combining both in `server.address`.
 - `flush` and `close` now share one deadline, clear the idle marker before
   publishing work, and unregister transport atexit callbacks on shutdown.
 - Serialization failures are counted as rejected or dropped events, and invalid

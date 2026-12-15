@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import format_attribute, sanitize
 
 _OVERFLOW = "__overflow__"
 _MAX_EXEMPLARS = 10
@@ -397,7 +397,7 @@ def _tags(
     active = guard or _DEFAULT_GUARD
     cleaned = active.apply(name, tags)
     return {
-        _metric_tag_key(key): sanitize(value)
+        _metric_tag_key(key): format_attribute(value)
         for key, value in cleaned.items()
     }
 

@@ -5,6 +5,7 @@ import contextlib
 import functools
 import inspect
 import time
+import urllib.parse
 import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any, Optional
@@ -182,6 +183,20 @@ def _wsgi_path(environ: dict[str, Any]) -> str:
     return f"{script}{path_info}" or "/"
 
 
+def _host_parts(value: Any) -> tuple[str, Optional[int]]:
+    text = str(value or "").strip()
+    if not text:
+        return "", None
+    candidate = text if "://" in text else f"//{text}"
+    try:
+        parsed = urllib.parse.urlsplit(candidate)
+        hostname = parsed.hostname or ""
+        port = parsed.port
+    except ValueError:
+        return text, None
+    return hostname, port
+
+
 def _wsgi_span_attributes(environ: dict[str, Any]) -> dict[str, Any]:
     method = str(environ.get("REQUEST_METHOD", "")).upper()
     path = _wsgi_path(environ)
@@ -198,13 +213,16 @@ def _wsgi_span_attributes(environ: dict[str, Any]) -> dict[str, Any]:
         "url.path": path,
         "network.protocol.name": scheme,
     }
-    if host:
-        attributes["server.address"] = host
+    hostname, host_port = _host_parts(host)
+    if hostname:
+        attributes["server.address"] = hostname
         attributes["url.full"] = f"{scheme}://{host}{path}"
+        if host_port is not None:
+            attributes["server.port"] = host_port
     port = environ.get("SERVER_PORT")
     if port:
         with contextlib.suppress(TypeError, ValueError):
-            attributes["server.port"] = int(port)
+            attributes.setdefault("server.port", int(port))
     client = environ.get("REMOTE_ADDR")
     if client:
         attributes["client.address"] = str(client)
@@ -227,12 +245,11 @@ def _asgi_span_attributes(scope: dict[str, Any], path: str) -> dict[str, Any]:
         "network.protocol.name": scheme,
     }
     if host:
-        attributes["server.address"] = host
+        hostname, host_port = _host_parts(host)
+        attributes["server.address"] = hostname or host
         attributes["url.full"] = f"{scheme}://{host}{path}"
-        if ":" in host:
-            _, _, port = host.rpartition(":")
-            if port.isdigit():
-                attributes["server.port"] = int(port)
+        if host_port is not None:
+            attributes["server.port"] = host_port
     client = scope.get("client")
     if client:
         attributes["client.address"] = str(client[0])

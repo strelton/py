@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 from strelton.core.breadcrumbs import record_http
 from strelton.core.import_hook import register_import_callback
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import format_attribute
 
 _TRACEPARENT_RE = re.compile(
     r"^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$"
@@ -129,7 +129,7 @@ class Span:
         if len(self.attributes) >= _MAX_ATTRIBUTES:
             self.truncated = True
             return
-        self.attributes[str(key)] = sanitize(value)
+        self.attributes[str(key)] = format_attribute(value)
 
     def set_attributes(self, attributes: Mapping[str, Any]) -> None:
         for key, value in attributes.items():
@@ -175,7 +175,7 @@ class Span:
         link: dict[str, Any] = {"trace_id": trace_id, "span_id": span_id}
         if attributes:
             link["attributes"] = {
-                str(key): sanitize(value)
+                str(key): format_attribute(value)
                 for key, value in list(attributes.items())[:_MAX_LINK_ATTRIBUTES]
             }
         self.links.append(link)

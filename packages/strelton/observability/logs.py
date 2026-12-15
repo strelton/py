@@ -7,7 +7,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Any, Optional, cast
 
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import format_attribute
 from strelton.core.stack import capture_exception as exception_snapshot
 from strelton.core.stack import normalize_message
 
@@ -307,7 +307,7 @@ def _attributes(
             continue
         if value is None:
             continue
-        cleaned = sanitize(value)
+        cleaned = format_attribute(value)
         result[str(key)[:100]] = cleaned
         if len(result) >= policy.max_attributes:
             break

@@ -261,6 +261,15 @@ class Transport:
             self._spooled += 1
         return True
 
+    def record_drop(
+        self,
+        reason: str,
+        event: Optional[dict[str, Any]] = None,
+        count: int = 1,
+    ) -> None:
+        category = _event_category(event) if event is not None else "default"
+        self._record_drop(reason, count, category)
+
     def _record_drop(
         self, reason: str, count: int = 1, category: str = "default"
     ) -> None:

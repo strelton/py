@@ -1,6 +1,7 @@
 import datetime
 import decimal
 import enum
+import math
 import time
 import uuid
 from collections.abc import Callable
@@ -62,6 +63,12 @@ def sanitize(value: Any, policy: Optional[SafeValuePolicy] = None) -> Any:
         return _sanitize(value, active, budget, 0)
     except Exception:
         return {"__type__": "unavailable"}
+
+
+def format_attribute(value: Any) -> Any:
+    if type(value) is float and (math.isnan(value) or math.isinf(value)):
+        return str(value)
+    return sanitize(value)
 
 
 def _sanitize(value: Any, policy: SafeValuePolicy, budget: _Budget, depth: int) -> Any:
@@ -317,4 +324,10 @@ def _is_subclass(tp: type, base: Any) -> bool:
         return False
 
 
-__all__ = ["DEFAULT_POLICY", "SafeValuePolicy", "register_representer", "sanitize"]
+__all__ = [
+    "DEFAULT_POLICY",
+    "SafeValuePolicy",
+    "format_attribute",
+    "register_representer",
+    "sanitize",
+]

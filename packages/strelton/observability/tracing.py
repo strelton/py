@@ -23,6 +23,7 @@ _TRACEPARENT_RE = re.compile(
     r"^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$"
 )
 _B3_RE = re.compile(r"^([0-9a-f]{16}|[0-9a-f]{32})-([0-9a-f]{16})(?:-([0-9a-d]{1}))?$")
+_SIGNED_HEADERS_RE = re.compile(r"SignedHeaders=([^,\s]+)", re.IGNORECASE)
 _STATUSES = frozenset({"ok", "error", "cancelled", "unset"})
 _MAX_ATTRIBUTES = 64
 _MAX_LINKS = 32
@@ -557,26 +558,52 @@ def _serialize_baggage(baggage: Mapping[str, Any]) -> str:
     )
 
 
+def _signed_headers(headers: Mapping[str, Any]) -> frozenset[str]:
+    authorization = ""
+    for key, value in headers.items():
+        if str(key).lower() == "authorization":
+            authorization = str(value)
+            break
+    if not authorization.upper().startswith("AWS4-HMAC-SHA256"):
+        return frozenset()
+    match = _SIGNED_HEADERS_RE.search(authorization)
+    if match is None:
+        return frozenset()
+    return frozenset(
+        part.strip().lower() for part in match.group(1).split(";") if part.strip()
+    )
+
+
+def _baggage_key(item: str) -> str:
+    return urllib.parse.unquote(item.partition("=")[0].strip()).lower()
+
+
 def _inject_propagation(headers: Any, span: Span) -> dict[str, Any]:
     merged = dict(headers or {})
-    propagation = propagation_headers(span)
+    signed = _signed_headers(merged)
+    propagation = {
+        name: value
+        for name, value in propagation_headers(span).items()
+        if name.lower() not in signed
+    }
     existing = ""
     for key, value in merged.items():
         if str(key).lower() == "baggage":
             existing = str(value)
             break
-    if existing and span.baggage:
-        incoming_keys = {str(key).lower() for key in span.baggage}
-        kept = []
-        for item in existing.split(","):
-            item = item.strip()
-            if not item:
-                continue
-            key = urllib.parse.unquote(item.partition("=")[0].strip()).lower()
-            if key not in incoming_keys:
-                kept.append(item)
-        kept.append(propagation["baggage"])
-        propagation["baggage"] = ",".join(kept)
+    if existing:
+        items = [item.strip() for item in existing.split(",") if item.strip()]
+        if "baggage" in signed or any(
+            _baggage_key(item).startswith("sentry-") for item in items
+        ):
+            propagation.pop("baggage", None)
+        elif span.baggage:
+            incoming_keys = {str(key).lower() for key in span.baggage}
+            kept = [
+                item for item in items if _baggage_key(item) not in incoming_keys
+            ]
+            kept.append(propagation["baggage"])
+            propagation["baggage"] = ",".join(kept)
     merged.update(propagation)
     return merged
 

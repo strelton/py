@@ -77,6 +77,8 @@ Entries are newest first and describe work landed in this repository.
   and `span_id` values in their exemplars.
 - Release detection prefers `HEROKU_BUILD_COMMIT` over the deprecated
   `HEROKU_SLUG_COMMIT`.
+- Outgoing HTTP propagation leaves AWS SigV4-signed headers and existing
+  Sentry `baggage` members untouched.
 - URL sanitization keeps IPv6 literals bracketed and tolerates invalid ports
   without raising from the instrumentation layer.
 - WSGI middleware accepts integer status codes from frameworks such as Falcon.

@@ -16,6 +16,7 @@ from strelton.config import Config
 from strelton.core.breadcrumbs import clear_breadcrumbs, get_breadcrumbs
 from strelton.observability.tracing import (
     _finish_http_span,
+    _inject_propagation,
     _safe_url,
     _start_http_span,
 )
@@ -160,6 +161,31 @@ def main() -> int:
             }
         ).baggage
         == continued.baggage
+    )
+    signed_span = start_span("signed-headers", op="test", bind=False)
+    signed_span.baggage["sentry-trace_id"] = "b" * 32
+    signed = _inject_propagation(
+        {
+            "Authorization": (
+                "AWS4-HMAC-SHA256 Credential=test/20260101/eu-west-1/sqs/aws4_request, "
+                "SignedHeaders=baggage;traceparent;b3, Signature=abc"
+            ),
+            "baggage": "vendor=value",
+            "traceparent": "existing-trace",
+        },
+        signed_span,
+    )
+    existing_sentry_baggage = _inject_propagation(
+        {"baggage": "vendor=value,sentry-trace_id=existing"},
+        signed_span,
+    )
+    signed_span.finish()
+    signed_ok = (
+        signed["baggage"] == "vendor=value"
+        and signed["traceparent"] == "existing-trace"
+        and "b3" not in signed
+        and existing_sentry_baggage["baggage"]
+        == "vendor=value,sentry-trace_id=existing"
     )
 
     @trace("decorated")
@@ -447,6 +473,7 @@ def main() -> int:
         "core": core_ok,
         "context": context_ok,
         "propagation": propagation_ok,
+        "signed_headers": signed_ok,
         "decorators": decorated_ok,
         "wsgi": wsgi_ok,
         "asgi": asgi_ok,

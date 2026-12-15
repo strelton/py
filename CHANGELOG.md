@@ -68,6 +68,14 @@ Entries are newest first and describe work landed in this repository.
   `KeyboardInterrupt`, `GeneratorExit` or clean `SystemExit` as request errors.
 - Metric names, units and tag keys are normalized to the Sentry wire format
   before delivery instead of being truncated as-is.
+- Traced HTTP client calls record one HTTP breadcrumb instead of two.
+- URL sanitization keeps IPv6 literals bracketed and tolerates invalid ports
+  without raising from the instrumentation layer.
+- WSGI middleware accepts integer status codes from frameworks such as Falcon.
+- Combined `traceparent` and B3 headers use the first non-empty value, and
+  duplicate ASGI or gRPC metadata entries keep the first occurrence.
+- Database spans include `db.system.name`, `db.operation.name`, `db.namespace`
+  and `db.query.text` alongside the legacy attribute names.
 
 ### Removed
 

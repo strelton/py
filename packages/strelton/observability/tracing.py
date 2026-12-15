@@ -473,9 +473,19 @@ def trace(
     return decorate
 
 
+def _first_header_value(value: str) -> str:
+    if "," not in value:
+        return value.strip()
+    for part in value.split(","):
+        part = part.strip()
+        if part:
+            return part
+    return ""
+
+
 def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
     values = {str(key).lower(): _text(value) for key, value in headers.items()}
-    traceparent = values.get("traceparent", "").strip()
+    traceparent = _first_header_value(values.get("traceparent", ""))
     if traceparent:
         match = _TRACEPARENT_RE.match(traceparent)
         if match is not None:
@@ -492,7 +502,7 @@ def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
                     values.get("tracestate", ""),
                     _parse_baggage(values.get("baggage", "")),
                 )
-    b3 = values.get("b3", "").strip()
+    b3 = _first_header_value(values.get("b3", ""))
     if b3:
         match = _B3_RE.match(b3)
         if match is not None:
@@ -505,10 +515,12 @@ def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
                     values.get("tracestate", ""),
                     _parse_baggage(values.get("baggage", "")),
                 )
-    trace_id = values.get("x-b3-traceid", "").strip()
-    parent_span_id = values.get("x-b3-spanid", "").strip()
+    trace_id = _first_header_value(values.get("x-b3-traceid", ""))
+    parent_span_id = _first_header_value(values.get("x-b3-spanid", ""))
     if _valid_trace(trace_id) and _valid_span(parent_span_id):
-        sampled_header = values.get("x-b3-sampled", "1").strip().lower()
+        sampled_header = _first_header_value(
+            values.get("x-b3-sampled", "1")
+        ).lower()
         return TraceContext(
             _normalize_trace(trace_id),
             parent_span_id,
@@ -704,9 +716,15 @@ def _safe_url(url: str) -> str:
         parsed = urllib.parse.urlsplit(url)
     except ValueError:
         return "/"
+    try:
+        port = parsed.port
+    except ValueError:
+        port = None
     host = parsed.hostname or ""
-    if parsed.port:
-        host = f"{host}:{parsed.port}"
+    if ":" in host:
+        host = f"[{host}]"
+    if port is not None:
+        host = f"{host}:{port}"
     path = parsed.path or "/"
     if parsed.scheme and host:
         return f"{parsed.scheme}://{host}{path}"
@@ -793,7 +811,7 @@ def _finish_http_span(
         elif response is not None:
             _mark_status(span, response)
         span.finish()
-    if response is not None:
+    elif response is not None:
         record_http(method.upper(), url, _status(response))
 
 

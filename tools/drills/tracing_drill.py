@@ -7,10 +7,17 @@ import json
 import threading
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 from typing import Any
 
 import strelton
 from strelton.config import Config
+from strelton.core.breadcrumbs import clear_breadcrumbs, get_breadcrumbs
+from strelton.observability.tracing import (
+    _finish_http_span,
+    _safe_url,
+    _start_http_span,
+)
 from strelton.tracing import (
     configure_tracing,
     continue_trace,
@@ -89,6 +96,17 @@ def main() -> int:
         }
     )
     invalid_context = continue_trace({"traceparent": "00-xyz"})
+    combined_context = continue_trace(
+        {
+            "traceparent": (
+                f"00-{incoming_trace}-{incoming_parent}-01,"
+                f"00-{'0' * 32}-{'0' * 16}-00"
+            )
+        }
+    )
+    leading_context = continue_trace(
+        {"traceparent": f",00-{incoming_trace}-{incoming_parent}-01"}
+    )
     context_ok = (
         context is not None
         and context.trace_id == incoming_trace
@@ -100,6 +118,11 @@ def main() -> int:
         and x_b3_context is not None
         and x_b3_context.sampled is False
         and invalid_context is None
+        and combined_context is not None
+        and combined_context.trace_id == incoming_trace
+        and combined_context.parent_span_id == incoming_parent
+        and leading_context is not None
+        and leading_context.trace_id == incoming_trace
     )
     with start_transaction("continued", trace_context=context) as continued:
         headers = propagation_headers(continued)
@@ -285,6 +308,25 @@ def main() -> int:
             and server.seen[-3]["traceparent"].startswith("00-")
             and bool(server.seen[-2]["b3"])
         )
+        clear_breadcrumbs()
+        crumb_span = _start_http_span("GET", "http://example.test/crumb")
+        _finish_http_span(
+            crumb_span,
+            "GET",
+            "http://example.test/crumb",
+            response=SimpleNamespace(status_code=200),
+        )
+        http_crumbs = [
+            crumb for crumb in get_breadcrumbs() if crumb.get("category") == "http"
+        ]
+        breadcrumb_ok = len(http_crumbs) == 1
+        clear_breadcrumbs()
+        safe_url_ok = (
+            _safe_url("http://[::1]:8080/path?token=secret")
+            == "http://[::1]:8080/path"
+            and _safe_url("http://example.test:bad/path?token=secret")
+            == "http://example.test/path"
+        )
         optional_ok = True
         available = all(
             importlib.util.find_spec(name) is not None
@@ -376,6 +418,8 @@ def main() -> int:
         "asgi": asgi_ok,
         "error": error_ok,
         "http": http_ok,
+        "breadcrumb": breadcrumb_ok,
+        "safe_url": safe_url_ok,
         "optional": optional_ok,
         "patched": "http.client" in patched,
         "config": config_ok,

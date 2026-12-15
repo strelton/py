@@ -2,6 +2,7 @@ import asyncio
 import io
 import json
 
+from strelton.integrations.web import _status_code
 from strelton.web import asgi_middleware, wsgi_middleware
 
 events = []
@@ -142,6 +143,20 @@ def main() -> int:
         },
         start_response,
     )
+
+    def wsgi_int_status(environ, start_response):
+        start_response(202, [])
+        return [b"ok"]
+
+    int_status_events = []
+    wsgi_middleware(wsgi_int_status, handler=int_status_events.append)(
+        {
+            "REQUEST_METHOD": "GET",
+            "PATH_INFO": "/accepted",
+            "wsgi.input": io.BytesIO(b""),
+        },
+        start_response,
+    )
     checks = {
         "wsgi_status": wsgi_event["status"] == 201
         and statuses[0] == "201 Created",
@@ -163,6 +178,8 @@ def main() -> int:
         and asgi_fail_event.get("exception", {}).get("type") == "ValueError",
         "lifespan": lifespan_captured,
         "isolated": result == [b"ok"] and isolated == [b"ok"],
+        "int_status": int_status_events[-1]["status"] == 202
+        and _status_code(None) == 0,
         "json": isinstance(json.dumps(events), str),
     }
     print(json.dumps(checks, sort_keys=True))

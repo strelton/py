@@ -20,7 +20,7 @@ def _metadata_dict(metadata: Any) -> dict[str, str]:
         return {str(key).lower(): str(value) for key, value in metadata.items()}
     for item in metadata or ():
         if isinstance(item, (tuple, list)) and len(item) == 2:
-            result[str(item[0]).lower()] = str(item[1])
+            result.setdefault(str(item[0]).lower(), str(item[1]))
     return result
 
 

@@ -47,12 +47,16 @@ class DBSpan:
         name = f"{self.operation} {self.target}".strip()
         values: dict[str, Any] = {
             "db.system": self.system,
+            "db.system.name": self.system,
             "db.operation": self.operation,
+            "db.operation.name": self.operation,
         }
         if self.target:
             values["db.target"] = str(self.target)
+            values["db.namespace"] = str(self.target)
         if self.statement:
             values["db.statement"] = self.statement
+            values["db.query.text"] = self.statement
             values["db.statement.fingerprint"] = statement_fingerprint(
                 self.statement
             )

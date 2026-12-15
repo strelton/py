@@ -15,10 +15,12 @@ from strelton.core.stack import capture_exception
 from strelton.observability.tracing import continue_trace, start_transaction, tracing_enabled
 
 
-def _status_code(status: str) -> int:
+def _status_code(status: Any) -> int:
+    if isinstance(status, int) and not isinstance(status, bool):
+        return status
     try:
-        return int(status.split(" ", 1)[0])
-    except (ValueError, IndexError):
+        return int(str(status).split(" ", 1)[0])
+    except (TypeError, ValueError, IndexError):
         return 0
 
 
@@ -284,7 +286,7 @@ def _asgi_trace_headers(scope: dict[str, Any]) -> dict[str, str]:
             if isinstance(value, bytes)
             else str(value)
         )
-        headers[name] = text
+        headers.setdefault(name, text)
     return headers
 
 
@@ -315,7 +317,7 @@ class WSGIMiddleware:
         status_holder = {"status": 0}
 
         def capture_start_response(
-            status: str,
+            status: Any,
             headers: list[tuple[str, str]],
             exc_info: Any = None,
         ) -> Any:

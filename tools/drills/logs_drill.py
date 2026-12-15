@@ -6,6 +6,7 @@ from ingest.simulator import IngestServer
 
 import strelton
 from strelton.logs import (
+    LogPolicy,
     LogSampler,
     StreltonLogHandler,
     capture_log,
@@ -99,6 +100,22 @@ def main() -> int:
         checks["custom_level"] = custom.get("level") == "warning"
         logger.removeHandler(handler)
         handler.close()
+
+        extra_logger = logging.getLogger("app.drill.logs.extra")
+        extra_logger.handlers = []
+        extra_logger.propagate = False
+        extra_logger.setLevel(logging.INFO)
+        extra_handler = install_log_handler(
+            extra_logger, policy=LogPolicy(allowed_attributes=None)
+        )
+        extra_logger.info("extra 11", extra={"order_id": "o-11"})
+        strelton.flush(2.0)
+        extra = _last(server)
+        checks["handler_extra"] = (
+            extra.get("attributes", {}).get("order_id") == "o-11"
+        )
+        extra_logger.removeHandler(extra_handler)
+        extra_handler.close()
 
         structlog_processor(
             SimpleNamespace(name="struct"),

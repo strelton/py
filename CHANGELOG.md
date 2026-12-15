@@ -59,8 +59,9 @@ Entries are newest first and describe work landed in this repository.
   of order.
 - WSGI request paths include `SCRIPT_NAME`, and HTTP spans expose
   `http.response.status_code` alongside the legacy `http.status_code` key.
-- Log handlers fall back to the numeric level when an application overrides a
-  level name, instead of silently treating the record as informational.
+- Log handlers forward custom `extra` fields as log attributes when the policy
+  allows them, and fall back to the numeric level when an application overrides
+  a level name instead of silently treating the record as informational.
 - A `before_send` hook that returns a non-mapping now drops the event instead of
   sending the original event.
 - Span and scope teardown tolerate `LookupError` while resetting context tokens.

@@ -33,6 +33,9 @@ _DEFAULT_ATTRIBUTES = frozenset(
     }
 )
 _ACTIVE = threading.local()
+_STANDARD_RECORD_FIELDS = frozenset(
+    logging.LogRecord("", 0, "", 0, "", (), None).__dict__
+) | {"asctime", "message"}
 
 
 @dataclass
@@ -230,6 +233,10 @@ class StreltonLogHandler(logging.Handler):
                 for key in _DEFAULT_ATTRIBUTES
                 if key != "logger" and hasattr(record, key)
             }
+            for key, value in record.__dict__.items():
+                if key in _STANDARD_RECORD_FIELDS or key.startswith("_"):
+                    continue
+                attributes.setdefault(key, value)
             capture_log(
                 safe_log_message(record),
                 _record_level(record),

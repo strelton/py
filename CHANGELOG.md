@@ -88,6 +88,13 @@ Entries are newest first and describe work landed in this repository.
   active across awaits, including streaming handlers.
 - Database spans include `db.system.name`, `db.operation.name`, `db.namespace`
   and `db.query.text` alongside the legacy attribute names.
+- Stack frame snapshots tolerate filenames that cannot be resolved to absolute
+  paths and line numbers that are missing or invalid.
+- Attached stacktraces now use the same in-app and absolute-path rules as
+  exception frames instead of marking every frame as application code.
+- Source context handles frames without a usable line number.
+- Celery task publishing propagates the active trace context while preserving
+  user-provided headers and third-party baggage members.
 
 ### Removed
 

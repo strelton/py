@@ -1,6 +1,8 @@
 import json
 import os
+from types import SimpleNamespace
 
+from strelton.core import stack as stack_module
 from strelton.runtime.timers import parse_cron
 from strelton.stack import capture_exception
 
@@ -73,6 +75,19 @@ def main() -> int:
     external_frames = external_snapshot.get("frames", [])
     sdk_frames = sdk_snapshot.get("frames", [])
     functions = {frame.get("function") for frame in frames}
+    original_abspath = stack_module.os.path.abspath
+    try:
+        stack_module.os.path.abspath = lambda path: (_ for _ in ()).throw(
+            OSError("unresolvable")
+        )
+        fake_frame = SimpleNamespace(
+            f_code=SimpleNamespace(co_filename="broken.py", co_name="broken"),
+            f_globals={},
+            f_locals={},
+        )
+        guarded = stack_module._frame_info(fake_frame, None, ())
+    finally:
+        stack_module.os.path.abspath = original_abspath
     checks = {
         "type": str(snapshot.get("type", "")).endswith("ValueError"),
         "message_address": "0xdeadbeef" not in str(snapshot.get("message", "")),
@@ -107,6 +122,9 @@ def main() -> int:
         ),
         "frame_limit": len(limited.get("frames", [])) == 1
         and bool(limited.get("frames_truncated")),
+        "frame_guard": guarded.get("abs_path") == ""
+        and guarded.get("lineno") is None
+        and guarded.get("filename") == "",
         "cause": cause_snapshot.get("relation") == "cause"
         and str(cause_snapshot.get("chained", {}).get("type", "")).endswith("KeyError"),
         "suppressed": "chained" not in suppressed_snapshot

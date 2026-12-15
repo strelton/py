@@ -177,6 +177,15 @@ def main() -> int:
             "before_send": message_event.get("sent") is True,
             "scrubber": message_event.get("scrubbed") is True,
             "stacktrace": bool(message_event.get("stacktrace")),
+            "stacktrace_in_app": any(
+                frame.get("in_app") and frame.get("abs_path")
+                for frame in message_event.get("stacktrace", {}).get("frames", [])
+            )
+            and any(
+                not frame.get("in_app")
+                for frame in message_event.get("stacktrace", {}).get("frames", [])
+                if str(frame.get("module", "")).startswith("strelton")
+            ),
             "server_name": message_event.get("server_name") == "api-1",
             "dist": message_event.get("dist") == "build-7",
             "last_event_id": exception_last_id == exception_id,

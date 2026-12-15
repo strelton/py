@@ -8,7 +8,6 @@ import signal
 import sys
 import threading
 import time
-import traceback
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from typing import Any, Optional
 
@@ -41,6 +40,7 @@ from .core.scopes import isolation as _isolation
 from .core.scopes import isolation_scope as _isolation_scope_view
 from .core.scopes import scope as _scope
 from .core.stack import capture_exception as exception_snapshot
+from .core.stack import capture_stack
 from .observability.logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
 from .observability.transport import Priority, Transport, TransportConfig
 from .ops.remote_config import RemoteConfig
@@ -572,18 +572,7 @@ def _apply_scope(event: dict[str, Any], scope: Optional[Any]) -> None:
 
 
 def _stack_frames(limit: int = 50) -> list[dict[str, Any]]:
-    frames = []
-    for frame in traceback.extract_stack()[:-2][-limit:]:
-        frames.append(
-            {
-                "filename": frame.filename,
-                "function": frame.name,
-                "lineno": frame.lineno,
-                "module": frame.name,
-                "in_app": True,
-            }
-        )
-    return frames
+    return capture_stack(limit)
 
 
 def get_current_scope() -> Scope:

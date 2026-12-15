@@ -418,7 +418,7 @@ class ASGIMiddleware:
 
         async def capture_send(message: dict[str, Any]) -> Any:
             if message.get("type") == "http.response.start":
-                status_holder["status"] = int(message.get("status", 0))
+                status_holder["status"] = _status_code(message.get("status", 0))
                 message["headers"] = _append_header(
                     list(message.get("headers") or []),
                     b"x-request-id",
@@ -488,7 +488,9 @@ class ASGIMiddleware:
 
         async def capture_send(message: dict[str, Any]) -> Any:
             if message.get("type") == "websocket.close":
-                status_holder["status"] = int(message.get("code", 1000) or 1000)
+                status_holder["status"] = _status_code(
+                    message.get("code", 1000) or 1000
+                )
             return await send(message)
 
         path = str(scope.get("path", ""))

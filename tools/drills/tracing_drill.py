@@ -363,22 +363,31 @@ def main() -> int:
             httpx = importlib.import_module("httpx")
             aiohttp = importlib.import_module("aiohttp")
             instrument_http()
-            requests.get(f"{base}/requests", timeout=5).close()
-            urllib3.PoolManager().request("GET", f"{base}/urllib3")
-            with httpx.Client() as client:
-                client.get(f"{base}/httpx")
+            with start_transaction("optional-root") as optional_root:
+                requests.get(f"{base}/requests", timeout=5).close()
+                urllib3.PoolManager().request("GET", f"{base}/urllib3")
+                with httpx.Client() as client:
+                    client.get(f"{base}/httpx")
 
-            async def aiohttp_get() -> None:
-                async with aiohttp.ClientSession() as session, session.get(
-                    f"{base}/aiohttp"
-                ) as response:
-                    await response.read()
+                async def aiohttp_get() -> None:
+                    async with aiohttp.ClientSession() as session, session.get(
+                        f"{base}/aiohttp"
+                    ) as response:
+                        await response.read()
 
-            asyncio.run(aiohttp_get())
-            optional_ok = all(
-                any(span["name"] == f"GET {base}/{name}" for span in spans)
-                for name in ("requests", "urllib3", "httpx", "aiohttp")
-            )
+                asyncio.run(aiohttp_get())
+                optional_ok = (
+                    current_span() is optional_root
+                    and all(
+                        sum(
+                            1
+                            for span in spans
+                            if span["name"] == f"GET {base}/{name}"
+                        )
+                        == 1
+                        for name in ("requests", "urllib3", "httpx", "aiohttp")
+                    )
+                )
     finally:
         server.shutdown()
         server.server_close()

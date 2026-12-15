@@ -961,12 +961,11 @@ def _patch_requests() -> bool:
     original = sessions.Session.request
 
     def request(self: Any, method: str, url: Any, **kwargs: Any) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return original(self, method, url, **kwargs)
         safe = _safe_url(str(url))
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             if span is not None:
@@ -975,14 +974,12 @@ def _patch_requests() -> bool:
             response = original(self, method, url, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     sessions.Session.request = request
@@ -1004,13 +1001,12 @@ def _patch_urllib3() -> bool:
         *args: Any,
         **kwargs: Any,
     ) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return original(self, method, url, body, headers, *args, **kwargs)
         scheme = getattr(self, "scheme", "http")
         safe = _safe_url(f"{scheme}://{self.host}:{self.port}{url}")
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             merged = dict(headers or {})
@@ -1019,14 +1015,12 @@ def _patch_urllib3() -> bool:
             response = original(self, method, url, body, merged, *args, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     pool_module.HTTPConnectionPool.urlopen = urlopen
@@ -1045,12 +1039,11 @@ def _patch_httpx() -> bool:
         original = client.request
 
         def request(self: Any, method: str, url: Any, **kwargs: Any) -> Any:
-            if _suppress_http.get():
+            if _suppress_http.get() or _in_http_call.get():
                 return original(self, method, url, **kwargs)
             safe = _safe_url(str(url))
             started = time.perf_counter()
             span = _start_http_span(method, safe)
-            nested = _in_http_call.get()
             token = _in_http_call.set(True)
             try:
                 if span is not None:
@@ -1059,14 +1052,12 @@ def _patch_httpx() -> bool:
                 response = original(self, method, url, **kwargs)
             except BaseException as exc:
                 _in_http_call.reset(token)
-                if not nested:
-                    _finish_http_span(span, method, safe, error=exc)
-                    _emit_http_call(method, safe, started, error=exc)
+                _finish_http_span(span, method, safe, error=exc)
+                _emit_http_call(method, safe, started, error=exc)
                 raise
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, response=response)
-                _emit_http_call(method, safe, started, response=response)
+            _finish_http_span(span, method, safe, response=response)
+            _emit_http_call(method, safe, started, response=response)
             return response
 
         client.request = request
@@ -1079,12 +1070,11 @@ def _patch_httpx() -> bool:
             url: Any,
             **kwargs: Any,
         ) -> Any:
-            if _suppress_http.get():
+            if _suppress_http.get() or _in_http_call.get():
                 return await original_async(self, method, url, **kwargs)
             safe = _safe_url(str(url))
             started = time.perf_counter()
             span = _start_http_span(method, safe)
-            nested = _in_http_call.get()
             token = _in_http_call.set(True)
             try:
                 if span is not None:
@@ -1093,14 +1083,12 @@ def _patch_httpx() -> bool:
                 response = await original_async(self, method, url, **kwargs)
             except BaseException as exc:
                 _in_http_call.reset(token)
-                if not nested:
-                    _finish_http_span(span, method, safe, error=exc)
-                    _emit_http_call(method, safe, started, error=exc)
+                _finish_http_span(span, method, safe, error=exc)
+                _emit_http_call(method, safe, started, error=exc)
                 raise
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, response=response)
-                _emit_http_call(method, safe, started, response=response)
+            _finish_http_span(span, method, safe, response=response)
+            _emit_http_call(method, safe, started, response=response)
             return response
 
         async_client.request = async_request
@@ -1122,12 +1110,11 @@ def _patch_aiohttp() -> bool:
         str_or_url: Any,
         **kwargs: Any,
     ) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return await original(self, method, str_or_url, **kwargs)
         safe = _safe_url(str(str_or_url))
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             if span is not None:
@@ -1136,14 +1123,12 @@ def _patch_aiohttp() -> bool:
             response = await original(self, method, str_or_url, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     client_session._request = _request
@@ -1156,12 +1141,11 @@ def _patch_sync_session_request(session_class: Any) -> bool:
         return False
 
     def request(self: Any, method: str, url: Any, **kwargs: Any) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return original(self, method, url, **kwargs)
         safe = _safe_url(str(url))
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             if span is not None:
@@ -1170,14 +1154,12 @@ def _patch_sync_session_request(session_class: Any) -> bool:
             response = original(self, method, url, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     marker = "_strelton_patched"

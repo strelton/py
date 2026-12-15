@@ -66,7 +66,7 @@ def sanitize(value: Any, policy: Optional[SafeValuePolicy] = None) -> Any:
 
 
 def format_attribute(value: Any) -> Any:
-    if type(value) is float and (math.isnan(value) or math.isinf(value)):
+    if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
         return str(value)
     return sanitize(value)
 

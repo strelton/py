@@ -834,6 +834,15 @@ def _mark_status(span: Span, response: Any) -> None:
 def _patch_http_client() -> None:
     original_request = http.client.HTTPConnection.request
     original_getresponse = http.client.HTTPConnection.getresponse
+    original_read = http.client.HTTPResponse.read
+    original_close = http.client.HTTPResponse.close
+
+    def finish_response(response: Any) -> None:
+        span = getattr(response, "_strelton_span", None)
+        if span is None:
+            return
+        response._strelton_span = None
+        span.finish()
 
     def request(
         self: Any,
@@ -901,15 +910,43 @@ def _patch_http_client() -> None:
             raise
         if span is not None:
             _mark_status(span, response)
-            span.finish()
+            length = getattr(response, "length", None)
+            has_body = bool(getattr(response, "chunked", False)) or (
+                isinstance(length, int) and length > 0
+            )
+            if has_body:
+                response.__dict__["_strelton_span"] = span
+            else:
+                span.finish()
             delattr(self, "_strelton_span")
         return response
+
+    def read(self: Any, *args: Any, **kwargs: Any) -> Any:
+        try:
+            return original_read(self, *args, **kwargs)
+        finally:
+            span = getattr(self, "_strelton_span", None)
+            if span is not None and (
+                getattr(self, "fp", None) is None or getattr(self, "closed", False)
+            ):
+                finish_response(self)
+
+    def close(self: Any) -> Any:
+        try:
+            return original_close(self)
+        finally:
+            finish_response(self)
 
     for attribute, replacement in (
         ("request", request),
         ("getresponse", getresponse),
     ):
         setattr(http.client.HTTPConnection, attribute, replacement)
+    for attribute, replacement in (
+        ("read", read),
+        ("close", close),
+    ):
+        setattr(http.client.HTTPResponse, attribute, replacement)
 
 
 def _patch_requests() -> bool:

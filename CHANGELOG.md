@@ -68,7 +68,8 @@ Entries are newest first and describe work landed in this repository.
   `KeyboardInterrupt`, `GeneratorExit` or clean `SystemExit` as request errors.
 - Metric names, units and tag keys are normalized to the Sentry wire format
   before delivery instead of being truncated as-is.
-- Traced HTTP client calls record one HTTP breadcrumb instead of two.
+- Traced HTTP client calls record one HTTP breadcrumb instead of two, and their
+  spans stay open until the response body is read or the response is closed.
 - URL sanitization keeps IPv6 literals bracketed and tolerates invalid ports
   without raising from the instrumentation layer.
 - WSGI middleware accepts integer status codes from frameworks such as Falcon.

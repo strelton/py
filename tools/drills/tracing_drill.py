@@ -5,6 +5,7 @@ import importlib
 import importlib.util
 import json
 import threading
+import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
@@ -42,6 +43,17 @@ class Handler(BaseHTTPRequestHandler):
             }
         )
         status = 503 if self.path.startswith("/fail") else 200
+        if self.path.startswith("/chunked"):
+            self.send_response(status)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            for _ in range(3):
+                chunk = b"x" * 100
+                self.wfile.write(f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n")
+                self.wfile.flush()
+                time.sleep(0.1)
+            self.wfile.write(b"0\r\n\r\n")
+            return
         self.send_response(status)
         self.send_header("Content-Length", "2")
         self.end_headers()
@@ -282,6 +294,14 @@ def main() -> int:
             failed_response.read()
             failed_response.close()
             failed.close()
+            chunked = http.client.HTTPConnection(
+                "127.0.0.1", server.server_address[1]
+            )
+            chunked.request("GET", "/chunked")
+            chunked_response = chunked.getresponse()
+            chunked_body = chunked_response.read()
+            chunked_response.close()
+            chunked.close()
         urllib_span = [
             span for span in spans if span["name"] == f"GET {base}/users/1"
         ][-1]
@@ -291,9 +311,14 @@ def main() -> int:
         failed_span = [
             span for span in spans if span["name"] == f"GET {base}/fail"
         ][-1]
+        chunked_span = [
+            span for span in spans if span["name"] == f"GET {base}/chunked"
+        ][-1]
         http_ok = (
             urllib_body == b"ok"
             and client_body == b"ok"
+            and chunked_body == b"x" * 300
+            and chunked_span["duration_ms"] >= 250
             and urllib_span["parent_span_id"] == http_root.span_id
             and urllib_span["status"] == "ok"
             and urllib_span["attributes"]["http.status_code"] == 200

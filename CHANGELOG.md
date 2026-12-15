@@ -75,6 +75,8 @@ Entries are newest first and describe work landed in this repository.
   layer.
 - Distribution metrics without an active span no longer emit empty `trace_id`
   and `span_id` values in their exemplars.
+- Release detection prefers `HEROKU_BUILD_COMMIT` over the deprecated
+  `HEROKU_SLUG_COMMIT`.
 - URL sanitization keeps IPv6 literals bracketed and tolerates invalid ports
   without raising from the instrumentation layer.
 - WSGI middleware accepts integer status codes from frameworks such as Falcon.

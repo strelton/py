@@ -159,6 +159,12 @@ def _platform_detection() -> bool:
     ci = detect({"GITHUB_SHA": "c" * 40, "CI": "true"})
     netlify = detect({"NETLIFY_CONTEXT": "deploy-preview"})
     test = detect({"PYTEST_CURRENT_TEST": "x"})
+    heroku = detect(
+        {
+            "HEROKU_BUILD_COMMIT": "b" * 40,
+            "HEROKU_SLUG_COMMIT": "c" * 40,
+        }
+    )
     return (
         vercel.release == "a" * 40
         and vercel.release_source == "env:VERCEL_GIT_COMMIT_SHA"
@@ -166,6 +172,8 @@ def _platform_detection() -> bool:
         and ci.environment == "ci"
         and netlify.environment == "preview"
         and test.environment == "test"
+        and heroku.release == "b" * 40
+        and heroku.release_source == "env:HEROKU_BUILD_COMMIT"
     )
 
 

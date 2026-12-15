@@ -163,6 +163,7 @@ def _platform_detection() -> bool:
         {
             "HEROKU_BUILD_COMMIT": "b" * 40,
             "HEROKU_SLUG_COMMIT": "c" * 40,
+            "SOURCE_VERSION": "d" * 40,
         }
     )
     return (

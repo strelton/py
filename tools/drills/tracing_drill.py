@@ -487,8 +487,17 @@ def main() -> int:
         and disabled.to_dict()["type"] == "span"
     )
     configure_tracing(True, 1.0)
+    configure_tracing(
+        True,
+        1.0,
+        sampler=lambda _context: (_ for _ in ()).throw(RuntimeError("sampler")),
+    )
+    with start_transaction("sampler-fallback") as sampler_fallback:
+        sampler_fallback_ok = sampler_fallback.sampled is True
+    configure_tracing(True, 1.0)
     checks = {
         "core": core_ok,
+        "sampler_fallback": sampler_fallback_ok,
         "context": context_ok,
         "propagation": propagation_ok,
         "signed_headers": signed_ok,

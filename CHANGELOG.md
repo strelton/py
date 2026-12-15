@@ -39,6 +39,8 @@ Entries are newest first and describe work landed in this repository.
 
 ### Fixed
 
+- A raising `traces_sampler` falls back to the configured sample rate instead of
+  dropping every trace.
 - Non-finite float attribute values (`inf`, `-inf`, `nan`) are stringified before
   delivery instead of producing invalid JSON.
 - `capture_exception`, `capture_message`, `capture_event` and `capture_checkin`

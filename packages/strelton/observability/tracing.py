@@ -716,7 +716,7 @@ def _sample(trace_id: str, name: str = "", op: str = "") -> bool:
                 }
             )
         except Exception:
-            return False
+            value = None
         if isinstance(value, bool):
             return value
         if isinstance(value, (int, float)):

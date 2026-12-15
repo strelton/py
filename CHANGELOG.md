@@ -73,6 +73,8 @@ Entries are newest first and describe work landed in this repository.
 - Nested HTTP instrumentation no longer creates an extra unfinished span or
   leaves a stale current span when a client library calls another instrumented
   layer.
+- Distribution metrics without an active span no longer emit empty `trace_id`
+  and `span_id` values in their exemplars.
 - URL sanitization keeps IPv6 literals bracketed and tolerates invalid ports
   without raising from the instrumentation layer.
 - WSGI middleware accepts integer status codes from frameworks such as Falcon.

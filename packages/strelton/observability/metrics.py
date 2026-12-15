@@ -25,12 +25,14 @@ class Exemplar:
     span_id: str = ""
 
     def snapshot(self) -> dict[str, Any]:
-        return {
+        result: dict[str, Any] = {
             "value": self.value,
             "timestamp": self.timestamp,
-            "trace_id": self.trace_id,
-            "span_id": self.span_id,
         }
+        if self.trace_id and self.span_id:
+            result["trace_id"] = self.trace_id
+            result["span_id"] = self.span_id
+        return result
 
 
 class ExponentialHistogram:

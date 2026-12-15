@@ -6,7 +6,13 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Optional, cast
 
-from strelton.observability.tracing import continue_trace, start_transaction, tracing_enabled
+from strelton.observability.tracing import (
+    continue_trace,
+    current_span,
+    propagation_headers,
+    start_transaction,
+    tracing_enabled,
+)
 
 
 class CeleryError(ValueError):
@@ -162,8 +168,45 @@ def _wrap_task(task: Any, instrumentation: CeleryInstrumentation) -> Any:
         return result
 
     task.run = run
+    _patch_apply_async(task)
     task._strelton_instrumented = True
     return task
+
+
+def _patch_apply_async(task: Any) -> None:
+    original = getattr(task, "apply_async", None)
+    if not callable(original) or getattr(original, "_strelton_patched", False):
+        return
+
+    def apply_async(*args: Any, **kwargs: Any) -> Any:
+        span = current_span()
+        headers = kwargs.get("headers")
+        if span is not None and (headers is None or isinstance(headers, Mapping)):
+            kwargs["headers"] = _inject_headers(headers, span)
+        return original(*args, **kwargs)
+
+    apply_async.__dict__["_strelton_patched"] = True
+    task.apply_async = apply_async
+
+
+def _inject_headers(headers: Any, span: Any) -> dict[str, Any]:
+    merged = dict(headers or {})
+    propagation = propagation_headers(span)
+    existing = str(merged.get("baggage", ""))
+    if existing and "baggage" in propagation:
+        kept = [
+            item.strip()
+            for item in existing.split(",")
+            if item.strip() and not _baggage_key(item).startswith("sentry-")
+        ]
+        if kept:
+            propagation["baggage"] = ",".join([*kept, propagation["baggage"]])
+    merged.update(propagation)
+    return merged
+
+
+def _baggage_key(item: str) -> str:
+    return item.partition("=")[0].strip().lower()
 
 
 def _headers(task: Any) -> Mapping[str, Any]:

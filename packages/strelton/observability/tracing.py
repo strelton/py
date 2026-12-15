@@ -17,12 +17,16 @@ from typing import Any, Optional
 
 from strelton.core.breadcrumbs import record_http
 from strelton.core.import_hook import register_import_callback
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import format_attribute
 
 _TRACEPARENT_RE = re.compile(
     r"^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$"
 )
+_SENTRY_TRACE_RE = re.compile(
+    r"^([0-9a-f]{32})-([0-9a-f]{16})(?:-([01]))?(?:-[0-9a-f]+)?$"
+)
 _B3_RE = re.compile(r"^([0-9a-f]{16}|[0-9a-f]{32})-([0-9a-f]{16})(?:-([0-9a-d]{1}))?$")
+_SIGNED_HEADERS_RE = re.compile(r"SignedHeaders=([^,\s]+)", re.IGNORECASE)
 _STATUSES = frozenset({"ok", "error", "cancelled", "unset"})
 _MAX_ATTRIBUTES = 64
 _MAX_LINKS = 32
@@ -129,7 +133,7 @@ class Span:
         if len(self.attributes) >= _MAX_ATTRIBUTES:
             self.truncated = True
             return
-        self.attributes[str(key)] = sanitize(value)
+        self.attributes[str(key)] = format_attribute(value)
 
     def set_attributes(self, attributes: Mapping[str, Any]) -> None:
         for key, value in attributes.items():
@@ -175,7 +179,7 @@ class Span:
         link: dict[str, Any] = {"trace_id": trace_id, "span_id": span_id}
         if attributes:
             link["attributes"] = {
-                str(key): sanitize(value)
+                str(key): format_attribute(value)
                 for key, value in list(attributes.items())[:_MAX_LINK_ATTRIBUTES]
             }
         self.links.append(link)
@@ -473,9 +477,35 @@ def trace(
     return decorate
 
 
+def _first_header_value(value: str) -> str:
+    if "," not in value:
+        return value.strip()
+    for part in value.split(","):
+        part = part.strip()
+        if part:
+            return part
+    return ""
+
+
 def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
     values = {str(key).lower(): _text(value) for key, value in headers.items()}
-    traceparent = values.get("traceparent", "").strip()
+    baggage = _parse_baggage(values.get("baggage", ""))
+    sentry_trace = _first_header_value(values.get("sentry-trace", ""))
+    if sentry_trace.startswith("00-") and sentry_trace.endswith("-00"):
+        sentry_trace = sentry_trace[3:-3]
+    if sentry_trace:
+        match = _SENTRY_TRACE_RE.match(sentry_trace)
+        if match is not None:
+            trace_id, parent_span_id, sampled = match.groups()
+            if _valid_trace(trace_id) and _valid_span(parent_span_id):
+                return TraceContext(
+                    trace_id,
+                    parent_span_id,
+                    sampled != "0",
+                    values.get("tracestate", ""),
+                    baggage,
+                )
+    traceparent = _first_header_value(values.get("traceparent", ""))
     if traceparent:
         match = _TRACEPARENT_RE.match(traceparent)
         if match is not None:
@@ -490,9 +520,9 @@ def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
                     parent_span_id,
                     bool(int(flags, 16) & 1),
                     values.get("tracestate", ""),
-                    _parse_baggage(values.get("baggage", "")),
+                    baggage,
                 )
-    b3 = values.get("b3", "").strip()
+    b3 = _first_header_value(values.get("b3", ""))
     if b3:
         match = _B3_RE.match(b3)
         if match is not None:
@@ -503,29 +533,33 @@ def continue_trace(headers: Mapping[str, Any]) -> Optional[TraceContext]:
                     parent_span_id,
                     flag in {None, "1", "d"},
                     values.get("tracestate", ""),
-                    _parse_baggage(values.get("baggage", "")),
+                    baggage,
                 )
-    trace_id = values.get("x-b3-traceid", "").strip()
-    parent_span_id = values.get("x-b3-spanid", "").strip()
+    trace_id = _first_header_value(values.get("x-b3-traceid", ""))
+    parent_span_id = _first_header_value(values.get("x-b3-spanid", ""))
     if _valid_trace(trace_id) and _valid_span(parent_span_id):
-        sampled_header = values.get("x-b3-sampled", "1").strip().lower()
+        sampled_header = _first_header_value(
+            values.get("x-b3-sampled", "1")
+        ).lower()
         return TraceContext(
             _normalize_trace(trace_id),
             parent_span_id,
             sampled_header in {"1", "true", "d"},
             values.get("tracestate", ""),
-            _parse_baggage(values.get("baggage", "")),
+            baggage,
         )
     return None
 
 
 def propagation_headers(span: Span) -> dict[str, str]:
+    sampled = "1" if span.sampled else "0"
     headers = {
+        "sentry-trace": f"{span.trace_id}-{span.span_id}-{sampled}",
         "traceparent": (
             f"00-{span.trace_id}-{span.span_id}-"
             f"{'01' if span.sampled else '00'}"
         ),
-        "b3": f"{span.trace_id}-{span.span_id}-{'1' if span.sampled else '0'}",
+        "b3": f"{span.trace_id}-{span.span_id}-{sampled}",
         "x-b3-traceid": span.trace_id,
         "x-b3-spanid": span.span_id,
         "x-b3-sampled": "1" if span.sampled else "0",
@@ -545,26 +579,54 @@ def _serialize_baggage(baggage: Mapping[str, Any]) -> str:
     )
 
 
+def _signed_headers(headers: Mapping[str, Any]) -> frozenset[str]:
+    authorization = ""
+    for key, value in headers.items():
+        if str(key).lower() == "authorization":
+            authorization = str(value)
+            break
+    if not authorization.upper().startswith("AWS4-HMAC-SHA256"):
+        return frozenset()
+    match = _SIGNED_HEADERS_RE.search(authorization)
+    if match is None:
+        return frozenset()
+    return frozenset(
+        part.strip().lower() for part in match.group(1).split(";") if part.strip()
+    )
+
+
+def _baggage_key(item: str) -> str:
+    return urllib.parse.unquote(item.partition("=")[0].strip()).lower()
+
+
 def _inject_propagation(headers: Any, span: Span) -> dict[str, Any]:
     merged = dict(headers or {})
-    propagation = propagation_headers(span)
+    signed = _signed_headers(merged)
+    propagation = {
+        name: value
+        for name, value in propagation_headers(span).items()
+        if name.lower() not in signed
+    }
     existing = ""
     for key, value in merged.items():
-        if str(key).lower() == "baggage":
+        name = str(key).lower()
+        if name == "sentry-trace" and str(value):
+            propagation.pop("sentry-trace", None)
+        elif name == "baggage":
             existing = str(value)
-            break
-    if existing and span.baggage:
-        incoming_keys = {str(key).lower() for key in span.baggage}
-        kept = []
-        for item in existing.split(","):
-            item = item.strip()
-            if not item:
-                continue
-            key = urllib.parse.unquote(item.partition("=")[0].strip()).lower()
-            if key not in incoming_keys:
-                kept.append(item)
-        kept.append(propagation["baggage"])
-        propagation["baggage"] = ",".join(kept)
+    if existing:
+        items = [item.strip() for item in existing.split(",") if item.strip()]
+        if "baggage" in signed or any(
+            _baggage_key(item).startswith("sentry-") for item in items
+        ):
+            propagation.pop("baggage", None)
+        elif span.baggage:
+            incoming_keys = {str(key).lower() for key in span.baggage}
+            kept = [
+                item for item in items if _baggage_key(item) not in incoming_keys
+            ]
+            kept.append(propagation["baggage"])
+            propagation["baggage"] = ",".join(kept)
     merged.update(propagation)
     return merged
 
@@ -704,9 +766,15 @@ def _safe_url(url: str) -> str:
         parsed = urllib.parse.urlsplit(url)
     except ValueError:
         return "/"
+    try:
+        port = parsed.port
+    except ValueError:
+        port = None
     host = parsed.hostname or ""
-    if parsed.port:
-        host = f"{host}:{parsed.port}"
+    if ":" in host:
+        host = f"[{host}]"
+    if port is not None:
+        host = f"{host}:{port}"
     path = parsed.path or "/"
     if parsed.scheme and host:
         return f"{parsed.scheme}://{host}{path}"
@@ -793,7 +861,7 @@ def _finish_http_span(
         elif response is not None:
             _mark_status(span, response)
         span.finish()
-    if response is not None:
+    elif response is not None:
         record_http(method.upper(), url, _status(response))
 
 
@@ -816,6 +884,15 @@ def _mark_status(span: Span, response: Any) -> None:
 def _patch_http_client() -> None:
     original_request = http.client.HTTPConnection.request
     original_getresponse = http.client.HTTPConnection.getresponse
+    original_read = http.client.HTTPResponse.read
+    original_close = http.client.HTTPResponse.close
+
+    def finish_response(response: Any) -> None:
+        span = getattr(response, "_strelton_span", None)
+        if span is None:
+            return
+        response._strelton_span = None
+        span.finish()
 
     def request(
         self: Any,
@@ -883,15 +960,43 @@ def _patch_http_client() -> None:
             raise
         if span is not None:
             _mark_status(span, response)
-            span.finish()
+            length = getattr(response, "length", None)
+            has_body = bool(getattr(response, "chunked", False)) or (
+                isinstance(length, int) and length > 0
+            )
+            if has_body:
+                response.__dict__["_strelton_span"] = span
+            else:
+                span.finish()
             delattr(self, "_strelton_span")
         return response
+
+    def read(self: Any, *args: Any, **kwargs: Any) -> Any:
+        try:
+            return original_read(self, *args, **kwargs)
+        finally:
+            span = getattr(self, "_strelton_span", None)
+            if span is not None and (
+                getattr(self, "fp", None) is None or getattr(self, "closed", False)
+            ):
+                finish_response(self)
+
+    def close(self: Any) -> Any:
+        try:
+            return original_close(self)
+        finally:
+            finish_response(self)
 
     for attribute, replacement in (
         ("request", request),
         ("getresponse", getresponse),
     ):
         setattr(http.client.HTTPConnection, attribute, replacement)
+    for attribute, replacement in (
+        ("read", read),
+        ("close", close),
+    ):
+        setattr(http.client.HTTPResponse, attribute, replacement)
 
 
 def _patch_requests() -> bool:
@@ -906,12 +1011,11 @@ def _patch_requests() -> bool:
     original = sessions.Session.request
 
     def request(self: Any, method: str, url: Any, **kwargs: Any) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return original(self, method, url, **kwargs)
         safe = _safe_url(str(url))
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             if span is not None:
@@ -920,14 +1024,12 @@ def _patch_requests() -> bool:
             response = original(self, method, url, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     sessions.Session.request = request
@@ -949,13 +1051,12 @@ def _patch_urllib3() -> bool:
         *args: Any,
         **kwargs: Any,
     ) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return original(self, method, url, body, headers, *args, **kwargs)
         scheme = getattr(self, "scheme", "http")
         safe = _safe_url(f"{scheme}://{self.host}:{self.port}{url}")
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             merged = dict(headers or {})
@@ -964,14 +1065,12 @@ def _patch_urllib3() -> bool:
             response = original(self, method, url, body, merged, *args, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     pool_module.HTTPConnectionPool.urlopen = urlopen
@@ -990,12 +1089,11 @@ def _patch_httpx() -> bool:
         original = client.request
 
         def request(self: Any, method: str, url: Any, **kwargs: Any) -> Any:
-            if _suppress_http.get():
+            if _suppress_http.get() or _in_http_call.get():
                 return original(self, method, url, **kwargs)
             safe = _safe_url(str(url))
             started = time.perf_counter()
             span = _start_http_span(method, safe)
-            nested = _in_http_call.get()
             token = _in_http_call.set(True)
             try:
                 if span is not None:
@@ -1004,14 +1102,12 @@ def _patch_httpx() -> bool:
                 response = original(self, method, url, **kwargs)
             except BaseException as exc:
                 _in_http_call.reset(token)
-                if not nested:
-                    _finish_http_span(span, method, safe, error=exc)
-                    _emit_http_call(method, safe, started, error=exc)
+                _finish_http_span(span, method, safe, error=exc)
+                _emit_http_call(method, safe, started, error=exc)
                 raise
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, response=response)
-                _emit_http_call(method, safe, started, response=response)
+            _finish_http_span(span, method, safe, response=response)
+            _emit_http_call(method, safe, started, response=response)
             return response
 
         client.request = request
@@ -1024,12 +1120,11 @@ def _patch_httpx() -> bool:
             url: Any,
             **kwargs: Any,
         ) -> Any:
-            if _suppress_http.get():
+            if _suppress_http.get() or _in_http_call.get():
                 return await original_async(self, method, url, **kwargs)
             safe = _safe_url(str(url))
             started = time.perf_counter()
             span = _start_http_span(method, safe)
-            nested = _in_http_call.get()
             token = _in_http_call.set(True)
             try:
                 if span is not None:
@@ -1038,14 +1133,12 @@ def _patch_httpx() -> bool:
                 response = await original_async(self, method, url, **kwargs)
             except BaseException as exc:
                 _in_http_call.reset(token)
-                if not nested:
-                    _finish_http_span(span, method, safe, error=exc)
-                    _emit_http_call(method, safe, started, error=exc)
+                _finish_http_span(span, method, safe, error=exc)
+                _emit_http_call(method, safe, started, error=exc)
                 raise
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, response=response)
-                _emit_http_call(method, safe, started, response=response)
+            _finish_http_span(span, method, safe, response=response)
+            _emit_http_call(method, safe, started, response=response)
             return response
 
         async_client.request = async_request
@@ -1067,12 +1160,11 @@ def _patch_aiohttp() -> bool:
         str_or_url: Any,
         **kwargs: Any,
     ) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return await original(self, method, str_or_url, **kwargs)
         safe = _safe_url(str(str_or_url))
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             if span is not None:
@@ -1081,14 +1173,12 @@ def _patch_aiohttp() -> bool:
             response = await original(self, method, str_or_url, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     client_session._request = _request
@@ -1101,12 +1191,11 @@ def _patch_sync_session_request(session_class: Any) -> bool:
         return False
 
     def request(self: Any, method: str, url: Any, **kwargs: Any) -> Any:
-        if _suppress_http.get():
+        if _suppress_http.get() or _in_http_call.get():
             return original(self, method, url, **kwargs)
         safe = _safe_url(str(url))
         started = time.perf_counter()
         span = _start_http_span(method, safe)
-        nested = _in_http_call.get()
         token = _in_http_call.set(True)
         try:
             if span is not None:
@@ -1115,14 +1204,12 @@ def _patch_sync_session_request(session_class: Any) -> bool:
             response = original(self, method, url, **kwargs)
         except BaseException as exc:
             _in_http_call.reset(token)
-            if not nested:
-                _finish_http_span(span, method, safe, error=exc)
-                _emit_http_call(method, safe, started, error=exc)
+            _finish_http_span(span, method, safe, error=exc)
+            _emit_http_call(method, safe, started, error=exc)
             raise
         _in_http_call.reset(token)
-        if not nested:
-            _finish_http_span(span, method, safe, response=response)
-            _emit_http_call(method, safe, started, response=response)
+        _finish_http_span(span, method, safe, response=response)
+        _emit_http_call(method, safe, started, response=response)
         return response
 
     marker = "_strelton_patched"

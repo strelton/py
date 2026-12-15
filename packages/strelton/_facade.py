@@ -8,7 +8,6 @@ import signal
 import sys
 import threading
 import time
-import traceback
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from typing import Any, Optional
 
@@ -41,6 +40,7 @@ from .core.scopes import isolation as _isolation
 from .core.scopes import isolation_scope as _isolation_scope_view
 from .core.scopes import scope as _scope
 from .core.stack import capture_exception as exception_snapshot
+from .core.stack import capture_stack
 from .observability.logging_bridge import StreltonLoggingHandler, install_logging, uninstall_logging
 from .observability.transport import Priority, Transport, TransportConfig
 from .ops.remote_config import RemoteConfig
@@ -496,7 +496,7 @@ def capture_exception(
     enriched = _deliver(state, event, Priority.ERROR)
     with contextlib.suppress(Exception):
         exc.__dict__["__strelton_captured__"] = True
-    return str(enriched["event_id"])
+    return _captured_event_id(enriched)
 
 
 def capture_message(
@@ -519,7 +519,7 @@ def capture_message(
     if state.attach_stacktrace:
         event.setdefault("stacktrace", {"frames": _stack_frames()})
     enriched = _deliver(state, event, _priority(event))
-    return str(enriched["event_id"])
+    return _captured_event_id(enriched)
 
 
 def capture_event(
@@ -538,7 +538,13 @@ def capture_event(
     prepared.update(scope_kwargs)
     _apply_scope(prepared, scope)
     enriched = _deliver(state, prepared, priority)
-    return str(enriched["event_id"])
+    return _captured_event_id(enriched)
+
+
+def _captured_event_id(event: dict[str, Any]) -> Optional[str]:
+    if event.get("_dropped"):
+        return None
+    return str(event["event_id"])
 
 
 def _apply_scope(event: dict[str, Any], scope: Optional[Any]) -> None:
@@ -566,18 +572,7 @@ def _apply_scope(event: dict[str, Any], scope: Optional[Any]) -> None:
 
 
 def _stack_frames(limit: int = 50) -> list[dict[str, Any]]:
-    frames = []
-    for frame in traceback.extract_stack()[:-2][-limit:]:
-        frames.append(
-            {
-                "filename": frame.filename,
-                "function": frame.name,
-                "lineno": frame.lineno,
-                "module": frame.name,
-                "in_app": True,
-            }
-        )
-    return frames
+    return capture_stack(limit)
 
 
 def get_current_scope() -> Scope:
@@ -658,7 +653,10 @@ def add_attachment(
         data = data()
     if path is not None:
         source = Path(path)
-        data = source.read_bytes()
+        try:
+            data = source.read_bytes()
+        except OSError:
+            data = b""
         filename = filename or source.name
     if not isinstance(data, (bytes, bytearray)):
         raise TypeError("attachment data must be bytes or a path")
@@ -1095,7 +1093,9 @@ def _deliver(
     priority: Priority,
 ) -> dict[str, Any]:
     if getattr(_DELIVERING, "active", False):
-        return _enrich(event)
+        enriched = _enrich(event)
+        enriched["_dropped"] = True
+        return enriched
     _DELIVERING.active = True
     try:
         return _deliver_inner(state, event, priority)
@@ -1112,14 +1112,20 @@ def _deliver_inner(
     decision = state.error_filter.classify(enriched)
     if decision.drop:
         telemetry.TELEMETRY.drop("filter")
+        state.transport.record_drop("event_processor", enriched)
+        enriched["_dropped"] = True
         return enriched
     pruned = state.error_filter.prune_groups(enriched)
     if pruned is None:
         telemetry.TELEMETRY.drop("filter")
+        state.transport.record_drop("event_processor", enriched)
+        enriched["_dropped"] = True
         return enriched
     enriched = pruned
     if not allows(_category(enriched)):
         telemetry.TELEMETRY.drop("consent")
+        state.transport.record_drop("event_processor", enriched)
+        enriched["_dropped"] = True
         return enriched
     if (
         enriched.get("event_type") in {"exception", "message"}
@@ -1127,6 +1133,8 @@ def _deliver_inner(
         and not _sampled(str(enriched.get("event_id", "")), state.effective_sample_rate)
     ):
         telemetry.TELEMETRY.drop("sample")
+        state.transport.record_drop("sample_rate", enriched)
+        enriched["_dropped"] = True
         return enriched
     dedupe_fingerprint = ""
     if enriched.get("event_type") == "exception":
@@ -1134,6 +1142,8 @@ def _deliver_inner(
         result = state.deduplicator.check(dedupe_fingerprint)
         if result.suppressed:
             telemetry.TELEMETRY.drop("dedupe")
+            state.transport.record_drop("event_processor", enriched)
+            enriched["_dropped"] = True
             return enriched
         if result.suppressed_count:
             enriched["dedupe"] = {
@@ -1162,11 +1172,11 @@ def _deliver_inner(
             scrubbed = scrubber(dict(enriched))
         except Exception:
             telemetry.TELEMETRY.drop("event_scrubber")
-            return enriched
-        if not isinstance(scrubbed, dict):
-            telemetry.TELEMETRY.drop("event_scrubber")
-            return enriched
-        enriched = scrubbed
+        else:
+            if isinstance(scrubbed, dict):
+                enriched = scrubbed
+            else:
+                telemetry.TELEMETRY.drop("event_scrubber")
     hook = (
         state.before_send_transaction
         if enriched.get("event_type") == "span"
@@ -1176,16 +1186,22 @@ def _deliver_inner(
         try:
             processed = hook(dict(enriched), {"event_id": enriched.get("event_id")})
         except Exception:
-            telemetry.TELEMETRY.drop("before_send")
+            telemetry.TELEMETRY.drop("callback_error")
+            state.transport.record_drop("callback_error", enriched)
+            if dedupe_fingerprint:
+                state.deduplicator.reset(dedupe_fingerprint)
+            enriched["_dropped"] = True
             return enriched
         if processed is None:
             telemetry.TELEMETRY.drop("before_send")
+            state.transport.record_drop("before_send", enriched)
             if dedupe_fingerprint:
                 state.deduplicator.reset(dedupe_fingerprint)
             enriched["_dropped"] = True
             return enriched
         if not isinstance(processed, dict):
             telemetry.TELEMETRY.drop("before_send")
+            state.transport.record_drop("before_send", enriched)
             if dedupe_fingerprint:
                 state.deduplicator.reset(dedupe_fingerprint)
             enriched["_dropped"] = True
@@ -1199,6 +1215,7 @@ def _deliver_inner(
             telemetry.TELEMETRY.drop("handler")
     if not state.transport.send(enriched, priority):
         telemetry.TELEMETRY.drop("queue_full")
+        enriched["_dropped"] = True
         if dedupe_fingerprint:
             state.deduplicator.reset(dedupe_fingerprint)
     telemetry.TELEMETRY.increment("events_enqueued")
@@ -1272,7 +1289,8 @@ def _enrich(event: dict[str, Any]) -> dict[str, Any]:
             for index in range(len(crumbs) - 1)
         ):
             crumbs.sort(key=_crumb_timestamp)
-        enriched.setdefault("breadcrumbs", crumbs)
+        if enriched.get("breadcrumbs") is None:
+            enriched["breadcrumbs"] = crumbs
     state = _state
     if state is not None:
         enriched["environment"] = state.config.environment

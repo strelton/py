@@ -24,10 +24,16 @@ def main() -> int:
     def before_send(event, hint):
         if event.get("message") == "drop":
             return None
+        if event.get("message") == "raise":
+            raise RuntimeError("before_send failed")
+        if event.get("type") == "check_in" and event.get("monitor_slug") == "dropped":
+            return None
         event["sent"] = True
         return event
 
     def scrubber(event):
+        if event.get("message") == "scrubber-raise":
+            raise RuntimeError("scrubber failed")
         event["scrubbed"] = True
         return event
 
@@ -65,13 +71,26 @@ def main() -> int:
         strelton.remove_attribute("plan")
         strelton.capture_message("default")
         default_level = events[-1].get("level") == "info"
-        strelton.capture_message("drop")
-        dropped = not any(event.get("message") == "drop" for event in events)
+        dropped_id = strelton.capture_message("drop")
+        dropped = dropped_id is None and not any(
+            event.get("message") == "drop" for event in events
+        )
+        dropped_checkin = strelton.capture_checkin(
+            monitor_slug="dropped", status="in_progress"
+        )
+        raised_id = strelton.capture_message("raise")
+        processor_id = strelton.capture_message("scrubber-raise")
+        processor_event = next(
+            event for event in reversed(events) if event.get("message") == "scrubber-raise"
+        )
         message_id = strelton.capture_message("hello", level="warning")
         message_event = events[-1]
         strelton.add_attachment(b"hello", filename="notes.txt", content_type="text/plain")
         strelton.capture_event({"type": "message", "message": "second"}, {"hint": True})
         attachment_event = events[-1]
+        strelton.add_attachment(path="/nonexistent/strelton-missing.txt")
+        strelton.capture_message("missing attachment")
+        missing_attachment_event = events[-1]
         exception_id = strelton.capture_exception((ValueError, ValueError("boom"), None))
         exception_event = events[-1]
         exception_last_id = strelton.last_event_id()
@@ -87,8 +106,14 @@ def main() -> int:
             traceparent = strelton.get_traceparent()
             with strelton.start_span("child") as child:
                 child_ok = child.parent_span_id == transaction.span_id
+            with strelton.start_span("nonfinite") as special:
+                special.set_attribute("positive_inf", float("inf"))
+                special.set_attribute("not_a_number", float("nan"))
             strelton.set_transaction_name("checkout.renamed")
             renamed = transaction.name == "checkout.renamed"
+        special_span = next(
+            event for event in reversed(events) if event.get("name") == "nonfinite"
+        )
         strelton.start_session("application")
         strelton.end_session()
         session_event = next(
@@ -129,6 +154,7 @@ def main() -> int:
             for event in reversed(events)
             if event.get("type") == "span" and event.get("op") == "http.server"
         )
+        transport_dropped = strelton.get_telemetry()["transport"]["dropped"]
         checks = {
             "initialized": initialized is True,
             "breadcrumb_before_send": len(breadcrumbs) == 1
@@ -145,9 +171,24 @@ def main() -> int:
             "message_level": message_event.get("level") == "warning",
             "default_message_level": default_level,
             "before_send_drop": dropped,
+            "checkin_drop_returns_none": dropped_checkin is None,
+            "before_send_raises_drops": raised_id is None
+            and not any(event.get("message") == "raise" for event in events),
+            "processor_raises_keeps_event": isinstance(processor_id, str)
+            and processor_event.get("sent") is True,
+            "client_report_drops": transport_dropped >= 3,
             "before_send": message_event.get("sent") is True,
             "scrubber": message_event.get("scrubbed") is True,
             "stacktrace": bool(message_event.get("stacktrace")),
+            "stacktrace_in_app": any(
+                frame.get("in_app") and frame.get("abs_path")
+                for frame in message_event.get("stacktrace", {}).get("frames", [])
+            )
+            and any(
+                not frame.get("in_app")
+                for frame in message_event.get("stacktrace", {}).get("frames", [])
+                if str(frame.get("module", "")).startswith("strelton")
+            ),
             "server_name": message_event.get("server_name") == "api-1",
             "dist": message_event.get("dist") == "build-7",
             "last_event_id": exception_last_id == exception_id,
@@ -155,6 +196,10 @@ def main() -> int:
             == "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
             "attachment_data": attachment_event.get("attachments", [{}])[0].get("data")
             == "aGVsbG8=",
+            "attachment_missing": any(
+                item.get("name") == "strelton-missing.txt" and item.get("size") == 0
+                for item in missing_attachment_event.get("attachments", [])
+            ),
             "exception": exception_event.get("event_type") == "exception"
             and exception_event.get("type") == "ValueError",
             "metric_count": isinstance(metric_count, str),
@@ -166,6 +211,11 @@ def main() -> int:
             and traceparent.startswith("00-")
             and transaction.trace_id in traceparent,
             "child_span": child_ok,
+            "nonfinite_attributes": special_span.get("attributes", {}).get(
+                "positive_inf"
+            )
+            == "inf"
+            and special_span.get("attributes", {}).get("not_a_number") == "nan",
             "transaction_name": renamed,
             "session": session_event.get("status") == "ok"
             and session_event.get("mode") == "application",
@@ -193,7 +243,8 @@ def main() -> int:
             == "GET"
             and http_span.get("attributes", {}).get("url.path") == "/parity"
             and http_span.get("attributes", {}).get("server.address")
-            == "example.test:8443"
+            == "example.test"
+            and http_span.get("attributes", {}).get("server.port") == 8443
             and http_span.get("attributes", {}).get("client.address")
             == "203.0.113.9"
             and http_span.get("attributes", {}).get("http.response.status_code")

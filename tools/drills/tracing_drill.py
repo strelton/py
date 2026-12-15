@@ -5,12 +5,21 @@ import importlib
 import importlib.util
 import json
 import threading
+import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 from typing import Any
 
 import strelton
 from strelton.config import Config
+from strelton.core.breadcrumbs import clear_breadcrumbs, get_breadcrumbs
+from strelton.observability.tracing import (
+    _finish_http_span,
+    _inject_propagation,
+    _safe_url,
+    _start_http_span,
+)
 from strelton.tracing import (
     configure_tracing,
     continue_trace,
@@ -35,6 +44,17 @@ class Handler(BaseHTTPRequestHandler):
             }
         )
         status = 503 if self.path.startswith("/fail") else 200
+        if self.path.startswith("/chunked"):
+            self.send_response(status)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            for _ in range(3):
+                chunk = b"x" * 100
+                self.wfile.write(f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n")
+                self.wfile.flush()
+                time.sleep(0.1)
+            self.wfile.write(b"0\r\n\r\n")
+            return
         self.send_response(status)
         self.send_header("Content-Length", "2")
         self.end_headers()
@@ -89,6 +109,23 @@ def main() -> int:
         }
     )
     invalid_context = continue_trace({"traceparent": "00-xyz"})
+    combined_context = continue_trace(
+        {
+            "traceparent": (
+                f"00-{incoming_trace}-{incoming_parent}-01,"
+                f"00-{'0' * 32}-{'0' * 16}-00"
+            )
+        }
+    )
+    leading_context = continue_trace(
+        {"traceparent": f",00-{incoming_trace}-{incoming_parent}-01"}
+    )
+    sentry_context = continue_trace(
+        {
+            "sentry-trace": f"{'7' * 32}-{'8' * 16}-0",
+            "traceparent": f"00-{incoming_trace}-{incoming_parent}-01",
+        }
+    )
     context_ok = (
         context is not None
         and context.trace_id == incoming_trace
@@ -100,12 +137,24 @@ def main() -> int:
         and x_b3_context is not None
         and x_b3_context.sampled is False
         and invalid_context is None
+        and combined_context is not None
+        and combined_context.trace_id == incoming_trace
+        and combined_context.parent_span_id == incoming_parent
+        and leading_context is not None
+        and leading_context.trace_id == incoming_trace
+        and sentry_context is not None
+        and sentry_context.trace_id == "7" * 32
+        and sentry_context.parent_span_id == "8" * 16
+        and sentry_context.sampled is False
     )
     with start_transaction("continued", trace_context=context) as continued:
         headers = propagation_headers(continued)
         continued_parent = continued.parent_span_id
     propagation_ok = (
         continued_parent == incoming_parent
+        and headers["sentry-trace"].startswith(
+            f"{incoming_trace}-{continued.span_id}-1"
+        )
         and headers["traceparent"].startswith(
             f"00-{incoming_trace}-{continued.span_id}-01"
         )
@@ -125,6 +174,36 @@ def main() -> int:
             }
         ).baggage
         == continued.baggage
+    )
+    signed_span = start_span("signed-headers", op="test", bind=False)
+    signed_span.baggage["sentry-trace_id"] = "b" * 32
+    signed = _inject_propagation(
+        {
+            "Authorization": (
+                "AWS4-HMAC-SHA256 Credential=test/20260101/eu-west-1/sqs/aws4_request, "
+                "SignedHeaders=baggage;traceparent;b3, Signature=abc"
+            ),
+            "baggage": "vendor=value",
+            "traceparent": "existing-trace",
+        },
+        signed_span,
+    )
+    existing_sentry_baggage = _inject_propagation(
+        {"baggage": "vendor=value,sentry-trace_id=existing"},
+        signed_span,
+    )
+    existing_sentry_trace = _inject_propagation(
+        {"sentry-trace": "existing-trace", "baggage": "vendor=value"},
+        signed_span,
+    )
+    signed_span.finish()
+    signed_ok = (
+        signed["baggage"] == "vendor=value"
+        and signed["traceparent"] == "existing-trace"
+        and "b3" not in signed
+        and existing_sentry_baggage["baggage"]
+        == "vendor=value,sentry-trace_id=existing"
+        and existing_sentry_trace["sentry-trace"] == "existing-trace"
     )
 
     @trace("decorated")
@@ -259,6 +338,14 @@ def main() -> int:
             failed_response.read()
             failed_response.close()
             failed.close()
+            chunked = http.client.HTTPConnection(
+                "127.0.0.1", server.server_address[1]
+            )
+            chunked.request("GET", "/chunked")
+            chunked_response = chunked.getresponse()
+            chunked_body = chunked_response.read()
+            chunked_response.close()
+            chunked.close()
         urllib_span = [
             span for span in spans if span["name"] == f"GET {base}/users/1"
         ][-1]
@@ -268,9 +355,14 @@ def main() -> int:
         failed_span = [
             span for span in spans if span["name"] == f"GET {base}/fail"
         ][-1]
+        chunked_span = [
+            span for span in spans if span["name"] == f"GET {base}/chunked"
+        ][-1]
         http_ok = (
             urllib_body == b"ok"
             and client_body == b"ok"
+            and chunked_body == b"x" * 300
+            and chunked_span["duration_ms"] >= 250
             and urllib_span["parent_span_id"] == http_root.span_id
             and urllib_span["status"] == "ok"
             and urllib_span["attributes"]["http.status_code"] == 200
@@ -285,6 +377,25 @@ def main() -> int:
             and server.seen[-3]["traceparent"].startswith("00-")
             and bool(server.seen[-2]["b3"])
         )
+        clear_breadcrumbs()
+        crumb_span = _start_http_span("GET", "http://example.test/crumb")
+        _finish_http_span(
+            crumb_span,
+            "GET",
+            "http://example.test/crumb",
+            response=SimpleNamespace(status_code=200),
+        )
+        http_crumbs = [
+            crumb for crumb in get_breadcrumbs() if crumb.get("category") == "http"
+        ]
+        breadcrumb_ok = len(http_crumbs) == 1
+        clear_breadcrumbs()
+        safe_url_ok = (
+            _safe_url("http://[::1]:8080/path?token=secret")
+            == "http://[::1]:8080/path"
+            and _safe_url("http://example.test:bad/path?token=secret")
+            == "http://example.test/path"
+        )
         optional_ok = True
         available = all(
             importlib.util.find_spec(name) is not None
@@ -296,22 +407,31 @@ def main() -> int:
             httpx = importlib.import_module("httpx")
             aiohttp = importlib.import_module("aiohttp")
             instrument_http()
-            requests.get(f"{base}/requests", timeout=5).close()
-            urllib3.PoolManager().request("GET", f"{base}/urllib3")
-            with httpx.Client() as client:
-                client.get(f"{base}/httpx")
+            with start_transaction("optional-root") as optional_root:
+                requests.get(f"{base}/requests", timeout=5).close()
+                urllib3.PoolManager().request("GET", f"{base}/urllib3")
+                with httpx.Client() as client:
+                    client.get(f"{base}/httpx")
 
-            async def aiohttp_get() -> None:
-                async with aiohttp.ClientSession() as session, session.get(
-                    f"{base}/aiohttp"
-                ) as response:
-                    await response.read()
+                async def aiohttp_get() -> None:
+                    async with aiohttp.ClientSession() as session, session.get(
+                        f"{base}/aiohttp"
+                    ) as response:
+                        await response.read()
 
-            asyncio.run(aiohttp_get())
-            optional_ok = all(
-                any(span["name"] == f"GET {base}/{name}" for span in spans)
-                for name in ("requests", "urllib3", "httpx", "aiohttp")
-            )
+                asyncio.run(aiohttp_get())
+                optional_ok = (
+                    current_span() is optional_root
+                    and all(
+                        sum(
+                            1
+                            for span in spans
+                            if span["name"] == f"GET {base}/{name}"
+                        )
+                        == 1
+                        for name in ("requests", "urllib3", "httpx", "aiohttp")
+                    )
+                )
     finally:
         server.shutdown()
         server.server_close()
@@ -371,11 +491,14 @@ def main() -> int:
         "core": core_ok,
         "context": context_ok,
         "propagation": propagation_ok,
+        "signed_headers": signed_ok,
         "decorators": decorated_ok,
         "wsgi": wsgi_ok,
         "asgi": asgi_ok,
         "error": error_ok,
         "http": http_ok,
+        "breadcrumb": breadcrumb_ok,
+        "safe_url": safe_url_ok,
         "optional": optional_ok,
         "patched": "http.client" in patched,
         "config": config_ok,

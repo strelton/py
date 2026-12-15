@@ -5,6 +5,7 @@ import contextlib
 import functools
 import inspect
 import time
+import urllib.parse
 import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any, Optional
@@ -14,10 +15,12 @@ from strelton.core.stack import capture_exception
 from strelton.observability.tracing import continue_trace, start_transaction, tracing_enabled
 
 
-def _status_code(status: str) -> int:
+def _status_code(status: Any) -> int:
+    if isinstance(status, int) and not isinstance(status, bool):
+        return status
     try:
-        return int(status.split(" ", 1)[0])
-    except (ValueError, IndexError):
+        return int(str(status).split(" ", 1)[0])
+    except (TypeError, ValueError, IndexError):
         return 0
 
 
@@ -182,6 +185,20 @@ def _wsgi_path(environ: dict[str, Any]) -> str:
     return f"{script}{path_info}" or "/"
 
 
+def _host_parts(value: Any) -> tuple[str, Optional[int]]:
+    text = str(value or "").strip()
+    if not text:
+        return "", None
+    candidate = text if "://" in text else f"//{text}"
+    try:
+        parsed = urllib.parse.urlsplit(candidate)
+        hostname = parsed.hostname or ""
+        port = parsed.port
+    except ValueError:
+        return text, None
+    return hostname, port
+
+
 def _wsgi_span_attributes(environ: dict[str, Any]) -> dict[str, Any]:
     method = str(environ.get("REQUEST_METHOD", "")).upper()
     path = _wsgi_path(environ)
@@ -198,13 +215,16 @@ def _wsgi_span_attributes(environ: dict[str, Any]) -> dict[str, Any]:
         "url.path": path,
         "network.protocol.name": scheme,
     }
-    if host:
-        attributes["server.address"] = host
+    hostname, host_port = _host_parts(host)
+    if hostname:
+        attributes["server.address"] = hostname
         attributes["url.full"] = f"{scheme}://{host}{path}"
+        if host_port is not None:
+            attributes["server.port"] = host_port
     port = environ.get("SERVER_PORT")
     if port:
         with contextlib.suppress(TypeError, ValueError):
-            attributes["server.port"] = int(port)
+            attributes.setdefault("server.port", int(port))
     client = environ.get("REMOTE_ADDR")
     if client:
         attributes["client.address"] = str(client)
@@ -227,12 +247,11 @@ def _asgi_span_attributes(scope: dict[str, Any], path: str) -> dict[str, Any]:
         "network.protocol.name": scheme,
     }
     if host:
-        attributes["server.address"] = host
+        hostname, host_port = _host_parts(host)
+        attributes["server.address"] = hostname or host
         attributes["url.full"] = f"{scheme}://{host}{path}"
-        if ":" in host:
-            _, _, port = host.rpartition(":")
-            if port.isdigit():
-                attributes["server.port"] = int(port)
+        if host_port is not None:
+            attributes["server.port"] = host_port
     client = scope.get("client")
     if client:
         attributes["client.address"] = str(client[0])
@@ -244,6 +263,7 @@ def _asgi_span_attributes(scope: dict[str, Any], path: str) -> dict[str, Any]:
 
 def _wsgi_trace_headers(environ: dict[str, Any]) -> dict[str, str]:
     return {
+        "sentry-trace": environ.get("HTTP_SENTRY_TRACE", ""),
         "traceparent": environ.get("HTTP_TRACEPARENT", ""),
         "tracestate": environ.get("HTTP_TRACESTATE", ""),
         "baggage": environ.get("HTTP_BAGGAGE", ""),
@@ -267,7 +287,7 @@ def _asgi_trace_headers(scope: dict[str, Any]) -> dict[str, str]:
             if isinstance(value, bytes)
             else str(value)
         )
-        headers[name] = text
+        headers.setdefault(name, text)
     return headers
 
 
@@ -298,7 +318,7 @@ class WSGIMiddleware:
         status_holder = {"status": 0}
 
         def capture_start_response(
-            status: str,
+            status: Any,
             headers: list[tuple[str, str]],
             exc_info: Any = None,
         ) -> Any:
@@ -399,7 +419,7 @@ class ASGIMiddleware:
 
         async def capture_send(message: dict[str, Any]) -> Any:
             if message.get("type") == "http.response.start":
-                status_holder["status"] = int(message.get("status", 0))
+                status_holder["status"] = _status_code(message.get("status", 0))
                 message["headers"] = _append_header(
                     list(message.get("headers") or []),
                     b"x-request-id",
@@ -469,7 +489,9 @@ class ASGIMiddleware:
 
         async def capture_send(message: dict[str, Any]) -> Any:
             if message.get("type") == "websocket.close":
-                status_holder["status"] = int(message.get("code", 1000) or 1000)
+                status_holder["status"] = _status_code(
+                    message.get("code", 1000) or 1000
+                )
             return await send(message)
 
         path = str(scope.get("path", ""))

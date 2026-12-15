@@ -1,6 +1,7 @@
 import builtins
 import os
 import re
+import sys
 import sysconfig
 import threading
 import time
@@ -67,7 +68,10 @@ def _absolute_path(path: str) -> str:
     cached = _ABS_CACHE.get(key)
     if cached is not None:
         return cached
-    value = os.path.abspath(path)
+    try:
+        value = os.path.abspath(path)
+    except Exception:
+        return ""
     if len(_ABS_CACHE) >= 2048:
         _ABS_CACHE.clear()
     _ABS_CACHE[key] = value
@@ -114,6 +118,25 @@ def capture_exception(
         set(),
         max(0, max_notes),
     )
+
+
+def capture_stack(
+    max_frames: int = DEFAULT_MAX_FRAMES,
+    roots: Optional[Iterable[str]] = None,
+) -> list[dict[str, Any]]:
+    resolved = _resolve_roots(roots)
+    limit = max(1, max_frames)
+    frames: list[dict[str, Any]] = []
+    try:
+        frame: Any = sys._getframe(1)
+    except (AttributeError, ValueError):
+        return frames
+    while frame is not None and len(frames) < limit:
+        if not _traceback_hidden(frame):
+            frames.append(_frame_info(frame, frame.f_lineno, resolved))
+        frame = frame.f_back
+    frames.reverse()
+    return frames
 
 
 def _resolve_roots(roots: Optional[Iterable[str]]) -> tuple[str, ...]:
@@ -331,7 +354,7 @@ def _traceback_hidden(frame: Any) -> bool:
         return False
 
 
-def _frame_info(frame: Any, lineno: int, roots: tuple[str, ...]) -> dict[str, Any]:
+def _frame_info(frame: Any, lineno: Any, roots: tuple[str, ...]) -> dict[str, Any]:
     code = frame.f_code
     filename = code.co_filename
     if not isinstance(filename, str):
@@ -349,9 +372,17 @@ def _frame_info(frame: Any, lineno: int, roots: tuple[str, ...]) -> dict[str, An
         "function": function,
         "filename": _normalize_filename(abs_path, roots, in_app) if abs_path else "",
         "abs_path": abs_path,
-        "lineno": int(lineno),
+        "lineno": _safe_lineno(lineno),
         "in_app": in_app,
     }
+
+
+def _safe_lineno(value: Any) -> Optional[int]:
+    try:
+        lineno = int(value)
+    except (TypeError, ValueError):
+        return None
+    return lineno if lineno > 0 else None
 
 
 def _module_from_path(filename: str) -> str:
@@ -405,5 +436,6 @@ __all__ = [
     "DEFAULT_MAX_GROUP_TOTAL",
     "DEFAULT_MAX_NOTES",
     "capture_exception",
+    "capture_stack",
     "normalize_message",
 ]

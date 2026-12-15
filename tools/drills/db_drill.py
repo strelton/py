@@ -60,7 +60,11 @@ def main() -> int:
         checks["db_span"] = (
             span.get("op") == "db"
             and attributes.get("db.system") == "postgresql"
+            and attributes.get("db.system.name") == "postgresql"
+            and attributes.get("db.namespace") == "app"
             and attributes.get("db.statement")
+            == "SELECT * FROM users WHERE name = ?"
+            and attributes.get("db.query.text")
             == "SELECT * FROM users WHERE name = ?"
             and bool(attributes.get("db.statement.fingerprint"))
             and "secret" not in json.dumps(span)

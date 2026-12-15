@@ -56,6 +56,25 @@ def main() -> int:
     checks["error"] = events[-1]["status"] == "error" and any(
         span["status"] == "error" for span in spans
     )
+
+    events.clear()
+    with contextlib.suppress(RuntimeError), agent_run(
+        "failing", run_id="run-err", handler=events.append
+    ):
+        raise RuntimeError("run down")
+    checks["run_error"] = (
+        events[-1]["kind"] == "run"
+        and events[-1]["status"] == "error"
+        and events[-1]["error_type"] == "RuntimeError"
+        and spans[-1]["status"] == "error"
+    )
+
+    def broken_handler(event):
+        raise RuntimeError("handler failed")
+
+    with agent_run("guarded", handler=broken_handler) as guarded:
+        guarded.record("tool", "noop", 1.0)
+    checks["handler_error"] = True
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1
 

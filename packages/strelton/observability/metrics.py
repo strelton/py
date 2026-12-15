@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import format_attribute, sanitize
 
 _OVERFLOW = "__overflow__"
 _MAX_EXEMPLARS = 10
@@ -25,12 +25,14 @@ class Exemplar:
     span_id: str = ""
 
     def snapshot(self) -> dict[str, Any]:
-        return {
+        result: dict[str, Any] = {
             "value": self.value,
             "timestamp": self.timestamp,
-            "trace_id": self.trace_id,
-            "span_id": self.span_id,
         }
+        if self.trace_id and self.span_id:
+            result["trace_id"] = self.trace_id
+            result["span_id"] = self.span_id
+        return result
 
 
 class ExponentialHistogram:
@@ -397,7 +399,7 @@ def _tags(
     active = guard or _DEFAULT_GUARD
     cleaned = active.apply(name, tags)
     return {
-        _metric_tag_key(key): sanitize(value)
+        _metric_tag_key(key): format_attribute(value)
         for key, value in cleaned.items()
     }
 

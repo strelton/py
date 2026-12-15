@@ -7,7 +7,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Any, Optional, cast
 
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import format_attribute
 from strelton.core.stack import capture_exception as exception_snapshot
 from strelton.core.stack import normalize_message
 
@@ -25,6 +25,8 @@ _DEFAULT_ATTRIBUTES = frozenset(
         "method",
         "request_id",
         "route",
+        "sentry.message.template",
+        "sentry.origin",
         "service",
         "span_id",
         "status_code",
@@ -32,7 +34,11 @@ _DEFAULT_ATTRIBUTES = frozenset(
         "user_id",
     }
 )
+_MESSAGE_PARAMETER_PREFIX = "sentry.message.parameters."
 _ACTIVE = threading.local()
+_STANDARD_RECORD_FIELDS = frozenset(
+    logging.LogRecord("", 0, "", 0, "", (), None).__dict__
+) | {"asctime", "message"}
 
 
 @dataclass
@@ -230,6 +236,15 @@ class StreltonLogHandler(logging.Handler):
                 for key in _DEFAULT_ATTRIBUTES
                 if key != "logger" and hasattr(record, key)
             }
+            for key, value in record.__dict__.items():
+                if key in _STANDARD_RECORD_FIELDS or key.startswith("_"):
+                    continue
+                attributes.setdefault(key, value)
+            if record.args:
+                for key, value in _record_parameters(record.args).items():
+                    attributes[f"{_MESSAGE_PARAMETER_PREFIX}{key[:100]}"] = value
+                attributes["sentry.message.template"] = str(record.msg)
+            attributes["sentry.origin"] = "auto.logger.log"
             capture_log(
                 safe_log_message(record),
                 _record_level(record),
@@ -303,15 +318,40 @@ def _attributes(
         return {}
     result: dict[str, Any] = {}
     for key, value in attributes.items():
-        if policy.allowed_attributes is not None and key not in policy.allowed_attributes:
+        if (
+            policy.allowed_attributes is not None
+            and key not in policy.allowed_attributes
+            and not key.startswith(_MESSAGE_PARAMETER_PREFIX)
+        ):
             continue
         if value is None:
             continue
-        cleaned = sanitize(value)
+        cleaned = format_attribute(value)
         result[str(key)[:100]] = cleaned
         if len(result) >= policy.max_attributes:
             break
     return result
+
+
+def _record_parameters(args: Any) -> dict[str, Any]:
+    if isinstance(args, Mapping):
+        return {str(key): value for key, value in args.items()}
+    if isinstance(args, tuple):
+        return {str(index): value for index, value in enumerate(args)}
+    return {"0": args}
+
+
+def _format_parameters(message: str, parameters: Mapping[str, Any]) -> str:
+    values = _SafeDict({str(key): value for key, value in parameters.items()})
+    try:
+        return message.format_map(values)
+    except Exception:
+        return message
+
+
+class _SafeDict(dict[str, Any]):
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
 
 
 def _exception(value: Any) -> Optional[BaseException]:

@@ -74,6 +74,19 @@ def main() -> int:
             and bool(exemplars[0].get("span_id"))
         )
 
+        distribution("latency-untraced", 1.0)
+        strelton.flush(2.0)
+        untraced = (
+            _last_named(server, "latency-untraced")
+            .get("value", {})
+            .get("exemplars", [])
+        )
+        checks["exemplar_untraced"] = (
+            len(untraced) == 1
+            and "trace_id" not in untraced[0]
+            and "span_id" not in untraced[0]
+        )
+
         first = ExponentialHistogram()
         for value in (1.0, 2.0, 3.0):
             first.observe(value)

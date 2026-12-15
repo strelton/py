@@ -142,7 +142,7 @@ def aiohttp_middleware(
         try:
             with isolation(request_id=request_id, http_method=method, http_path=path):
                 response = await handler(request)
-            event["status"] = int(getattr(response, "status", 0) or 0)
+            event["status"] = _response_status(response)
             return response
         except BaseException as exc:
             if not _clean_exit(exc):
@@ -176,7 +176,7 @@ def sanic_middleware(
         if data is None:
             return response
         event, span, started = data
-        event["status"] = int(getattr(response, "status", 0) or 0)
+        event["status"] = _response_status(response)
         _finish(event, span, started, handler)
         return response
 
@@ -232,6 +232,16 @@ def _clean_exit(exc: BaseException) -> bool:
     if isinstance(exc, (KeyboardInterrupt, GeneratorExit, asyncio.CancelledError)):
         return True
     return isinstance(exc, SystemExit) and exc.code in (None, 0)
+
+
+def _response_status(response: Any) -> int:
+    value = getattr(response, "status", 0) or 0
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    try:
+        return int(str(value).split(" ", 1)[0])
+    except (TypeError, ValueError, IndexError):
+        return 0
 
 
 def _event(framework: str, request_id: str, method: str, path: str) -> dict[str, Any]:

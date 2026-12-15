@@ -39,19 +39,34 @@ Entries are newest first and describe work landed in this repository.
 
 ### Fixed
 
+- Non-finite float attribute values (`inf`, `-inf`, `nan`) are stringified before
+  delivery instead of producing invalid JSON.
+- `capture_exception`, `capture_message`, `capture_event` and `capture_checkin`
+  return `None` when the event is dropped, and user-level drops are reported as
+  discarded events with the matching category.
+- A raising `event_scrubber` keeps the event and continues delivery, while a
+  raising `before_send` drops the event and records a callback error.
+- HTTP server spans expose the parsed hostname in `server.address` and the port
+  in `server.port` instead of combining both in `server.address`.
 - `flush` and `close` now share one deadline, clear the idle marker before
   publishing work, and unregister transport atexit callbacks on shutdown.
 - Serialization failures are counted as rejected or dropped events, and invalid
   queue entries no longer terminate a transport worker.
 - Breadcrumbs are attached only to error and message events, not logs, metrics,
-  spans or check-ins.
+  spans or check-ins, and an explicit `None` breadcrumbs value is replaced with
+  the captured breadcrumb list.
 - Explicit fingerprint lists and implicit grouping use the same NUL separator.
 - Breadcrumbs are returned in timestamp order even when they were captured out
   of order.
 - WSGI request paths include `SCRIPT_NAME`, and HTTP spans expose
   `http.response.status_code` alongside the legacy `http.status_code` key.
-- Log handlers fall back to the numeric level when an application overrides a
-  level name, instead of silently treating the record as informational.
+- Log handlers forward custom `extra` fields as log attributes when the policy
+  allows them, and fall back to the numeric level when an application overrides
+  a level name instead of silently treating the record as informational.
+- Log handlers and the `strelton.logger` facade send raw interpolation
+  parameters as `sentry.message.parameters.*` attributes, retain the unformatted
+  template, and format `str.format` placeholders without failing on missing
+  keys.
 - A `before_send` hook that returns a non-mapping now drops the event instead of
   sending the original event.
 - Span and scope teardown tolerate `LookupError` while resetting context tokens.
@@ -59,6 +74,45 @@ Entries are newest first and describe work landed in this repository.
   `KeyboardInterrupt`, `GeneratorExit` or clean `SystemExit` as request errors.
 - Metric names, units and tag keys are normalized to the Sentry wire format
   before delivery instead of being truncated as-is.
+- Traced HTTP client calls record one HTTP breadcrumb instead of two, and their
+  spans stay open until the response body is read or the response is closed.
+- Nested HTTP instrumentation no longer creates an extra unfinished span or
+  leaves a stale current span when a client library calls another instrumented
+  layer.
+- Distribution metrics without an active span no longer emit empty `trace_id`
+  and `span_id` values in their exemplars.
+- Release detection prefers `HEROKU_BUILD_COMMIT` over the deprecated
+  `HEROKU_SLUG_COMMIT`.
+- Outgoing HTTP propagation leaves AWS SigV4-signed headers and existing
+  Sentry `baggage` members untouched.
+- URL sanitization keeps IPv6 literals bracketed and tolerates invalid ports
+  without raising from the instrumentation layer.
+- WSGI middleware accepts integer status codes from frameworks such as Falcon.
+- Combined `traceparent` and B3 headers use the first non-empty value, and
+  duplicate ASGI or gRPC metadata entries keep the first occurrence.
+- Async gRPC client and server interceptors keep isolation scopes and spans
+  active across awaits, including streaming handlers.
+- AI streaming instrumentation keeps async spans open until the stream is
+  consumed, records iteration failures instead of leaking an open span, and
+  finishes the span when a stream is closed early.
+- AI instrumentation tolerates responses with failing properties and handlers
+  that raise, so observability errors cannot fail a successful model call.
+- Failed AI agent runs emit a run event with `error` status and the exception
+  type instead of leaving the run marked as successful.
+- Database spans include `db.system.name`, `db.operation.name`, `db.namespace`
+  and `db.query.text` alongside the legacy attribute names.
+- Stack frame snapshots tolerate filenames that cannot be resolved to absolute
+  paths and line numbers that are missing or invalid.
+- Attached stacktraces now use the same in-app and absolute-path rules as
+  exception frames instead of marking every frame as application code.
+- Missing attachment paths degrade to an empty payload instead of raising.
+- Source context handles frames without a usable line number.
+- Celery task publishing propagates the active trace context while preserving
+  user-provided headers and third-party baggage members.
+- Incoming `sentry-trace` headers are honored ahead of generic W3C trace
+  headers, WSGI middleware forwards `HTTP_SENTRY_TRACE`, outgoing propagation
+  emits `sentry-trace`, and a caller-supplied `sentry-trace` value is not
+  overwritten.
 
 ### Removed
 

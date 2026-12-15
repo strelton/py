@@ -6,6 +6,7 @@ from ingest.simulator import IngestServer
 
 import strelton
 from strelton.logs import (
+    LogPolicy,
     LogSampler,
     StreltonLogHandler,
     capture_log,
@@ -99,6 +100,38 @@ def main() -> int:
         checks["custom_level"] = custom.get("level") == "warning"
         logger.removeHandler(handler)
         handler.close()
+
+        extra_logger = logging.getLogger("app.drill.logs.extra")
+        extra_logger.handlers = []
+        extra_logger.propagate = False
+        extra_logger.setLevel(logging.INFO)
+        extra_handler = install_log_handler(
+            extra_logger, policy=LogPolicy(allowed_attributes=None)
+        )
+        extra_logger.info("extra %d", 11, extra={"order_id": "o-11"})
+        strelton.flush(2.0)
+        extra = _last(server)
+        extra_attributes = extra.get("attributes", {})
+        checks["handler_extra"] = (
+            extra.get("message") == "extra 11"
+            and extra_attributes.get("order_id") == "o-11"
+            and extra_attributes.get("sentry.message.parameters.0") == 11
+            and extra_attributes.get("sentry.message.template") == "extra %d"
+            and extra_attributes.get("sentry.origin") == "auto.logger.log"
+        )
+        extra_logger.removeHandler(extra_handler)
+        extra_handler.close()
+
+        strelton.logger.info("public {user}", user="u-1")
+        strelton.flush(2.0)
+        public_parameter = _last(server)
+        public_attributes = public_parameter.get("attributes", {})
+        checks["logger_parameters"] = (
+            public_parameter.get("message") == "public u-1"
+            and public_attributes.get("sentry.message.parameters.user") == "u-1"
+            and public_attributes.get("sentry.message.template") == "public {user}"
+            and public_attributes.get("sentry.origin") == "auto.logger.log"
+        )
 
         structlog_processor(
             SimpleNamespace(name="struct"),

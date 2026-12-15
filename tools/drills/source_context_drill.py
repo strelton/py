@@ -9,6 +9,7 @@ import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from strelton import cli
@@ -78,6 +79,14 @@ def main() -> int:
     checks["combined"] = (
         context.get("locals", {}).get("safe") == 42
         and "source" in context
+    )
+    no_line = SimpleNamespace(
+        f_code=SimpleNamespace(co_filename=__file__, co_name="no_line"),
+        f_lineno=None,
+    )
+    guarded = capture_source_context(no_line, SourceContextPolicy(enabled=True))
+    checks["none_lineno"] = (
+        guarded.get("lineno") == 1 and bool(guarded.get("lines"))
     )
 
     with tempfile.TemporaryDirectory() as directory:

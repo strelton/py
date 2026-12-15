@@ -150,9 +150,9 @@ def main() -> int:
         checks.update(
             {
                 "facade_init": initialized,
-                "facade_ignore": ignored_id is not None and len(seen) == 1,
+                "facade_ignore": ignored_id is None and len(seen) == 1,
                 "facade_dedupe": first_id is not None
-                and second_id is not None
+                and second_id is None
                 and len(seen) == 1,
                 "facade_stats": len(stats) == 1
                 and next(iter(stats.values()))["suppressed"] == 1,

@@ -8,7 +8,7 @@ from strelton.celery_integration import (
     instrument_celery,
     instrument_celery_task,
 )
-from strelton.tracing import configure_tracing, set_span_sink
+from strelton.tracing import configure_tracing, set_span_sink, start_span
 
 
 def main() -> int:
@@ -93,6 +93,33 @@ def main() -> int:
         and wrapped_events[0]["task_name"] == "drill.wrapped"
         and wrapped_events[0]["retries"] == 2
         and wrapped_events[0]["trace_id"] == trace_id
+    )
+
+    outbound: list[dict[str, Any]] = []
+
+    def apply_async(**kwargs: Any) -> None:
+        outbound.append(kwargs)
+
+    producer_task = SimpleNamespace(
+        name="drill.producer",
+        request=SimpleNamespace(id="task-2", retries=0, headers={}),
+        run=lambda: None,
+        apply_async=apply_async,
+    )
+    instrument_celery_task(producer_task, tracing=True)
+    with start_span("producer") as span:
+        span.baggage["custom"] = "1"
+        producer_task.apply_async(
+            headers={"x-user": "kept", "baggage": "vendor=value"}
+        )
+    propagated = outbound[-1]["headers"]
+    checks["propagation"] = (
+        propagated.get("traceparent", "").startswith(
+            f"00-{span.trace_id}-{span.span_id}-"
+        )
+        and propagated.get("x-user") == "kept"
+        and "vendor=value" in propagated.get("baggage", "")
+        and "custom=1" in propagated.get("baggage", "")
     )
 
     direct = CeleryInstrumentation(handler=wrapped_events.append, tracing=False)

@@ -76,7 +76,10 @@ def capture_source_context(
     lines = linecache.getlines(filename)
     if not lines:
         return {}
-    lineno = max(1, int(frame.f_lineno))
+    try:
+        lineno = max(1, int(frame.f_lineno))
+    except (TypeError, ValueError):
+        lineno = 1
     start = max(1, lineno - active.context_lines)
     end = min(len(lines), lineno + active.context_lines)
     selected: list[dict[str, Any]] = []

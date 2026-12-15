@@ -118,9 +118,21 @@ def main() -> int:
         strelton.add_breadcrumb("manual", "facade step")
         logging.getLogger("facade-app").warning("facade log")
         strelton.capture_message("facade event")
+        strelton.capture_event(
+            {"type": "message", "message": "explicit none", "breadcrumbs": None}
+        )
         strelton.flush(2.0)
-        event = events[-1] if events else {}
+        event = next(
+            item for item in events if item.get("message") == "facade event"
+        )
+        explicit_none = next(
+            item for item in events if item.get("message") == "explicit none"
+        )
         breadcrumbs = event.get("breadcrumbs", [])
+        explicit_breadcrumbs = explicit_none.get("breadcrumbs")
+        checks["explicit_none"] = isinstance(explicit_breadcrumbs, list) and {
+            item.get("category") for item in explicit_breadcrumbs
+        } >= {"manual", "log"}
         checks["facade_init"] = initialized is True
         checks["facade_breadcrumbs"] = {item["category"] for item in breadcrumbs} >= {
             "manual",

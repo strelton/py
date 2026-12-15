@@ -53,7 +53,8 @@ Entries are newest first and describe work landed in this repository.
 - Serialization failures are counted as rejected or dropped events, and invalid
   queue entries no longer terminate a transport worker.
 - Breadcrumbs are attached only to error and message events, not logs, metrics,
-  spans or check-ins.
+  spans or check-ins, and an explicit `None` breadcrumbs value is replaced with
+  the captured breadcrumb list.
 - Explicit fingerprint lists and implicit grouping use the same NUL separator.
 - Breadcrumbs are returned in timestamp order even when they were captured out
   of order.
@@ -62,6 +63,10 @@ Entries are newest first and describe work landed in this repository.
 - Log handlers forward custom `extra` fields as log attributes when the policy
   allows them, and fall back to the numeric level when an application overrides
   a level name instead of silently treating the record as informational.
+- Log handlers and the `strelton.logger` facade send raw interpolation
+  parameters as `sentry.message.parameters.*` attributes, retain the unformatted
+  template, and format `str.format` placeholders without failing on missing
+  keys.
 - A `before_send` hook that returns a non-mapping now drops the event instead of
   sending the original event.
 - Span and scope teardown tolerate `LookupError` while resetting context tokens.

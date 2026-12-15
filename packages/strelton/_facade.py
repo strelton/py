@@ -1289,7 +1289,8 @@ def _enrich(event: dict[str, Any]) -> dict[str, Any]:
             for index in range(len(crumbs) - 1)
         ):
             crumbs.sort(key=_crumb_timestamp)
-        enriched.setdefault("breadcrumbs", crumbs)
+        if enriched.get("breadcrumbs") is None:
+            enriched["breadcrumbs"] = crumbs
     state = _state
     if state is not None:
         enriched["environment"] = state.config.environment

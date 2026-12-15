@@ -1,3 +1,4 @@
+import asyncio
 import contextlib
 import json
 from dataclasses import dataclass
@@ -63,6 +64,63 @@ class Stream:
 class Streaming:
     def create(self, **kwargs):
         return Stream()
+
+
+class FailingStream:
+    def __init__(self):
+        self.count = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        self.count += 1
+        if self.count == 1:
+            return {"delta": "a"}
+        raise RuntimeError("stream boom")
+
+
+class FailingStreaming:
+    def create(self, **kwargs):
+        return FailingStream()
+
+
+class AsyncStream:
+    def __init__(self):
+        self.items = iter([{"delta": "a"}, {"delta": "b"}])
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        try:
+            return next(self.items)
+        except StopIteration:
+            raise StopAsyncIteration from None
+
+
+class AsyncStreaming:
+    async def create(self, **kwargs):
+        return AsyncStream()
+
+
+class AsyncFailingStream:
+    def __init__(self):
+        self.count = 0
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        self.count += 1
+        if self.count == 1:
+            return {"delta": "a"}
+        raise RuntimeError("stream boom")
+
+
+class AsyncFailingStreaming:
+    async def create(self, **kwargs):
+        return AsyncFailingStream()
 
 
 class OptCompletions:
@@ -138,6 +196,47 @@ def main() -> int:
     checks["stream"] = (
         events[-1]["chunks"] == 2
         and events[-1]["time_to_first_token_ms"] is not None
+    )
+
+    failing_stream_client = FailingStreaming()
+    instrument_ai_client(
+        failing_stream_client, "openai", paths=("create",), handler=events.append
+    )
+    with contextlib.suppress(RuntimeError):
+        list(failing_stream_client.create(model="gpt-stream"))
+    checks["stream_error"] = (
+        events[-1]["status"] == "error"
+        and events[-1]["error_type"] == "RuntimeError"
+        and spans[-1]["status"] == "error"
+    )
+
+    async def consume_async_stream() -> list:
+        async_client = AsyncStreaming()
+        instrument_ai_client(
+            async_client, "openai", paths=("create",), handler=events.append
+        )
+        stream = await async_client.create(model="gpt-stream")
+        return [chunk async for chunk in stream]
+
+    checks["async_stream"] = len(asyncio.run(consume_async_stream())) == 2 and (
+        events[-1]["chunks"] == 2
+    )
+
+    async def consume_async_stream_error() -> None:
+        async_client = AsyncFailingStreaming()
+        instrument_ai_client(
+            async_client, "openai", paths=("create",), handler=events.append
+        )
+        stream = await async_client.create(model="gpt-stream")
+        async for _ in stream:
+            pass
+
+    with contextlib.suppress(RuntimeError):
+        asyncio.run(consume_async_stream_error())
+    checks["async_stream_error"] = (
+        events[-1]["status"] == "error"
+        and events[-1]["error_type"] == "RuntimeError"
+        and spans[-1]["status"] == "error"
     )
     print(json.dumps(checks, sort_keys=True))
     return 0 if all(checks.values()) else 1

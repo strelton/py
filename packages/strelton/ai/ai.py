@@ -252,6 +252,9 @@ class _AIStream:
     ) -> None:
         self._stream = stream
         self._iterator = iter(stream) if hasattr(stream, "__iter__") else None
+        self._async_iterator = (
+            stream.__aiter__() if hasattr(stream, "__aiter__") else None
+        )
         self._span = span
         self._started = started
         self._finalize = finalize
@@ -268,6 +271,9 @@ class _AIStream:
         except StopIteration:
             self._finish()
             raise
+        except BaseException as exc:
+            self._finish(exc)
+            raise
         self._observe()
         return chunk
 
@@ -276,9 +282,15 @@ class _AIStream:
 
     async def __anext__(self) -> Any:
         try:
-            chunk = await self._stream.__anext__()
+            if self._async_iterator is not None:
+                chunk = await self._async_iterator.__anext__()
+            else:
+                chunk = await self._stream.__anext__()
         except StopAsyncIteration:
             self._finish()
+            raise
+        except BaseException as exc:
+            self._finish(exc)
             raise
         self._observe()
         return chunk
@@ -288,11 +300,11 @@ class _AIStream:
         if self._first is None:
             self._first = (time.perf_counter() - self._started) * 1000.0
 
-    def _finish(self) -> None:
+    def _finish(self, error: Optional[BaseException] = None) -> None:
         if self._done:
             return
         self._done = True
-        self._finalize(None, self._first, self._count)
+        self._finalize(None, self._first, self._count, error)
         self._span.finish()
 
 
@@ -369,23 +381,8 @@ def instrument_ai_call(
             span = start_span(f"ai {kwargs.get('model', 'unknown')}", op="ai")
             started = time.perf_counter()
             try:
-                with span:
-                    result = await func(*args, **kwargs)
-                    _finalize(
-                        span,
-                        provider,
-                        path,
-                        _model(result, kwargs),
-                        started,
-                        _usage(result),
-                        _finish_reason(result),
-                        price_table=price_table,
-                        handler=handler,
-                        request_content=_request_content(args, kwargs),
-                        response_content=_response_content(result),
-                        content_policy=content_policy,
-                    )
-                    return result
+                span.__enter__()
+                result = await func(*args, **kwargs)
             except Exception as exc:
                 _finalize(
                     span,
@@ -400,7 +397,48 @@ def instrument_ai_call(
                     handler=handler,
                     content_policy=content_policy,
                 )
+                span.__exit__(type(exc), exc, None)
                 raise
+            if _stream_like(result) and hasattr(result, "__aiter__"):
+                def finish(
+                    _: Any,
+                    ttft: Optional[float],
+                    chunks: int,
+                    error: Optional[BaseException] = None,
+                ) -> None:
+                    _finalize(
+                        span,
+                        provider,
+                        path,
+                        str(kwargs.get("model") or "unknown"),
+                        started,
+                        _usage(None),
+                        None,
+                        error=error,
+                        ttft_ms=ttft,
+                        chunks=chunks,
+                        price_table=price_table,
+                        handler=handler,
+                        content_policy=content_policy,
+                    )
+
+                return _AIStream(result, span, started, finish)
+            _finalize(
+                span,
+                provider,
+                path,
+                _model(result, kwargs),
+                started,
+                _usage(result),
+                _finish_reason(result),
+                price_table=price_table,
+                handler=handler,
+                request_content=_request_content(args, kwargs),
+                response_content=_response_content(result),
+                content_policy=content_policy,
+            )
+            span.__exit__(None, None, None)
+            return result
 
         return async_wrapper
 
@@ -428,7 +466,12 @@ def instrument_ai_call(
             span.__exit__(type(exc), exc, None)
             raise
         if _stream_like(result):
-            def finish(_: Any, ttft: Optional[float], chunks: int) -> None:
+            def finish(
+                _: Any,
+                ttft: Optional[float],
+                chunks: int,
+                error: Optional[BaseException] = None,
+            ) -> None:
                 _finalize(
                     span,
                     provider,
@@ -437,6 +480,7 @@ def instrument_ai_call(
                     started,
                     _usage(None),
                     None,
+                    error=error,
                     ttft_ms=ttft,
                     chunks=chunks,
                     price_table=price_table,

@@ -137,8 +137,8 @@ def test_enriched_event_does_not_duplicate_frames():
 
 
 def test_integration_health_reports_instrumented_state():
+    Flask = pytest.importorskip("flask").Flask
     from strelton.integrations.frameworks import install_flask
-    from flask import Flask
 
     app = Flask(__name__)
     install_flask(app)

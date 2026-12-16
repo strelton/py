@@ -352,6 +352,7 @@ def test_blacksheep_exception_handler(events):
 
 def test_sanic_exception_handler(events):
     pytest.importorskip("sanic")
+    pytest.importorskip("sanic_testing")
     from sanic import Sanic
 
     from strelton.integrations.frameworks import sanic_instrument

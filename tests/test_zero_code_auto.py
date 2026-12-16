@@ -274,6 +274,56 @@ def test_httpx_zero_code():
     assert events and events[0]["status"] == 200
 
 
+def test_init_after_django_import_does_not_deadlock():
+    pytest.importorskip("django")
+    code = (
+        "import json\n"
+        "import django\n"
+        + _init_line()
+        + "print('RESULT:' + json.dumps({'ok': True}))\n"
+    )
+    assert _run(code) == {"ok": True}
+
+
+def test_init_framework_applies_zero_config(tmp_path):
+    pytest.importorskip("flask")
+    app = tmp_path / "app.py"
+    app.write_text(
+        "from flask import Flask\napp = Flask(__name__)\n",
+        encoding="utf-8",
+    )
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(PACKAGES)
+    env["STRELTON_CONFIG_DIR"] = str(tmp_path / "config")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "strelton",
+            "--json",
+            "init",
+            "--dsn",
+            DSN,
+            "--framework",
+            "flask",
+            "--root",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=env,
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["framework"] == "flask"
+    assert payload["applied"] == ["app.py"]
+    assert payload["verify"]["ok"] is True
+    updated = app.read_text(encoding="utf-8")
+    assert "# strelton:wizard" in updated
+    assert "strelton.init()" in updated
+
+
 def test_framework_auto_emits_trace():
     pytest.importorskip("flask")
     code = (

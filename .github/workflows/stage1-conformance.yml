@@ -55,6 +55,48 @@ jobs:
         run: python -m pytest -q tests/test_delivery_proof.py
 
 
+  stage2-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install zero-config test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest django flask fastapi starlette celery sqlalchemy requests httpx
+      - name: Verify the public verification and zero-config paths
+        env:
+          PYTHONPATH: packages
+        run: >-
+          python -m pytest -q
+          tests/test_verify.py
+          tests/test_zero_code_auto.py
+          tests/test_migrate.py
+
+
+  simulator-canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest
+      - name: Run deterministic ingest simulator and eight canary SDKs
+        env:
+          PYTHONPATH: packages:tools
+        run: >-
+          python -m pytest -q
+          tests/test_transport_event_id.py
+          tests/test_ingest_simulator_deterministic.py
+          tests/test_canary.py
+
+
   benchmarks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -125,11 +167,16 @@ jobs:
       - name: Install framework test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest httpx django flask fastapi starlette bottle falcon quart litestar aiohttp tornado blacksheep sanic
+          python -m pip install pytest httpx django flask fastapi starlette bottle falcon quart litestar aiohttp tornado blacksheep sanic pyramid cherrypy hug robyn reflex
       - name: Run real-framework conformance
         env:
           PYTHONPATH: packages
-        run: python -m pytest -q tests/test_framework_error_conformance.py tests/test_claims.py
+          STRELTON_REQUIRE_FRAMEWORKS: "1"
+        run: >-
+          python -m pytest -q
+          tests/test_framework_presence.py
+          tests/test_framework_error_conformance.py
+          tests/test_claims.py
 
   python-matrix:
     name: python-${{ matrix.python-version }}

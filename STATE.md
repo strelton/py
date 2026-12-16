@@ -2,13 +2,25 @@
 
 Last updated: 2026-12-13
 
-Branch: `stage1-complete-clean` (pushed to origin)
+Branch: `stage2-complete`
 Local detailed history: `stage1-complete`
 Mission: complete all 173 items in `/workspace/stage1_attachments/improvements.txt`.
 
 ## Current wave
 
-Complete. All 173 improvement items are DONE with test evidence in ITEMS.csv.
+Stage 2 complete. See `STAGE2_REPORT.md`.
+
+- A02: zero-config auto-instrumentation for Django, Flask, FastAPI,
+  Starlette, Celery and SQLAlchemy, including the Django pre-import deadlock
+  fix.
+- D01: `strelton verify` with config, init, framework, error, message, log,
+  metric, trace and transport stages.
+- D05: policy-compliant `strelton migrate from-sentry` source importer. No
+  runtime compatibility shim.
+- J01: 17-framework conformance plus a CI presence gate.
+- J02: CPython 3.9 through 3.15 matrix.
+- J04: deterministic ingest simulator.
+- J05: eight canary profiles with a stable digest.
 
 ## 1.5.x register follow-up (latest)
 

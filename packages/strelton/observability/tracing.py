@@ -41,6 +41,8 @@ _HTTP_MODULES = frozenset(
     {"requests", "urllib3", "httpx", "aiohttp", "httpcore", "curl_cffi", "niquests"}
 )
 _lock = threading.Lock()
+_active_spans: set[Span] = set()
+_active_lock = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -101,6 +103,8 @@ class Span:
         self.truncated = False
         self._finished = False
         self._token: Any = None
+        with _active_lock:
+            _active_spans.add(self)
 
     def get_attributes(self) -> dict[str, Any]:
         return dict(self.attributes)
@@ -186,14 +190,18 @@ class Span:
         if token is not None:
             with contextlib.suppress(ValueError, RuntimeError):
                 _current_span.reset(token)
-        if not self.sampled:
-            return
-        sink = _sink
-        if sink is not None:
-            try:
-                sink(self.to_dict())
-            except Exception:
+        try:
+            if not self.sampled:
                 return
+            sink = _sink
+            if sink is not None:
+                try:
+                    sink(self.to_dict())
+                except Exception:
+                    return
+        finally:
+            with _active_lock:
+                _active_spans.discard(self)
 
     def to_dict(self) -> dict[str, Any]:
         end = self.end_time if self.end_time is not None else self.start_time
@@ -243,18 +251,26 @@ def configure_tracing(
     enabled: bool,
     sample_rate: float = 1.0,
     sampler: Optional[Callable[[dict[str, Any]], Any]] = None,
+    sink: Optional[Callable[[dict[str, Any]], Any]] = None,
 ) -> None:
     if not 0.0 <= sample_rate <= 1.0:
         raise ValueError("sample_rate must be between 0 and 1")
-    global _enabled, _sample_rate, _sampler
+    global _enabled, _sample_rate, _sampler, _sink
     with _lock:
         _enabled = bool(enabled)
         _sample_rate = float(sample_rate)
         _sampler = sampler
+        if sink is not None:
+            _sink = sink
 
 
 def tracing_enabled() -> bool:
     return _enabled
+
+
+def active_span_count() -> int:
+    with _active_lock:
+        return len(_active_spans)
 
 
 def set_span_sink(handler: Optional[Callable[[dict[str, Any]], Any]]) -> None:
@@ -1171,6 +1187,7 @@ async def _httpcore_request_async(
 __all__ = [
     "Span",
     "TraceContext",
+    "active_span_count",
     "configure_tracing",
     "continue_trace",
     "current_span",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import difflib
 import itertools
 import logging
 import os
@@ -49,6 +50,68 @@ from .ops.inventory import install_exit_hook
 from .ops.remote_config import RemoteConfig
 from .runtime.process import install_fork_handler, process_identity
 from .runtime.reloader import detect_reloader
+
+_KNOWN_INIT_OPTIONS = frozenset(
+    {
+        "attach_stacktrace",
+        "before_breadcrumb",
+        "before_send",
+        "before_send_transaction",
+        "dist",
+        "enable_tracing",
+        "event_scrubber",
+        "integrations",
+        "max_breadcrumbs",
+        "profiles_sample_rate",
+        "profiling",
+        "send_default_pii",
+        "server_name",
+        "traces_sampler",
+        "dedupe_window",
+        "dedupe_max_entries",
+        "queue_dir",
+        "base_backoff",
+        "batch_bytes",
+        "batch_size",
+        "breaker_reset",
+        "breaker_threshold",
+        "compress",
+        "client_reports",
+        "enqueue_timeout",
+        "headers",
+        "max_backoff",
+        "max_queue",
+        "max_retries",
+        "queue_policy",
+        "spool_fsync",
+        "spool_max_bytes",
+        "spool_max_events",
+        "timeout",
+        "wire_format",
+        "wire_version",
+        "workers",
+    }
+)
+_WARNED_OPTIONS: set[str] = set()
+_OPTION_LOCK = threading.Lock()
+
+
+def _warn_unknown_options(options: dict[str, Any], *, strict: bool = False) -> None:
+    logger = logging.getLogger("strelton")
+    with _OPTION_LOCK:
+        unknown = [key for key in options if key not in _KNOWN_INIT_OPTIONS]
+        fresh = [key for key in unknown if key not in _WARNED_OPTIONS]
+        _WARNED_OPTIONS.update(fresh)
+    if strict and unknown:
+        key = unknown[0]
+        close = difflib.get_close_matches(key, _KNOWN_INIT_OPTIONS, n=1)
+        hint = f"; did you mean {close[0]!r}?" if close else ""
+        raise TypeError(f"strelton.init: unknown option {key!r}{hint}")
+    for key in fresh:
+        close = difflib.get_close_matches(key, _KNOWN_INIT_OPTIONS, n=1)
+        hint = f"; did you mean {close[0]!r}?" if close else ""
+        logger.warning("strelton.init: unknown option %r%s", key, hint)
+
 
 _LOCK = threading.Lock()
 _EVENT_ID_RNG = threading.local()
@@ -181,9 +244,11 @@ def init(
     allowed_hosts: Optional[Sequence[str]] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     remote_config: Optional[RemoteConfig] = None,
+    strict: bool = False,
     **options: Any,
 ) -> bool:
     duplicate = _record_init_attempt()
+    _warn_unknown_options(options, strict=strict)
     if remote_config is not None and remote_config.expired():
         raise ValueError("remote config has expired")
     reloader = detect_reloader()
@@ -813,17 +878,48 @@ def withdraw_consent(categories: Optional[Iterable[str]] = None) -> None:
             telemetry.TELEMETRY.drop("consent_purge", purged)
 
 
+def _wait_for_spans(timeout: Optional[float]) -> Optional[float]:
+    from .observability.tracing import active_span_count
+
+    deadline = None if timeout is None else time.monotonic() + max(0.0, timeout)
+    while active_span_count():
+        if deadline is not None and time.monotonic() >= deadline:
+            break
+        time.sleep(0.001)
+    if deadline is None:
+        return None
+    return max(0.0, deadline - time.monotonic())
+
+
 def flush(timeout: Optional[float] = None) -> bool:
     state = _state
     if state is None:
         return True
-    return state.transport.flush(timeout)
+    return state.transport.flush(_wait_for_spans(timeout))
+
+
+def stats() -> dict[str, Any]:
+    state = _state
+    if state is None:
+        return {
+            "generated": 0,
+            "delivered": 0,
+            "sent": 0,
+            "dropped": 0,
+            "rejected": 0,
+            "queued": 0,
+            "in_flight": 0,
+            "accounted": 0,
+            "balanced": True,
+        }
+    return state.transport.stats()
 
 
 def flush_report(timeout: Optional[float] = None) -> dict[str, Any]:
     state = _state
     if state is None:
         return {
+            "ok": True,
             "flushed": True,
             "remaining": 0,
             "queued": 0,
@@ -832,7 +928,7 @@ def flush_report(timeout: Optional[float] = None) -> dict[str, Any]:
             "drop_reasons": {},
             "elapsed": 0.0,
         }
-    return state.transport.flush_report(timeout)
+    return state.transport.flush_report(_wait_for_spans(timeout))
 
 
 def close(timeout: Optional[float] = 5.0) -> dict[str, Any]:
@@ -1176,6 +1272,10 @@ def _enrich(event: dict[str, Any]) -> dict[str, Any]:
                 }
             ]
         }
+    if "frames" in enriched:
+        state = _state
+        if state is None or not state.config.dry_run:
+            enriched.pop("frames", None)
     enriched["sdk"] = {"name": "strelton-python", "version": __version__}
     enriched.setdefault("breadcrumbs", list(breadcrumb_snapshot()))
     state = _state
@@ -1242,6 +1342,7 @@ __all__ = [
     "flush",
     "flush_async",
     "flush_report",
+    "stats",
     "get_baggage",
     "get_breadcrumbs",
     "get_consent",

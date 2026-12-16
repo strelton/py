@@ -122,6 +122,39 @@ def _capture(exc: BaseException, event: dict[str, Any], span: Any) -> None:
         span.set_status("error", type(exc).__name__)
 
 
+def report_exception(
+    exc: BaseException,
+    *,
+    framework: Optional[str] = None,
+    mechanism: str = "framework",
+    **extra: Any,
+) -> Optional[str]:
+    """Report one framework exception through the public capture pipeline.
+
+    Framework hooks and outer middleware can both see the same exception. The
+    marker set by the public capture path makes this idempotent.
+    """
+    if not isinstance(exc, BaseException) or _is_captured(exc):
+        return None
+    if framework:
+        extra.setdefault("framework", framework)
+    extra.setdefault("mechanism", mechanism)
+    try:
+        import strelton
+
+        event_id = strelton.capture_exception(exc, **extra)
+    except Exception:
+        return None
+    if event_id:
+        _mark_captured(exc)
+        if framework:
+            with contextlib.suppress(Exception):
+                from strelton.integrations.registry import mark_integration
+
+                mark_integration(framework, "VERIFIED")
+    return event_id
+
+
 def _finish(
     event: dict[str, Any],
     span: Any,
@@ -613,5 +646,6 @@ __all__ = [
     "WSGIMiddleware",
     "asgi_middleware",
     "capture_background",
+    "report_exception",
     "wsgi_middleware",
 ]

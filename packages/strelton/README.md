@@ -511,12 +511,14 @@ app = asgi_middleware(app, framework="litestar", slow_ms=500)
 wsgi_app = wsgi_middleware(wsgi_app, framework="falcon", slow_ms=500)
 ```
 
-Dedicated helpers are available for Django, Flask, FastAPI, Starlette, Litestar,
-Falcon, Pyramid, Quart, Bottle, CherryPy, BlackSheep, Robyn, Reflex, aiohttp,
-Sanic and Tornado through `strelton.frameworks`. The Hug adapter is included;
-install `hug` directly because it pins Falcon 2.0 and conflicts with modern
-Falcon releases. Background work can opt into exception capture with
-`capture_background` from `strelton.web`.
+Native error hooks are verified for Django, Flask, FastAPI, Starlette, Litestar,
+Quart, Bottle, Falcon, BlackSheep, aiohttp, Sanic and Tornado through
+`strelton.frameworks`. Pyramid, CherryPy, Robyn, Reflex and Hug have generic
+middleware adapters only and remain experimental: they do not yet report every
+framework-native exception. The Hug adapter is included; install `hug` directly
+because it pins Falcon 2.0 and conflicts with modern Falcon releases.
+Background work can opt into exception capture with `capture_background` from
+`strelton.web`.
 
 ### FastAPI
 

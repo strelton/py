@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import functools
 import sys
+import weakref
 import time
 import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any, Optional
 
 from strelton.core.scopes import isolation
-from strelton.core.stack import capture_exception
 from strelton.observability.tracing import continue_trace, start_transaction, tracing_enabled
 
-from .web import ASGIMiddleware, WSGIMiddleware
+from .web import ASGIMiddleware, WSGIMiddleware, report_exception
 
 CORE_WSGI_FRAMEWORKS = ("django", "flask")
 CORE_ASGI_FRAMEWORKS = ("fastapi", "starlette")
@@ -25,6 +27,252 @@ SUPPORTED_FRAMEWORKS = (
     + WSGI_FRAMEWORKS
     + NATIVE_FRAMEWORKS
 )
+
+_INSTRUMENTED: set[str] = set()
+_INSTRUMENTED_APPS: weakref.WeakSet[Any] = weakref.WeakSet()
+
+
+def _app_instrumented(app: Any) -> bool:
+    try:
+        return app in _INSTRUMENTED_APPS
+    except TypeError:
+        return False
+
+
+def _mark_app_instrumented(app: Any) -> None:
+    try:
+        _INSTRUMENTED_APPS.add(app)
+    except TypeError:
+        pass
+
+
+def _mark_instrumented(name: str) -> None:
+    if name in _INSTRUMENTED:
+        return
+    _INSTRUMENTED.add(name)
+    with contextlib.suppress(Exception):
+        from .registry import mark_integration
+
+        mark_integration(name, "INSTRUMENTED")
+
+
+def _status_code(exc: BaseException, default: int = 500) -> int:
+    for attribute in ("status_code", "code", "status"):
+        value = getattr(exc, attribute, None)
+        if isinstance(value, int):
+            return value
+        if isinstance(value, str) and value.isdigit():
+            return int(value)
+    return default
+
+
+def install_django() -> None:
+    if "django" in _INSTRUMENTED:
+        return
+    from django.core.exceptions import PermissionDenied
+    from django.core.signals import got_request_exception
+    from django.http import Http404
+
+    def _receiver(sender=None, request=None, **kwargs):
+        exc = sys.exc_info()[1]
+        if exc is None or isinstance(exc, (Http404, PermissionDenied)):
+            return
+        report_exception(exc, framework="django")
+
+    got_request_exception.connect(
+        _receiver, weak=False, dispatch_uid="strelton.django.errors"
+    )
+    _mark_instrumented("django")
+
+
+def install_flask(app: Any) -> None:
+    if _app_instrumented(app) or not hasattr(app, "add_url_rule"):
+        return
+    from flask import got_request_exception
+    from werkzeug.exceptions import HTTPException
+
+    def _receiver(sender, exception=None, **kwargs):
+        exc = exception or sys.exc_info()[1]
+        if exc is None:
+            return
+        if isinstance(exc, HTTPException) and _status_code(exc) < 500:
+            return
+        report_exception(exc, framework="flask")
+
+    got_request_exception.connect(_receiver, app, weak=False)
+    _mark_app_instrumented(app)
+    _mark_instrumented("flask")
+
+
+def install_bottle(app: Any) -> None:
+    if _app_instrumented(app):
+        return
+    if not hasattr(app, "plugins") or not hasattr(app, "install"):
+        return
+    import bottle
+
+    class _StreltonBottlePlugin:
+        name = "strelton"
+        api = 2
+
+        def apply(self, callback, route):
+            @functools.wraps(callback)
+            def wrapper(*args, **kwargs):
+                try:
+                    return callback(*args, **kwargs)
+                except bottle.HTTPResponse:
+                    raise
+                except Exception as exc:
+                    report_exception(exc, framework="bottle")
+                    raise
+
+            return wrapper
+
+    if not any(getattr(plugin, "name", "") == "strelton" for plugin in app.plugins):
+        app.install(_StreltonBottlePlugin())
+    _mark_app_instrumented(app)
+    _mark_instrumented("bottle")
+
+
+def install_falcon(app: Any) -> None:
+    if _app_instrumented(app):
+        return
+    if not hasattr(app, "add_error_handler"):
+        return
+    import falcon
+
+    http_types = tuple(
+        value
+        for value in (
+            getattr(falcon, "HTTPError", None),
+            getattr(falcon, "HTTPStatus", None),
+        )
+        if isinstance(value, type)
+    )
+
+    def _handler(request, response, exc, params):
+        if http_types and isinstance(exc, http_types):
+            raise exc
+        report_exception(exc, framework="falcon")
+        raise falcon.HTTPInternalServerError()
+
+    app.add_error_handler(Exception, _handler)
+    _mark_app_instrumented(app)
+    _mark_instrumented("falcon")
+
+
+def install_quart(app: Any) -> None:
+    if _app_instrumented(app):
+        return
+    if not hasattr(app, "add_url_rule"):
+        return
+    from quart import got_request_exception
+    from werkzeug.exceptions import HTTPException
+
+    def _receiver(sender, exception=None, **kwargs):
+        exc = exception or sys.exc_info()[1]
+        if exc is None:
+            return
+        if isinstance(exc, HTTPException) and _status_code(exc) < 500:
+            return
+        report_exception(exc, framework="quart")
+
+    got_request_exception.connect(_receiver, app, weak=False)
+    _mark_app_instrumented(app)
+    _mark_instrumented("quart")
+
+
+def install_litestar(app: Any) -> None:
+    if _app_instrumented(app):
+        return
+    if not hasattr(app, "after_exception"):
+        return
+    from litestar.exceptions import HTTPException
+
+    async def _hook(exc, scope, state=None):
+        if isinstance(exc, HTTPException) and _status_code(exc) < 500:
+            return
+        report_exception(exc, framework="litestar")
+
+    hooks = getattr(app, "after_exception", None)
+    if isinstance(hooks, list):
+        hooks.append(_hook)
+    else:
+        app.after_exception = [*getattr(app, "after_exception", ()), _hook]
+    _mark_app_instrumented(app)
+    _mark_instrumented("litestar")
+
+
+def install_tornado() -> None:
+    if "tornado" in _INSTRUMENTED:
+        return
+    import tornado.web
+
+    original = tornado.web.RequestHandler.log_exception
+
+    def log_exception(self, typ, value, tb):
+        if value is not None:
+            if not (
+                isinstance(value, tornado.web.HTTPError)
+                and _status_code(value) < 500
+            ):
+                report_exception(value, framework="tornado")
+        return original(self, typ, value, tb)
+
+    tornado.web.RequestHandler.log_exception = log_exception
+    _mark_instrumented("tornado")
+
+
+def install_sanic(app: Any) -> None:
+    if _app_instrumented(app):
+        return
+    if not hasattr(app, "exception"):
+        return
+    from sanic.exceptions import SanicException
+
+    @app.exception(Exception)
+    async def _handler(request, exc):
+        if not (isinstance(exc, SanicException) and _status_code(exc) < 500):
+            report_exception(exc, framework="sanic")
+        return app.error_handler.default(request, exc)
+
+    _mark_app_instrumented(app)
+    _mark_instrumented("sanic")
+
+
+def install_blacksheep(app: Any) -> None:
+    if _app_instrumented(app):
+        return
+    if not hasattr(app, "exception_handler"):
+        return
+    from blacksheep.server.responses import text
+
+    @app.exception_handler(Exception)
+    async def _handler(application, request, exc):
+        status = _status_code(exc)
+        if status < 500:
+            return text("", status=status)
+        report_exception(exc, framework="blacksheep")
+        return text("Internal Server Error", status=500)
+
+    _mark_app_instrumented(app)
+    _mark_instrumented("blacksheep")
+
+
+def install_robyn(app: Any) -> None:
+    if _app_instrumented(app):
+        return
+    if not hasattr(app, "exception"):
+        return
+    import robyn
+
+    def _handler(exc):
+        report_exception(exc, framework="robyn")
+        return robyn.Response(status_code=500, description="Internal Server Error")
+
+    app.exception(_handler)
+    _mark_app_instrumented(app)
+    _mark_instrumented("robyn")
 
 
 def detect_framework(modules: Optional[list[str]] = None) -> Optional[str]:
@@ -44,24 +292,37 @@ def instrument_framework(
     slow_ms: float = 500.0,
 ) -> Any:
     name = framework.lower()
+    if name == "django":
+        return django_instrument(app, handler=handler, tracing=tracing)
+    if name == "flask":
+        return flask_instrument(app, handler=handler, tracing=tracing)
+    if name == "fastapi":
+        return fastapi_instrument(app, handler=handler, tracing=tracing)
+    if name == "starlette":
+        return starlette_instrument(app, handler=handler, tracing=tracing)
     if name == "sanic":
         return sanic_instrument(app, handler=handler, tracing=tracing)
-    if name in CORE_WSGI_FRAMEWORKS:
-        return WSGIMiddleware(
-            app,
-            handler=handler,
-            framework=name,
-            tracing=tracing,
-            slow_ms=slow_ms,
+    if name == "bottle":
+        return bottle_instrument(
+            app, handler=handler, tracing=tracing, slow_ms=slow_ms
         )
-    if name in CORE_ASGI_FRAMEWORKS:
-        return ASGIMiddleware(
-            app,
-            handler=handler,
-            framework=name,
-            tracing=tracing,
-            slow_ms=slow_ms,
+    if name == "falcon":
+        return falcon_instrument(
+            app, handler=handler, tracing=tracing, slow_ms=slow_ms
         )
+    if name == "quart":
+        return quart_instrument(
+            app, handler=handler, tracing=tracing, slow_ms=slow_ms
+        )
+    if name == "litestar":
+        return litestar_instrument(
+            app, handler=handler, tracing=tracing, slow_ms=slow_ms
+        )
+    if name == "aiohttp":
+        return aiohttp_middleware(handler=handler, tracing=tracing)
+    if name == "tornado":
+        install_tornado()
+        return app
     if name in ASGI_FRAMEWORKS:
         return ASGIMiddleware(
             app,
@@ -78,10 +339,6 @@ def instrument_framework(
             tracing=tracing,
             slow_ms=slow_ms,
         )
-    if name == "aiohttp":
-        return aiohttp_middleware(handler=handler, tracing=tracing)
-    if name == "tornado":
-        return tornado_middleware(app, handler=handler, tracing=tracing)
     raise ValueError(f"unsupported framework: {framework}")
 
 
@@ -91,6 +348,7 @@ def django_instrument(
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     tracing: Optional[bool] = None,
 ) -> Any:
+    install_django()
     return WSGIMiddleware(app, handler=handler, framework="django", tracing=tracing)
 
 
@@ -100,6 +358,7 @@ def flask_instrument(
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     tracing: Optional[bool] = None,
 ) -> Any:
+    install_flask(app)
     return WSGIMiddleware(app, handler=handler, framework="flask", tracing=tracing)
 
 
@@ -109,6 +368,7 @@ def fastapi_instrument(
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     tracing: Optional[bool] = None,
 ) -> Any:
+    _mark_instrumented("fastapi")
     return ASGIMiddleware(app, handler=handler, framework="fastapi", tracing=tracing)
 
 
@@ -118,6 +378,7 @@ def starlette_instrument(
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     tracing: Optional[bool] = None,
 ) -> Any:
+    _mark_instrumented("starlette")
     return ASGIMiddleware(app, handler=handler, framework="starlette", tracing=tracing)
 
 
@@ -127,11 +388,14 @@ def aiohttp_middleware(
     tracing: Optional[bool] = None,
 ) -> Callable[..., Awaitable[Any]]:
     on_event = handler
+    _mark_instrumented("aiohttp")
 
     async def middleware(
         request: Any,
         handler: Callable[..., Awaitable[Any]],
     ) -> Any:
+        from aiohttp import web
+
         started = time.perf_counter()
         request_id = uuid.uuid4().hex
         method = str(getattr(request, "method", ""))
@@ -143,8 +407,10 @@ def aiohttp_middleware(
                 response = await handler(request)
             event["status"] = int(getattr(response, "status", 0) or 0)
             return response
-        except BaseException as exc:
-            event["exception"] = capture_exception(exc)
+        except (web.HTTPException, asyncio.CancelledError):
+            raise
+        except Exception as exc:
+            report_exception(exc, framework="aiohttp")
             if span is not None:
                 span.set_status("error", type(exc).__name__)
             raise
@@ -187,6 +453,7 @@ def sanic_instrument(
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     tracing: Optional[bool] = None,
 ) -> Any:
+    install_sanic(app)
     request_middleware, response_middleware = sanic_middleware(
         handler=handler,
         tracing=tracing,
@@ -202,8 +469,12 @@ def tornado_middleware(
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     tracing: Optional[bool] = None,
 ) -> Callable[..., Awaitable[Any]]:
+    _mark_instrumented("tornado")
+
     @functools.wraps(function)
     async def wrapper(request_handler: Any, *args: Any, **kwargs: Any) -> Any:
+        import tornado.web
+
         started = time.perf_counter()
         request_id = uuid.uuid4().hex
         request = getattr(request_handler, "request", None)
@@ -214,8 +485,14 @@ def tornado_middleware(
         try:
             with isolation(request_id=request_id, http_method=method, http_path=path):
                 return await function(request_handler, *args, **kwargs)
-        except BaseException as exc:
-            event["exception"] = capture_exception(exc)
+        except asyncio.CancelledError:
+            raise
+        except tornado.web.HTTPError as exc:
+            if _status_code(exc) >= 500:
+                report_exception(exc, framework="tornado")
+            raise
+        except Exception as exc:
+            report_exception(exc, framework="tornado")
             if span is not None:
                 span.set_status("error", type(exc).__name__)
             raise
@@ -296,6 +573,7 @@ def litestar_instrument(
     tracing: Optional[bool] = None,
     slow_ms: float = 500.0,
 ) -> Any:
+    install_litestar(app)
     return ASGIMiddleware(
         app,
         handler=handler,
@@ -312,6 +590,7 @@ def quart_instrument(
     tracing: Optional[bool] = None,
     slow_ms: float = 500.0,
 ) -> Any:
+    install_quart(app)
     return ASGIMiddleware(
         app,
         handler=handler,
@@ -328,6 +607,7 @@ def blacksheep_instrument(
     tracing: Optional[bool] = None,
     slow_ms: float = 500.0,
 ) -> Any:
+    install_blacksheep(app)
     return ASGIMiddleware(
         app,
         handler=handler,
@@ -344,6 +624,7 @@ def robyn_instrument(
     tracing: Optional[bool] = None,
     slow_ms: float = 500.0,
 ) -> Any:
+    install_robyn(app)
     return ASGIMiddleware(
         app,
         handler=handler,
@@ -376,6 +657,7 @@ def falcon_instrument(
     tracing: Optional[bool] = None,
     slow_ms: float = 500.0,
 ) -> Any:
+    install_falcon(app)
     return WSGIMiddleware(
         app,
         handler=handler,
@@ -408,6 +690,7 @@ def bottle_instrument(
     tracing: Optional[bool] = None,
     slow_ms: float = 500.0,
 ) -> Any:
+    install_bottle(app)
     return WSGIMiddleware(
         app,
         handler=handler,
@@ -467,6 +750,16 @@ __all__ = [
     "fastapi_instrument",
     "flask_instrument",
     "hug_instrument",
+    "install_blacksheep",
+    "install_bottle",
+    "install_django",
+    "install_falcon",
+    "install_flask",
+    "install_litestar",
+    "install_quart",
+    "install_robyn",
+    "install_sanic",
+    "install_tornado",
     "instrument_framework",
     "litestar_instrument",
     "pyramid_instrument",

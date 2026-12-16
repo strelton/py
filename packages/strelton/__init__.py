@@ -66,6 +66,7 @@ def init(
     allowed_hosts: Optional[Sequence[str]] = None,
     handler: Optional[Callable[[dict[str, Any]], None]] = None,
     remote_config: Any = None,
+    strict: bool = False,
     **options: Any,
 ) -> bool:
     from ._facade import init as _init
@@ -83,6 +84,7 @@ def init(
         allowed_hosts=allowed_hosts,
         handler=handler,
         remote_config=remote_config,
+        strict=strict,
         **options,
     )
 
@@ -113,6 +115,18 @@ def get_telemetry() -> dict[str, Any]:
     from ._facade import get_telemetry as _get_telemetry
 
     return _get_telemetry()
+
+
+def stats() -> dict[str, Any]:
+    from ._facade import stats as _stats
+
+    return _stats()
+
+
+def active_span_count() -> int:
+    from .observability.tracing import active_span_count as _active_span_count
+
+    return _active_span_count()
 
 
 def capture_event(
@@ -505,6 +519,8 @@ __all__ = [
     "get_isolation_scope",
     "get_remote_config",
     "get_telemetry",
+    "stats",
+    "active_span_count",
     "get_traceparent",
     "init",
     "instrument_http",

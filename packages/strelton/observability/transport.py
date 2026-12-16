@@ -6,6 +6,7 @@ import contextlib
 import gzip
 import itertools
 import json
+import logging
 import queue
 import random
 import threading
@@ -23,6 +24,7 @@ from strelton import __version__
 from .diskqueue import DiskQueue, QueueItem
 from .tracing import _suppress_http_requests
 
+_LOGGER = logging.getLogger("strelton.transport")
 _ENVELOPE_FALLBACK = frozenset({400, 404, 405, 413, 415, 422})
 _ENVELOPE_TYPE = "application/x-sentry-envelope"
 
@@ -92,15 +94,18 @@ class Transport:
         self._lock = threading.Lock()
         self._spool_lock = threading.Lock()
         self._sequence = itertools.count(1)
+        self._generated = 0
         self._sent = 0
         self._failed = 0
         self._dropped = 0
         self._purged = 0
         self._retries = 0
         self._spooled = 0
+        self._spool_in_flight = 0
         self._failures = 0
         self._active = 0
         self._attempted = 0
+        self._invariant_warned = False
         self._rejected = 0
         self._never_attempted = 0
         self._http_attempts = 0
@@ -161,6 +166,8 @@ class Transport:
         event: dict[str, Any],
         priority: Priority = Priority.DEFAULT,
     ) -> bool:
+        with self._lock:
+            self._generated += 1
         if self._config.mode == "inline":
             return self._deliver_batch([event])[0]
         if self._config.mode == "at_exit":
@@ -282,6 +289,7 @@ class Transport:
         result["dropped"] = stats["dropped"]
         result["drop_reasons"] = drop_reasons
         result["elapsed"] = round(time.monotonic() - started, 4)
+        result["ok"] = result["flushed"]
         with self._lock:
             self._last_flush = dict(result)
         return result
@@ -353,6 +361,19 @@ class Transport:
             self._record_drop("shutdown_drop", remaining)
             if self._config.client_reports:
                 self._send_client_report()
+            while True:
+                try:
+                    self._queue.get_nowait()
+                except queue.Empty:
+                    break
+                else:
+                    self._queue.task_done()
+            with self._lock:
+                self._at_exit.clear()
+            if self._spool is not None:
+                with contextlib.suppress(Exception):
+                    self._spool.purge()
+            self._idle.set()
         result["shutdown_remaining"] = remaining
         result["stopped"] = True
         return result
@@ -368,14 +389,17 @@ class Transport:
         self._active = 0
         self._threads = []
         self._at_exit = []
+        self._generated = 0
         self._sent = 0
         self._failed = 0
         self._dropped = 0
         self._purged = 0
         self._retries = 0
         self._spooled = 0
+        self._spool_in_flight = 0
         self._failures = 0
         self._attempted = 0
+        self._invariant_warned = False
         self._rejected = 0
         self._never_attempted = 0
         self._http_attempts = 0
@@ -407,18 +431,35 @@ class Transport:
     def stats(self) -> dict[str, Any]:
         spool = self._spool_stats()
         with self._lock:
-            return {
+            queue_depth = self._queue.qsize()
+            at_exit = len(self._at_exit)
+            spool_events = max(0, spool["events"] - self._spool_in_flight)
+            queued = queue_depth + at_exit + spool_events
+            in_flight = self._active
+            accounted = (
+                self._sent + self._dropped + self._rejected + queued + in_flight
+            )
+            result = {
+                "generated": self._generated,
+                "delivered": self._sent,
                 "sent": self._sent,
                 "failed": self._failed,
                 "dropped": self._dropped,
                 "purged": self._purged,
                 "retries": self._retries,
-                "queued": self._queue.qsize(),
+                "queued": queued,
+                "queue_depth": queue_depth,
+                "at_exit": at_exit,
                 "active": self._active,
+                "in_flight": in_flight,
                 "spooled": self._spooled,
-                "spool_events": spool["events"],
+                "spool_events": spool_events,
+                "spool_in_flight": self._spool_in_flight,
                 "spool_bytes": spool["bytes"],
-                "remaining": self._queue.qsize() + spool["events"],
+                "remaining": queued,
+                "pending": queued + in_flight,
+                "accounted": accounted,
+                "balanced": self._generated == accounted,
                 "attempted": self._attempted,
                 "rejected": self._rejected,
                 "never_attempted": self._never_attempted,
@@ -441,6 +482,14 @@ class Transport:
                 "rate_limit_reason": self._rate_limit_reason,
                 "queue_policy": self._config.queue_policy,
             }
+            if not result["balanced"] and not self._invariant_warned:
+                self._invariant_warned = True
+                _LOGGER.warning(
+                    "transport counter invariant broken: generated=%s accounted=%s",
+                    result["generated"],
+                    result["accounted"],
+                )
+            return result
 
     def purge(self) -> int:
         purged = 0
@@ -460,6 +509,8 @@ class Transport:
                 self._idle.set()
         if self._spool is not None:
             purged += self._spool.purge()
+        if purged:
+            self._record_drop("purged", purged)
         return purged
 
     def _worker(self) -> None:
@@ -511,9 +562,11 @@ class Transport:
                 return False
             with self._lock:
                 self._active += 1
+                self._spool_in_flight += len(items)
             try:
                 _, permanent, results = self._deliver_batch(
-                    [item.payload for item in items]
+                    [item.payload for item in items],
+                    record_failure=False,
                 )
                 for item, delivered in zip(items, results):
                     if delivered or permanent:
@@ -523,6 +576,7 @@ class Transport:
             finally:
                 with self._lock:
                     self._active -= 1
+                    self._spool_in_flight -= len(items)
                 self._maybe_idle()
             return True
         finally:
@@ -552,7 +606,10 @@ class Transport:
             return False
 
     def _deliver_batch(
-        self, events: list[dict[str, Any]]
+        self,
+        events: list[dict[str, Any]],
+        *,
+        record_failure: bool = True,
     ) -> tuple[bool, bool, list[bool]]:
         if not events:
             return True, False, []
@@ -560,19 +617,22 @@ class Transport:
             with self._lock:
                 self._rate_limited += len(events)
                 self._never_attempted += len(events)
-            self._record_drop("backpressure", len(events))
+            if record_failure:
+                self._record_drop("backpressure", len(events))
             return False, False, [False] * len(events)
         if self._breaker_open():
             with self._lock:
                 self._failed += len(events)
                 self._never_attempted += len(events)
-            self._record_drop("backpressure", len(events))
+            if record_failure:
+                self._record_drop("backpressure", len(events))
             return False, False, [False] * len(events)
         with self._lock:
             self._attempted += len(events)
         ok, permanent, results = self._send_batch(events)
         sent = sum(1 for result in results if result)
         failed = len(events) - sent
+        retryable_dropped = 0
         with self._lock:
             self._sent += sent
             if failed:
@@ -580,11 +640,14 @@ class Transport:
                 if permanent:
                     self._rejected += failed
                 else:
+                    retryable_dropped = failed
                     self._failures += 1
                     if self._failures >= self._config.breaker_threshold:
                         self._open_until = time.monotonic() + self._config.breaker_reset
             else:
                 self._failures = 0
+        if retryable_dropped and record_failure:
+            self._record_drop("send_failed", retryable_dropped)
         return ok, permanent, results
 
     def _breaker_open(self) -> bool:

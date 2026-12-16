@@ -1,0 +1,98 @@
+name: stage1-conformance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/stage1-conformance.yml"
+      - "CLAIMS.md"
+      - "README.md"
+      - "packages/strelton/**"
+      - "tests/**"
+      - "tools/claims.py"
+      - "pyproject.toml"
+  push:
+    paths:
+      - ".github/workflows/stage1-conformance.yml"
+      - "CLAIMS.md"
+      - "README.md"
+      - "packages/strelton/**"
+      - "tests/**"
+      - "tools/claims.py"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify claims are generated and backed by tests
+        run: python tools/claims.py --check
+
+  framework-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install framework test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest httpx django flask fastapi starlette bottle falcon quart litestar aiohttp tornado blacksheep sanic
+      - name: Run real-framework conformance
+        env:
+          PYTHONPATH: packages
+        run: python -m pytest -q tests/test_framework_error_conformance.py tests/test_claims.py
+
+  python-matrix:
+    name: python-${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+          - "3.9"
+          - "3.10"
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.13t"
+        include:
+          - python-version: "3.13t"
+            experimental: true
+    continue-on-error: ${{ matrix.experimental == true }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+      - name: Run core and hardening tests
+        env:
+          PYTHONPATH: packages
+        run: >-
+          python -m pytest -q
+          tests/test_public_api.py
+          tests/test_claims.py
+          tests/test_stage1_hardening.py
+          tests/test_transport_reliability.py
+          tests/test_framework_error_conformance.py

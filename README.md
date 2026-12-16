@@ -53,27 +53,79 @@ The same API covers:
 
 | Capability | Public API | Status |
 |---|---|---|
-| Exception tracking | `capture_exception` | Implemented |
-| Messages and custom events | `capture_message`, `capture_event` | Implemented |
-| Structured logs | `capture_log`, `strelton.logger`, stdlib logging bridge | Implemented |
-| Breadcrumbs and scopes | `add_breadcrumb`, `set_tag`, `set_context`, `set_user`, `new_scope`, `isolation_scope` | Implemented |
-| Distributed tracing | `start_transaction`, `start_span`, `trace`, `continue_trace`, `instrument_http` | Implemented |
-| Metrics | `strelton.metrics.count`, `gauge`, `distribution`, `timing` | Implemented |
-| Profiling | `strelton.profiler.start_profiler`, `stop_profiler`, `current_profiler` | Implemented |
-| Sessions | `start_session`, `end_session`, `request_session`, `process_session` | Implemented |
-| Background jobs | `monitor`, `capture_check_in`, `capture_checkin` | Implemented |
-| Web frameworks | Django, Flask, FastAPI, Starlette, ASGI, WSGI, aiohttp, Sanic, Tornado | Implemented, optional |
-| Job and queue integrations | Celery, APScheduler, RQ, Dramatiq, Huey, ARQ, Kafka, RabbitMQ | Implemented, optional |
-| Data integrations | DB-API, SQLite, psycopg, PyMySQL, asyncpg, SQLAlchemy, Django ORM, pymongo, Redis | Implemented, optional |
-| Serverless | AWS Lambda, Azure Functions | Implemented |
-| AI/ML telemetry | PyTorch, TensorFlow and JAX runtime facts, AI clients, model serving, GPU health, vector stores, training runs, evaluations, budgets, prompt signals, cloud ML jobs | Implemented, optional |
-| Plotting | Matplotlib figure save/show spans and plot events | Implemented, optional |
-| Custom services | `start_span`, `trace`, `instrument_http` for protocols without a dedicated adapter | Implemented |
-| Operations | `strelton doctor`, `manifest`, `explain`, `deps inventory`, `deps audit`, `sourcebundle`, `wizard`, `coldstart` | Implemented |
+| Exception tracking | `capture_exception` | VERIFIED |
+| Messages and custom events | `capture_message`, `capture_event` | VERIFIED |
+| Structured logs | `capture_log`, `strelton.logger`, stdlib logging bridge | VERIFIED |
+| Breadcrumbs and scopes | `add_breadcrumb`, `set_tag`, `set_context`, `set_user`, `new_scope`, `isolation_scope` | VERIFIED |
+| Distributed tracing | `start_transaction`, `start_span`, `trace`, `continue_trace`, `instrument_http` | VERIFIED |
+| Metrics | `strelton.metrics.count`, `gauge`, `distribution`, `timing` | VERIFIED |
+| Profiling | `strelton.profiler.start_profiler`, `stop_profiler`, `current_profiler` | EXPERIMENTAL |
+| Sessions | `start_session`, `end_session`, `request_session`, `process_session` | VERIFIED |
+| Background jobs | `monitor`, `capture_check_in`, `capture_checkin` | VERIFIED |
+| Web frameworks | Django, Flask, FastAPI, Starlette, ASGI, WSGI, aiohttp, Sanic, Tornado | VERIFIED for native hooks; EXPERIMENTAL for middleware-only adapters (see table) |
+| Job and queue integrations | Celery, APScheduler, RQ, Dramatiq, Huey, ARQ, Kafka, RabbitMQ | EXPERIMENTAL, optional |
+| Data integrations | DB-API, SQLite, psycopg, PyMySQL, asyncpg, SQLAlchemy, Django ORM, pymongo, Redis | VERIFIED for SQLite; EXPERIMENTAL for the rest, optional |
+| Serverless | AWS Lambda, Azure Functions | EXPERIMENTAL |
+| AI/ML telemetry | PyTorch, TensorFlow and JAX runtime facts, AI clients, model serving, GPU health, vector stores, training runs, evaluations, budgets, prompt signals, cloud ML jobs | VERIFIED, optional |
+| Plotting | Matplotlib figure save/show spans and plot events | VERIFIED, optional |
+| Custom services | `start_span`, `trace`, `instrument_http` for protocols without a dedicated adapter | VERIFIED |
+| Operations | `strelton doctor`, `manifest`, `explain`, `deps inventory`, `deps audit`, `sourcebundle`, `wizard`, `coldstart` | VERIFIED |
 
 Optional integrations are real integrations, not placeholders. They require
 the third-party package they instrument; Strelton does not bundle or eagerly
 import those packages.
+
+The integration table below is generated from the test manifest by
+`python tools/claims.py --write`. See [CLAIMS.md](CLAIMS.md) for the same
+evidence with the last green run date. `VERIFIED` means a real-library test
+exercises the adapter; `EXPERIMENTAL` means the adapter exists but has no
+real-library conformance test.
+
+<!-- claims:start -->
+| Integration | Status | Test evidence | Versions tested |
+|---|---|---|---|
+| Django | VERIFIED | `tests/test_framework_error_conformance.py::test_django_native_signal` | Python 3.13; latest Django |
+| Flask | VERIFIED | `tests/test_framework_error_conformance.py::test_flask_native_signal` | Python 3.13; latest Flask |
+| FastAPI | VERIFIED | `tests/test_framework_error_conformance.py::test_fastapi_middleware` | Python 3.13; latest FastAPI |
+| Starlette | VERIFIED | `tests/test_framework_error_conformance.py::test_starlette_middleware` | Python 3.13; latest Starlette |
+| Bottle | VERIFIED | `tests/test_framework_error_conformance.py::test_bottle_plugin` | Python 3.13; latest Bottle |
+| Falcon | VERIFIED | `tests/test_framework_error_conformance.py::test_falcon_error_handler` | Python 3.13; latest Falcon |
+| Quart | VERIFIED | `tests/test_framework_error_conformance.py::test_quart_signal` | Python 3.13; latest Quart |
+| Litestar | VERIFIED | `tests/test_framework_error_conformance.py::test_litestar_after_exception` | Python 3.13; latest Litestar |
+| aiohttp | VERIFIED | `tests/test_framework_error_conformance.py::test_aiohttp_middleware_skips_expected_http` | Python 3.13; latest aiohttp |
+| Tornado | VERIFIED | `tests/test_framework_error_conformance.py::test_tornado_native_hook` | Python 3.13; latest Tornado |
+| BlackSheep | VERIFIED | `tests/test_framework_error_conformance.py::test_blacksheep_exception_handler` | Python 3.13; latest BlackSheep |
+| Sanic | VERIFIED | `tests/test_framework_error_conformance.py::test_sanic_exception_handler` | Python 3.13; latest Sanic |
+| ASGI middleware | VERIFIED | `tests/test_phase1_integrations.py::test_asgi_route_websocket_and_lifespan` | Python 3.13 |
+| WSGI middleware | VERIFIED | `tests/test_phase1_integrations.py::test_wsgi_correlation_route_and_slow` | Python 3.13 |
+| Pyramid | EXPERIMENTAL | none | generic middleware only |
+| CherryPy | EXPERIMENTAL | none | generic middleware only |
+| Robyn | EXPERIMENTAL | none | generic middleware only |
+| Reflex | EXPERIMENTAL | none | generic middleware only |
+| Hug | EXPERIMENTAL | none | generic middleware only |
+| Celery | EXPERIMENTAL | none | manual instrumentation only |
+| APScheduler | EXPERIMENTAL | none | manual instrumentation only |
+| RQ | EXPERIMENTAL | none | manual instrumentation only |
+| Dramatiq | EXPERIMENTAL | none | manual instrumentation only |
+| Huey | EXPERIMENTAL | none | manual instrumentation only |
+| ARQ | EXPERIMENTAL | none | manual instrumentation only |
+| Kafka | EXPERIMENTAL | none | manual instrumentation only |
+| RabbitMQ | EXPERIMENTAL | none | manual instrumentation only |
+| SQLite | VERIFIED | `tests/test_phase1_integrations.py::test_sqlite_and_search_proxies` | Python 3.13; stdlib sqlite3 |
+| SQLAlchemy | EXPERIMENTAL | none | manual engine instrumentation |
+| DB-API | EXPERIMENTAL | none | manual instrumentation |
+| psycopg | EXPERIMENTAL | none | manual instrumentation |
+| PyMySQL | EXPERIMENTAL | none | manual instrumentation |
+| asyncpg | EXPERIMENTAL | none | manual instrumentation |
+| Django ORM | EXPERIMENTAL | none | manual instrumentation |
+| pymongo | EXPERIMENTAL | none | manual instrumentation |
+| Redis | EXPERIMENTAL | none | manual instrumentation |
+| AWS Lambda | EXPERIMENTAL | none | handler wrapper |
+| Azure Functions | EXPERIMENTAL | none | handler wrapper |
+| AI/ML telemetry | VERIFIED | `tests/test_ai_instrumentation.py`, `tests/test_agent_frameworks_real.py` | Python 3.13; latest providers |
+| Plotting | VERIFIED | `tests/test_matplotlib_integration.py` | Python 3.13; latest Matplotlib |
+| Operations CLI | VERIFIED | `tests/test_public_api.py::test_cli_help` | Python 3.13 |
+<!-- claims:end -->
 
 ## Installation
 

@@ -4,10 +4,10 @@
 
 - Repository: `/workspace/strelton-stage1` (git worktree of the Strelton repo).
 - Base: tag `v1.4.7`, commit `b3919b15`.
-- Branch: `fix/framework-error-capture`.
+- Branch: `fix/stage1-framework-hardening`, pushed to `origin`.
 - Python: CPython 3.13.15.
 - Verification venv: `.venv-stage1` with latest released framework packages.
-- Nothing was pushed, tagged or published.
+- No tag or package publication was performed.
 
 ## Step 1b: re-verification of the [V] findings
 
@@ -142,15 +142,27 @@ separate the experimental adapters.
   `VERIFIED`, `FAILED`, or `NOT_DETECTED`) and a reason.
   `detect_active_integrations()` only returns integrations with attached hooks.
 
+## Step 1f: claim traceability and CI matrix (A05, A06, A10)
+
+- A05: `tools/claims.py` renders `CLAIMS.md` and the README integration table
+  from a test manifest. `python tools/claims.py --check` fails when a
+  `VERIFIED` claim has no real test, when a test target is missing, or when the
+  generated files are stale. README statuses now use `VERIFIED`,
+  `EXPERIMENTAL` or `UNTESTED` instead of a blanket "Implemented".
+- A06: `.github/workflows/stage1-conformance.yml` runs the claims check, the
+  real-framework conformance suite, and the core tests in CI.
+- A10: the same workflow runs the core suite on CPython 3.9 through 3.14, with
+  an allowed-failure 3.13 free-threaded job.
+
 ## Verification
 
 ```text
 PYTHONPATH=packages .venv-stage1/bin/python -m pytest -q --disable-warnings
-123 passed, 19 skipped, 3 warnings
+124 passed, 19 skipped, 3 warnings
 ```
 
-The new focused suites are `tests/test_framework_error_conformance.py` and
-`tests/test_stage1_hardening.py`.
+The new focused suites are `tests/test_framework_error_conformance.py`,
+`tests/test_stage1_hardening.py` and `tests/test_claims.py`.
 
 ## Status
 
@@ -159,4 +171,5 @@ The new focused suites are `tests/test_framework_error_conformance.py` and
 - [x] Step 1c: native framework hooks integrated.
 - [x] Step 1d: conformance tests and README status.
 - [x] Step 1e: A03, A04, A07, A08, A09, N03.
+- [x] Step 1f: A05 claim traceability, A06 CI gate, A10 version matrix.
 - [x] Full suite and import-cost regression check.

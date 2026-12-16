@@ -42,11 +42,12 @@ def _on_import(name: str) -> None:
     with _LOCK:
         if root in _DONE:
             return
-        try:
-            installer()
-        except Exception:
-            return
         _DONE.add(root)
+    try:
+        installer()
+    except Exception:
+        with _LOCK:
+            _DONE.discard(root)
 
 
 def _install_django() -> None:

@@ -499,6 +499,8 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _config_lint(args)
     if args.command == "sourcebundle":
         return _sourcebundle(args)
+    if args.command == "migrate" and args.migrate_command == "from-sentry":
+        return _migrate(args)
     if args.command == "template":
         return _template(args)
     if args.command == "sourcemaps" and args.sourcemaps_command == "upload":
@@ -554,11 +556,43 @@ def _template(args: argparse.Namespace) -> dict[str, Any]:
 def _verify(args: argparse.Namespace) -> dict[str, Any]:
     from .ops.verify import run_verify
 
-    dsn = args.dsn or os.environ.get("STRELTON_DSN", "")
+    dsn = args.dsn or _environment().get("STRELTON_DSN", "")
     return run_verify(dsn or None, framework=args.framework, timeout=args.timeout)
 
 
+def _migrate(args: argparse.Namespace) -> dict[str, Any]:
+    from .ops.migrate import run_migration
+
+    return run_migration(Path(args.root), apply=args.apply)
+
+
 def _human(result: dict[str, Any]) -> str:
+    stages = result.get("stages")
+    if isinstance(stages, list):
+        lines: list[str] = []
+        for stage in stages:
+            if not isinstance(stage, dict):
+                continue
+            marker = "[ok]" if stage.get("ok") else "[FAIL]"
+            lines.append(f"{marker} {stage.get('stage')}: {stage.get('detail')}")
+            if not stage.get("ok") and stage.get("fix"):
+                lines.append(f"       fix: {stage['fix']}")
+        lines.append("PASS" if result.get("ok") else "FAIL")
+        return "\n".join(lines)
+    files = result.get("files")
+    if isinstance(files, list) and result.get("mode"):
+        lines = [f"{result.get('mode')} {result.get('root')}"]
+        for entry in files:
+            if not isinstance(entry, dict):
+                continue
+            state = "applied" if entry.get("applied") else "preview"
+            lines.append(f"[{state}] {entry.get('path')}")
+            for match in entry.get("matches") or ():
+                lines.append(f"  line {match.get('line')}: {match.get('text')}")
+            for token in entry.get("unsupported") or ():
+                lines.append(f"  unsupported: {token}")
+        lines.append("PASS" if result.get("ok") else "FAIL")
+        return "\n".join(lines)
     return "\n".join(f"{key}: {value}" for key, value in sorted(result.items()))
 
 
@@ -660,6 +694,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     sourcebundle.add_argument("--output", default="strelton-sourcebundle.zip")
     sourcebundle.add_argument("--upload", action="store_true")
     sourcebundle.add_argument("--url", default="")
+    migrate = subparsers.add_parser("migrate")
+    migrate_sub = migrate.add_subparsers(dest="migrate_command", required=True)
+    from_sentry = migrate_sub.add_parser("from-sentry")
+    from_sentry.add_argument("--root", default=".")
+    from_sentry.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
     try:
         result = _dispatch(args)

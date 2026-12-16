@@ -1,16 +1,120 @@
-
 from __future__ import annotations
 
+import importlib
 import time
 from typing import Any, Optional
 
 from strelton import metrics
 
 _FAKE_DSN = "https://bra_test_" + "f" * 24 + "@localhost/1"
+_AUTO_FRAMEWORKS = frozenset(
+    {"django", "flask", "fastapi", "starlette", "celery", "sqlalchemy"}
+)
 
 
 def _stage(name: str, ok: bool, detail: str, fix: str = "") -> dict[str, Any]:
     return {"stage": name, "ok": bool(ok), "detail": detail, "fix": fix}
+
+
+def _config_stage(dsn: str) -> dict[str, Any]:
+    from strelton.core.connection import parse_connection
+
+    try:
+        connection = parse_connection(dsn)
+    except Exception as exc:
+        return _stage(
+            "config",
+            False,
+            f"{type(exc).__name__}: {exc}",
+            "pass a valid --dsn or set STRELTON_DSN",
+        )
+    warnings = f" warnings={len(connection.warnings)}" if connection.warnings else ""
+    return _stage(
+        "config",
+        True,
+        (
+            f"project={connection.project} origin={connection.origin} "
+            f"key={connection.key_prefix} environment={connection.environment}"
+            f"{warnings}"
+        ),
+        "",
+    )
+
+
+def _auto_patch_active(name: str) -> bool:
+    if name == "django":
+        import django.core.wsgi as django_wsgi
+
+        return bool(getattr(django_wsgi.get_wsgi_application, "_strelton_auto", False))
+    if name == "flask":
+        from flask import Flask
+
+        return bool(getattr(Flask.wsgi_app, "_strelton_auto", False))
+    if name == "fastapi":
+        import fastapi
+
+        return bool(
+            getattr(fastapi.FastAPI.build_middleware_stack, "_strelton_auto", False)
+        )
+    if name == "starlette":
+        from starlette.applications import Starlette
+
+        return bool(
+            getattr(Starlette.build_middleware_stack, "_strelton_auto", False)
+        )
+    return False
+
+
+def _framework_stage(framework: str) -> dict[str, Any]:
+    from strelton.integrations.frameworks import SUPPORTED_FRAMEWORKS
+    from strelton.integrations.registry import integration_status
+
+    name = framework.lower()
+    if name not in SUPPORTED_FRAMEWORKS:
+        supported = ", ".join(SUPPORTED_FRAMEWORKS)
+        return _stage(
+            "framework",
+            False,
+            f"unsupported framework {framework!r}",
+            f"choose one of: {supported}",
+        )
+    if name not in _AUTO_FRAMEWORKS:
+        return _stage(
+            "framework",
+            False,
+            f"{name} has no zero-config import hook",
+            f"call strelton.instrument_framework(app, {name!r}) in your application",
+        )
+    status = integration_status(name)
+    if not status.get("installed"):
+        extra = status.get("extra") or name
+        return _stage(
+            "framework",
+            False,
+            f"{name} is not installed",
+            f"pip install 'strelton[{extra}]'",
+        )
+    module = str(status.get("module") or name)
+    try:
+        importlib.import_module(module)
+    except Exception as exc:
+        return _stage(
+            "framework",
+            False,
+            f"{module} import failed: {type(exc).__name__}: {exc}",
+            f"fix the {name} installation, then rerun strelton verify",
+        )
+    current = integration_status(name)
+    state = str(current.get("state") or "NOT_DETECTED")
+    patched = _auto_patch_active(name)
+    ok = state in {"INSTRUMENTED", "VERIFIED"} or patched
+    detail = f"{name} {state.lower()}" if not patched else f"{name} auto hook installed"
+    return _stage(
+        "framework",
+        ok,
+        detail,
+        "" if ok else f"run strelton init --framework {name} or initialize before importing {name}",
+    )
 
 
 def run_verify(
@@ -23,11 +127,16 @@ def run_verify(
 
     events: list[dict[str, Any]] = []
     dry_run = not dsn
+    effective_dsn = dsn or _FAKE_DSN
     stages: list[dict[str, Any]] = []
     started = time.monotonic()
+    config = _config_stage(effective_dsn)
+    stages.append(config)
+    if not config["ok"]:
+        return _result(stages, events, started, framework)
     try:
         strelton.init(
-            dsn=dsn or _FAKE_DSN,
+            dsn=effective_dsn,
             dry_run=dry_run,
             handler=events.append,
             tracing=True,
@@ -46,6 +155,9 @@ def run_verify(
             )
         )
         return _result(stages, events, started, framework)
+
+    if framework:
+        stages.append(_framework_stage(framework))
 
     try:
         error_id = strelton.capture_exception(RuntimeError("strelton verify error"))
@@ -145,4 +257,4 @@ def _result(
         "elapsed_ms": round((time.monotonic() - started) * 1000.0, 2),
     }
 
-__all__ = ['run_verify']
+__all__ = ["run_verify"]

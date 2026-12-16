@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import argparse
 import gzip
 import json
@@ -15,8 +17,9 @@ EVIDENCE_DIR = Path(__file__).resolve().parents[2] / "docs" / "workbook" / "EVID
 
 
 class Recorder:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, deterministic: bool = False) -> None:
         self.path = path
+        self.deterministic = deterministic
         self.lock = threading.Lock()
         self.entries: list[dict[str, Any]] = []
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -25,7 +28,9 @@ class Recorder:
     def record(self, entry: dict[str, Any]) -> int:
         with self.lock:
             entry["sequence"] = len(self.entries) + 1
-            entry["received_at"] = time.time()
+            entry["received_at"] = (
+                float(entry["sequence"]) if self.deterministic else time.time()
+            )
             self.entries.append(entry)
             with self.path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(entry, sort_keys=True) + "\n")
@@ -187,13 +192,19 @@ class IngestServer:
         fault: str = "ok",
         slow_seconds: float = 2.0,
         wire: str = "",
+        deterministic: bool = False,
     ) -> None:
         if fault not in FAULTS:
             raise ValueError(f"unknown fault {fault!r}")
-        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        path = record_path or EVIDENCE_DIR / f"ingest-{stamp}-{secrets.token_hex(4)}.jsonl"
-        self.recorder = Recorder(path)
-        self.token = token or secrets.token_urlsafe(16)
+        if deterministic:
+            path = record_path or EVIDENCE_DIR / "ingest-deterministic.jsonl"
+        else:
+            stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+            path = record_path or EVIDENCE_DIR / f"ingest-{stamp}-{secrets.token_hex(4)}.jsonl"
+        self.recorder = Recorder(path, deterministic)
+        self.token = token or (
+            "deterministic-token" if deterministic else secrets.token_urlsafe(16)
+        )
         self.httpd = Server((host, port), Handler)
         self.httpd.recorder = self.recorder
         self.httpd.token = self.token
@@ -210,7 +221,7 @@ class IngestServer:
     def base_url(self) -> str:
         return f"http://127.0.0.1:{self.port}"
 
-    def start(self) -> "IngestServer":
+    def start(self) -> IngestServer:
         self._thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self._thread.start()
         return self
@@ -236,6 +247,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--fault", choices=FAULTS, default="ok")
     parser.add_argument("--record", default=None)
+    parser.add_argument("--deterministic", action="store_true")
     args = parser.parse_args(argv)
     record_path = Path(args.record) if args.record else None
     server = IngestServer(
@@ -243,6 +255,7 @@ def main(argv: list[str]) -> int:
         port=args.port,
         fault=args.fault,
         record_path=record_path,
+        deterministic=args.deterministic,
     ).start()
     print(json.dumps({"base_url": server.base_url, "token": server.token}, sort_keys=True))
     try:

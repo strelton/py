@@ -514,8 +514,6 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return _config_lint(args)
     if args.command == "sourcebundle":
         return _sourcebundle(args)
-    if args.command == "migrate" and args.migrate_command == "from-sentry":
-        return _migrate(args)
     if args.command == "template":
         return _template(args)
     if args.command == "sourcemaps" and args.sourcemaps_command == "upload":
@@ -575,12 +573,6 @@ def _verify(args: argparse.Namespace) -> dict[str, Any]:
 
     dsn = args.dsn or _environment().get("STRELTON_DSN", "")
     return run_verify(dsn or None, framework=args.framework, timeout=args.timeout)
-
-
-def _migrate(args: argparse.Namespace) -> dict[str, Any]:
-    from .ops.migrate import run_migration
-
-    return run_migration(Path(args.root), apply=args.apply)
 
 
 def _cloud(args: argparse.Namespace) -> dict[str, Any]:
@@ -745,11 +737,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     sourcebundle.add_argument("--upload", action="store_true")
     sourcebundle.add_argument("--verify", action="store_true")
     sourcebundle.add_argument("--url", default="")
-    migrate = subparsers.add_parser("migrate")
-    migrate_sub = migrate.add_subparsers(dest="migrate_command", required=True)
-    from_sentry = migrate_sub.add_parser("from-sentry")
-    from_sentry.add_argument("--root", default=".")
-    from_sentry.add_argument("--apply", action="store_true")
     cloud = subparsers.add_parser("cloud")
     cloud_sub = cloud.add_subparsers(dest="cloud_command", required=True)
     cloud_serve = cloud_sub.add_parser("serve")

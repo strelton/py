@@ -1,5 +1,5 @@
 =====================================================================
-STRELTON IMPROVEMENTS: THE COMPLETE LIST TO BEAT SENTRY AND THE FIELD
+STRELTON IMPROVEMENTS: THE COMPLETE LIST TO BEAT INCUMBENT AND THE FIELD
 Every problem found, every fix, every feature, every test that proves it.
 Based on: the 1.4.6/1.4.7 Rails retest bundle, my own re-tests of the 1.4.7
 wheel, a read of the SDK source, and general knowledge of the competitors.
@@ -10,7 +10,7 @@ HOW TO READ THIS FILE
    [V] verified by me by running code against the 1.4.7 wheel
    [R] reported in the retest bundle's evidence (not re-run by me)
    [S] seen directly in the 1.4.7 source code
-   [K] general knowledge about Sentry or others; VERIFY against current
+   [K] general knowledge about Incumbent or others; VERIFY against current
        docs before using it in marketing or a decision
    [N] new proposal (no existing evidence; a design idea)
  Item format:
@@ -23,45 +23,45 @@ HOW TO READ THIS FILE
  L (<=3 months), XL (a team for 6+ months). Impact: 1-5.
 
 HONEST FRAMING (read this first)
- - Nobody can promise to beat Sentry "by an ultra huge margin no matter
-   what" in every dimension. Sentry has years of product, ecosystem,
+ - Nobody can promise to beat Incumbent "by an ultra huge margin no matter
+   what" in every dimension. Incumbent has years of product, ecosystem,
    integrations and trust. What IS achievable is winning decisively in the
    dimensions where an SDK can be structurally better (reliability you can
    prove, efficiency, privacy with good debugging, zero-config setup that
    really works everywhere, AI/ML/jobs/HPC awareness, offline operation,
    self-diagnosis) AND closing the product gap enough that users get value
    (either with your own backend or by being the best SDK for any
-   Sentry-compatible/OTLP backend).
+   Incumbent-compatible/OTLP backend).
  - The fastest credible path: (1) fix correctness so every claim is true,
    (2) make setup zero-config and verified, (3) ship a first-class
-   Sentry-compatible mode so migration is one line, (4) be provably the most
+   Incumbent-compatible mode so migration is one line, (4) be provably the most
    reliable and lightest SDK, (5) own AI/ML/jobs/HPC, (6) build a minimal
    backend or partner backend so value is visible.
 
 #####################################################################
 SECTION 1. WHERE STRELTON STANDS TODAY (SCORECARD)
 #####################################################################
- Dimension                          Strelton 1.4.x        Sentry          Gap
+ Dimension                          Strelton 1.4.x        Incumbent          Gap
  Capture cost (CPU per event)       lower [V][R]          higher          Strelton +
    exceptions p50: 0.067 ms default / 0.32 ms with locals+source vs 0.61 ms
-   (Sentry default) [V]; messages p50 0.10 vs 0.19 ms [R]
+   (Incumbent default) [V]; messages p50 0.10 vs 0.19 ms [R]
  Memory                             56 MiB [R]            82 MiB [R]      Strelton +
  Payload size per exception         1.7 KB default [V]    6.4 KB [V]      (less data)
  Privacy defaults                   safe by default [V]   leaks locals [V] Strelton +
-   (Sentry sent 'hunter2' and a token from locals in my test)
+   (Incumbent sent 'hunter2' and a token from locals in my test)
  Delivery plumbing                  good, tested [R]      mature [K]      parity
    retries, 429 Retry-After, client reports, spool, SIGTERM flush [R]
- Framework error capture            3 of 11 work [V]      auto, broad [K] SENTRY ++
+ Framework error capture            3 of 11 work [V]      auto, broad [K] INCUMBENT ++
    Flask, FastAPI, Pyramid yes; Django, Bottle, Falcon, Quart, Litestar,
    aiohttp, Tornado, Sanic NO in 1.4.7 [V]
- Zero-config setup                  manual wrapping; 'auto' flag is cosmetic [V][S]  auto-enable [K] SENTRY ++
- Debug payload by default           no source, no locals  full [V]       SENTRY +
- Config safety                      unknown options ignored [V]  validates [K] SENTRY +
- Product (grouping, alerts, UI)     none in repo [S]      full [K]        SENTRY +++
- Ecosystem, docs, trust, history    new                   years [K]       SENTRY +++
+ Zero-config setup                  manual wrapping; 'auto' flag is cosmetic [V][S]  auto-enable [K] INCUMBENT ++
+ Debug payload by default           no source, no locals  full [V]       INCUMBENT +
+ Config safety                      unknown options ignored [V]  validates [K] INCUMBENT +
+ Product (grouping, alerts, UI)     none in repo [S]      full [K]        INCUMBENT +++
+ Ecosystem, docs, trust, history    new                   years [K]       INCUMBENT +++
  Test depth                         26 test files, ~3.5k lines for ~32.5k LOC [S]
                                     (23 skipped) vs matrices over many versions [K]
- Global side effects                replaces builtins.__import__ [V][S]  SENTRY +
+ Global side effects                replaces builtins.__import__ [V][S]  INCUMBENT +
    after init every `import` statement is ~40x slower (55 ns -> 2.2 us) [V]
 
 #####################################################################
@@ -202,17 +202,17 @@ SECTION 2. P0: CORRECTNESS AND TRUST (DO BEFORE ANY MARKETING)
            pre-publish check; rotate anything that should not be public.
 
 #####################################################################
-SECTION 3. DEBUGGING QUALITY (BEAT SENTRY WHERE USERS FEEL IT)
+SECTION 3. DEBUGGING QUALITY (BEAT INCUMBENT WHERE USERS FEEL IT)
 #####################################################################
 Goal: out-of-the-box, an engineer can find the root cause faster than with
-Sentry, WITHOUT leaking secrets (Sentry's defaults leak locals [V]).
+Incumbent, WITHOUT leaking secrets (Incumbent's defaults leak locals [V]).
 [B01] Source context by default (safe)                     (P1 / M / 5)
   Problem  Default exceptions carry no source lines [V] (8/12 vs 11/12 [R]).
   Fix      Capture N lines of context for in_app frames by default; read from
            linecache/zip/pyc; skip site-packages unless asked; redact secrets
            in lines (e.g. `password = "..."`); size caps; opt out.
 [B02] Smart locals by default                              (P1 / M / 5)
-  Problem  Locals are off by default [V]; Sentry's key-name denylist misses
+  Problem  Locals are off by default [V]; Incumbent's key-name denylist misses
            `user_password` / `secret_token` and sent their values [V].
   Fix      Capture in_app locals by default with a better scrubber: value-
            pattern detection (JWT, API keys, cards via Luhn, emails, private
@@ -222,7 +222,7 @@ Sentry, WITHOUT leaking secrets (Sentry's defaults leak locals [V]).
            (use a safe-repr sandbox), never evaluate lazy objects (ORM
            querysets, dask graphs, generators, cursors).
   Done when the privacy corpus passes (Section 8) AND blind debugging scores
-           >= Sentry's default on 40 seeded bugs.
+           >= Incumbent's default on 40 seeded bugs.
 [B03] Ship the "recommended" profile                       (P1 / S / 4)
   Fix      init(profile="recommended") = source context + safe locals +
            breadcrumbs + request context + contexts (os/runtime/device/cloud)
@@ -307,7 +307,7 @@ cases lag.
   Done when a 20k instant burst loses 0 errors and reports every other drop
            with a reason.
 [C03] Adaptive concurrency                                 (P1 / M / 3)
-  Problem  Fixed 4 sender workers [R]; Sentry-like single worker cannot keep
+  Problem  Fixed 4 sender workers [R]; Incumbent-like single worker cannot keep
            up [R].
   Fix      AIMD concurrency based on RTT and 5xx/429; connection pool reuse;
            HTTP/2 option.
@@ -417,20 +417,20 @@ every framework, and never a silent failure.
 [D04] pytest plugin and test utilities                     (P1 / S / 3)
   Fix      Fixtures: strelton_events, assert_error_captured, no network;
            helpers to test your own instrumentation; works with unittest.
-[D05] Sentry drop-in compatibility layer                   (P0 / M / 5)
-  Note     API parity is better than expected: 37 of Sentry's 40 public names
+[D05] Incumbent drop-in compatibility layer                   (P0 / M / 5)
+  Note     API parity is better than expected: 37 of Incumbent's 40 public names
            already exist in Strelton [V]; the work is behavioural equivalence
            and the ~45 missing options (N01).
-  Fix      `import strelton.compat.sentry_sdk as sentry_sdk` exposing the common
+  Fix      `import strelton.compat.legacy_sdk as legacy_sdk` exposing the common
            API (init, capture_*, configure_scope/new_scope, set_tag/user/
            context, add_breadcrumb, start_transaction/span, flush, close,
            integrations names), mapping options (dsn, traces_sample_rate,
            before_send, send_default_pii, attach_stacktrace...) and accepting
-           Sentry DSNs; document differences.
-  Done when 20 popular Sentry-instrumented sample apps run unchanged and
+           Incumbent DSNs; document differences.
+  Done when 20 popular Incumbent-instrumented sample apps run unchanged and
            produce equivalent events.
 [D06] Migration tool                                       (P1 / M / 4)
-  Fix      `strelton migrate from-sentry` scans a repo, lists sentry_sdk usage,
+  Fix      `strelton migrate from-incumbent` scans a repo, lists legacy_sdk usage,
            rewrites imports/options (preview mode), flags unsupported APIs,
            produces a report; same for Bugsnag/Rollbar/Honeybadger/Datadog
            where feasible.
@@ -481,7 +481,7 @@ every framework, and never a silent failure.
 SECTION 6. PERFORMANCE AND EFFICIENCY (WIDEN THE LEAD)
 #####################################################################
 [E01] Keep and prove the capture-cost lead                 (P1 / S / 4)
-  Evidence Exceptions: 0.067 ms default, 0.32 ms with locals+source vs Sentry
+  Evidence Exceptions: 0.067 ms default, 0.32 ms with locals+source vs Incumbent
            0.61 ms [V]. Messages: 0.10 vs 0.19 ms [R]. CPU/event 0.56 vs 0.72
            ms [R].
   Fix      Publish a reproducible benchmark with CIs; add regression gates in
@@ -523,7 +523,7 @@ SECTION 6. PERFORMANCE AND EFFICIENCY (WIDEN THE LEAD)
            design-limited (single sender, GIL).
 
 #####################################################################
-SECTION 7. PRIVACY, SECURITY, COMPLIANCE (THE MOAT SENTRY CANNOT COPY QUICKLY)
+SECTION 7. PRIVACY, SECURITY, COMPLIANCE (THE MOAT INCUMBENT CANNOT COPY QUICKLY)
 #####################################################################
 [F01] Scrubbing engine v2                                  (P1 / M / 5)
   Fix      Three layers: key-name (substring+token), value-pattern (JWT, AWS/
@@ -578,9 +578,9 @@ SECTION 7. PRIVACY, SECURITY, COMPLIANCE (THE MOAT SENTRY CANNOT COPY QUICKLY)
 SECTION 8. PRODUCT AND BACKEND (THE BIGGEST GAP, SO DECIDE DELIBERATELY)
 #####################################################################
 Strategic options (choose one for the next 6 months; do not do all):
-  OPTION 1  "Best SDK for any backend": Sentry-compatible wire format + OTLP
-            export; users keep Sentry/GlitchTip/self-hosted Sentry/Grafana/
-            SigNoz and swap only the SDK. Fastest value. Risk: Sentry could
+  OPTION 1  "Best SDK for any backend": Incumbent-compatible wire format + OTLP
+            export; users keep Incumbent/GlitchTip/self-hosted Incumbent/Grafana/
+            SigNoz and swap only the SDK. Fastest value. Risk: Incumbent could
             change the protocol; differentiation limited to the client.
   OPTION 2  "Strelton Local": single binary (SQLite/DuckDB) with UI: errors,
             traces, logs, grouping, alerts to Slack/email. Low cost, great
@@ -589,8 +589,8 @@ Strategic options (choose one for the next 6 months; do not do all):
             or DuckDB/Parquet), full product. Years of work.
   RECOMMENDED SEQUENCE: Option 1 now (weeks), Option 2 next (months), Option
   3 only after traction.
-[G01] Sentry-protocol compatibility suite                  (P0 / M / 5)
-  Fix      Send real Strelton payloads to self-hosted Sentry and GlitchTip in
+[G01] Incumbent-protocol compatibility suite                  (P0 / M / 5)
+  Fix      Send real Strelton payloads to self-hosted Incumbent and GlitchTip in
            CI; validate against public event/envelope schemas; fix every
            rejected or ignored field; publish a compatibility matrix.
   Problem  Today the only server tested is the agent's own Rails parser [R].
@@ -653,7 +653,7 @@ Strategic options (choose one for the next 6 months; do not do all):
 #####################################################################
 SECTION 9. AI, ML, DATA, RESEARCH, HPC (WHERE STRELTON CAN WIN OUTRIGHT)
 #####################################################################
-Sentry is strongest on web/app errors; this is the open field.
+Incumbent is strongest on web/app errors; this is the open field.
 [H01] Training-run observability                           (P2 / M / 5)
   Fix      Run ID, epoch/step context, loss/grad/lr metrics, NaN/Inf and
            divergence detectors that raise events (silent failure detection),
@@ -723,7 +723,7 @@ Sentry is strongest on web/app errors; this is the open field.
 SECTION 10. OBSERVABILITY BEYOND ERRORS
 #####################################################################
 [I01] Tracing                                              (P1 / M / 4)
-  Fix      W3C traceparent + baggage + Sentry-trace interop; sampling decisions
+  Fix      W3C traceparent + baggage + Incumbent-trace interop; sampling decisions
            propagate; orphan span handling; clock-skew correction; span limits.
 [I02] DB and HTTP instrumentation correctness              (P1 / M / 4)
   Fix      Parameterised SQL only, N+1 detection, pool wait spans, retries,
@@ -775,7 +775,7 @@ the bug.
 [J03] Real-app end-to-end tests                            (P1 / M / 5)
   Fix      A multi-service demo (FastAPI + Django + Celery + Postgres + Redis +
            external API) with 40 fault scenarios and a blind debugging
-           evaluator; runs in CI nightly against Strelton, Sentry and the sink.
+           evaluator; runs in CI nightly against Strelton, Incumbent and the sink.
 [J04] Deterministic simulator in CI                        (P0 / M / 5)
   Fix      See C24; run 10M+ seeds nightly on the real transport code, replay
            seeds on failure, model-check the queue/retry state machine.
@@ -822,10 +822,10 @@ SECTION 12. ECOSYSTEM, TRUST, GO-TO-MARKET
 [K01] Honest public benchmark                              (P1 / M / 5)
   Fix      Reproducible harness, fair configs (both default and tuned), raw
            data, CIs, canary validation, includes Strelton's weaknesses. Trust
-           beats hype; the earlier "Sentry loses 5%" claim is mostly a sink and
+           beats hype; the earlier "Incumbent loses 5%" claim is mostly a sink and
            single-worker artifact [R][V] and would not survive scrutiny.
 [K02] Migration pages                                      (P1 / S / 4)
-  Fix      "From Sentry in 15 minutes", Bugsnag, Rollbar, Datadog, New Relic,
+  Fix      "From Incumbent in 15 minutes", Bugsnag, Rollbar, Datadog, New Relic,
            OpenTelemetry, with compat layer and codemod.
 [K03] Integration gallery with badges                      (P1 / S / 3)
   Fix      VERIFIED/EXPERIMENTAL status, tested versions, known limits.
@@ -854,7 +854,7 @@ SECTION 12. ECOSYSTEM, TRUST, GO-TO-MARKET
 SECTION 13. COMPETITOR MATRIX (WHAT EACH DOES BEST; WHAT TO DO ABOUT IT)
 #####################################################################
  [K] items below are general knowledge; verify before using externally.
- Sentry          auto-enabled integrations, rich default payloads, grouping,
+ Incumbent          auto-enabled integrations, rich default payloads, grouping,
                  release health, source maps, alerts, crons, profiling, replay,
                  AI debugging, huge ecosystem. => Match with A02/B-series,
                  compat layer D05, protocol compatibility G01; beat on
@@ -884,11 +884,11 @@ SECTION 13. COMPETITOR MATRIX (WHAT EACH DOES BEST; WHAT TO DO ABOUT IT)
 SECTION 14. SCOREBOARD: WHAT "WINNING BY A HUGE MARGIN" MEANS (MEASURABLE)
 #####################################################################
 Define these BEFORE measuring and publish the method:
- Dimension                        Target for Strelton            Sentry today
+ Dimension                        Target for Strelton            Incumbent today
  Framework error capture          100% of README frameworks (conformance)  [V] 3/11 for Strelton now
  Zero-config verified             init() only, `strelton verify` PASS      n/a
- Capture cost (exceptions)        <= 0.5x Sentry like-for-like (now ~0.5x [V])
- Memory over baseline             <= 0.5x Sentry (now ~0.7x [R])
+ Capture cost (exceptions)        <= 0.5x Incumbent like-for-like (now ~0.5x [V])
+ Memory over baseline             <= 0.5x Incumbent (now ~0.7x [R])
  Import-statement overhead        <= 1.05x baseline after init (now 40x [V])
  Silent loss                      0 in 10M simulator seeds + 6 h soak
  Instant 20k burst (default)      0 errors lost, drops counted by reason
@@ -896,14 +896,14 @@ Define these BEFORE measuring and publish the method:
  capture() under dead sink        P99.9 <= 1 ms, never raises/blocks
  Exit delivery                    100% normal/unhandled/SIGTERM; WAL recovery
  Privacy corpus                   0 leaks default; < 1% false redactions
- Default debug value              >= Sentry's on 40 seeded bugs (blind)
+ Default debug value              >= Incumbent's on 40 seeded bugs (blind)
  Library neutrality               0 new failures across top-60 test subsets
  Grouping quality                 >= 95% precision/recall (200-bug corpus)
- Migration                        20 Sentry sample apps run via compat layer
+ Migration                        20 Incumbent sample apps run via compat layer
  AI/ML/HPC scenarios              passes the domain scenario sets (H-series)
  Docs                             100% snippets executed in CI
  Product (if backend)             issues + alerts + releases usable by a team
-Be honest in the final comparison: show where Sentry still wins (ecosystem,
+Be honest in the final comparison: show where Incumbent still wins (ecosystem,
 product depth) and what it would take.
 
 #####################################################################
@@ -936,9 +936,9 @@ SECTION 16. RISKS AND ANTI-GOALS
      playbooks while core integrations are broken [S]. Freeze new surface
      until A-series and J01 are done.
    - Claims outrunning evidence (the README vs 3/11 frameworks [V]).
-   - Benchmark credibility: the bundle's Sentry comparison is partly an
+   - Benchmark credibility: the bundle's Incumbent comparison is partly an
      artifact; publishing it as-is would damage trust [V][R].
-   - Protocol drift if relying on Sentry compatibility; mitigate with OTLP
+   - Protocol drift if relying on Incumbent compatibility; mitigate with OTLP
      and your own spec.
    - Maintainer bandwidth for hundreds of integrations: use a plugin API
      and VERIFIED/EXPERIMENTAL badges.
@@ -946,8 +946,8 @@ SECTION 16. RISKS AND ANTI-GOALS
  Anti-goals (do NOT build yet)
    - A full APM/infra/RUM/security suite to rival Datadog.
    - Dozens of new integrations before the conformance suite exists.
-   - Browser/mobile SDKs (Sentry's home turf) before Python is dominant.
-   - Marketing claims of "better than Sentry" without the scoreboard in
+   - Browser/mobile SDKs (Incumbent's home turf) before Python is dominant.
+   - Marketing claims of "better than Incumbent" without the scoreboard in
      Section 14.
 
 #####################################################################
@@ -996,9 +996,9 @@ APPENDIX B. DESIGN SKETCHES
               or run `strelton init --framework django`
        [ok]   trace, log, metric delivered
      exit code 1 on any FAIL
- B4  Sentry compat shim
-     import strelton.compat.sentry_sdk as sentry_sdk
-     sentry_sdk.init(dsn=..., traces_sample_rate=0.1, send_default_pii=False)
+ B4  Incumbent compat shim
+     import strelton.compat.legacy_sdk as legacy_sdk
+     legacy_sdk.init(dsn=..., traces_sample_rate=0.1, send_default_pii=False)
  B5  Event schema v2 (compact)
      one stacktrace location, frames with {module,function,filename,lineno,
      in_app,pre,line,post,vars?}, contexts{os,runtime,process,cloud,k8s},
@@ -1017,7 +1017,7 @@ APPENDIX C. THE "FIRST TEN" IF YOU ONLY DO TEN THINGS
   3  A03 validate init options
   4  A02 auto-enable integrations + D01 `strelton verify`
   5  B01-B03 recommended profile (source + safe locals) as the documented path
-  6  D05 Sentry compatibility layer + G01 protocol compatibility tests
+  6  D05 Incumbent compatibility layer + G01 protocol compatibility tests
   7  C01/C02 batching window and burst-safe spill to disk
   8  C24/J04 simulator on the real code in CI + J10 neutrality suite
   9  F01 scrubbing v2 + F03 privacy proof mode
@@ -1066,10 +1066,10 @@ APPENDIX D. PROOF-OF-FIX FOR A01 (WORKING CODE, TESTED AGAINST 1.4.7)
  broken wrappers, and make the conformance suite a required CI check (J01).
 
 #####################################################################
-SECTION 17. VERIFIED PARITY TABLES (MEASURED ON THE 1.4.7 WHEEL AND sentry-sdk 3.x)
+SECTION 17. VERIFIED PARITY TABLES (MEASURED ON THE 1.4.7 WHEEL AND incumbent-sdk 3.x)
 #####################################################################
 17.1 CONSTRUCTOR OPTIONS [V]
- Sentry's init exposes 60 named options. strelton.init() has 12 explicit
+ Incumbent's init exposes 60 named options. strelton.init() has 12 explicit
  parameters (dsn, environment, release, debug, dry_run, sample_rate, mode,
  tracing, traces_sample_rate, allowed_hosts, handler, remote_config) plus
  **kwargs, and a Config object with 35 fields. Because of **kwargs, any
@@ -1099,10 +1099,10 @@ SECTION 17. VERIFIED PARITY TABLES (MEASURED ON THE 1.4.7 WHEEL AND sentry-sdk 3
    Fix  Implement every option above (or document the equivalent and make
         it discoverable) with the SAME name where sensible, so the compat
         layer (D05) and migration (D06) are mechanical. Add a generated
-        "options parity" page; CI fails if a Sentry option has neither an
+        "options parity" page; CI fails if a Incumbent option has neither an
         equivalent nor an explicit "not planned" entry.
 17.2 PUBLIC API [V]
- Good news: of Sentry's 40 public callables, Strelton exposes all but three
+ Good news: of Incumbent's 40 public callables, Strelton exposes all but three
  (Client, HttpTransport, get_client) via module attributes. set_tag, set_user,
  set_context, new_scope, isolation_scope, start_session, last_event_id,
  get_traceparent, get_baggage, flush_async, add_attachment, set_attribute(s)
@@ -1111,9 +1111,9 @@ SECTION 17. VERIFIED PARITY TABLES (MEASURED ON THE 1.4.7 WHEEL AND sentry-sdk 3
 17.3 INTEGRATIONS [V][S]
  Strelton's registry lists 114 integrations (web 17, http 6, database 17,
  queue 21, cloud 7, ai 22, vector 6, infra 9, notifications 6, profiling 3).
- Sentry ships ~60 library integrations. Count is NOT the gap; VERIFIED
+ Incumbent ships ~60 library integrations. Count is NOT the gap; VERIFIED
  behaviour is (see A01/A05).
- Sentry integrations with no same-name registry entry (25): aiomysql,
+ Incumbent integrations with no same-name registry entry (25): aiomysql,
    ariadne, aws_lambda, chalice, clickhouse_driver, gcp, google_genai, gql,
    graphene, grpc, httpx2, launchdarkly, loguru, mcp, mistral, openfeature,
    pyreqwest, rust_tracing, spark, starlite, statsig, strawberry, trytond,
@@ -1142,9 +1142,9 @@ SECTION 17. VERIFIED PARITY TABLES (MEASURED ON THE 1.4.7 WHEEL AND sentry-sdk 3
         anything verified missing in 17.3, each through the J01 conformance suite.
 
 #####################################################################
-SECTION 18. SENTRY'S FULL PRODUCT SURFACE AND HOW TO BEAT EACH PIECE
+SECTION 18. INCUMBENT'S FULL PRODUCT SURFACE AND HOW TO BEAT EACH PIECE
 #####################################################################
- All Sentry capabilities below are [K]: verify against current Sentry docs.
+ All Incumbent capabilities below are [K]: verify against current Incumbent docs.
  "Today" = what I found in the Strelton repo (ABSENT = no code found,
  PARTIAL = something exists but unproven). TARGET: MATCH or BEAT.
  Format: CAPABILITY | TODAY | TARGET | HOW TO BEAT
@@ -1207,7 +1207,7 @@ SECTION 18. SENTRY'S FULL PRODUCT SURFACE AND HOW TO BEAT EACH PIECE
      backend is solid; do "request replay" for backends (G19) instead
  -- DEVELOPER WORKFLOW --
  Dev UI (Spotlight) | ABSENT | BEAT | D03 with zero config + test assertions
- CLI (sentry-cli: releases, sourcemaps, debug files) | PARTIAL (strelton CLI) |
+ CLI (incumbent-cli: releases, sourcemaps, debug files) | PARTIAL (strelton CLI) |
      MATCH | release create/finalize, deploy, sourcebundle upload, send test
  AI debugging/autofix (Seer-style) | ABSENT | BEAT (privacy) | G18, local-first
  AI code review / test generation hooks | ABSENT | NOT NOW |
@@ -1219,32 +1219,32 @@ SECTION 18. SENTRY'S FULL PRODUCT SURFACE AND HOW TO BEAT EACH PIECE
      scrubbing, buffering, mTLS
  Symbolication, source maps, debug files | ABSENT | MATCH | B13/G12
  Self-hosted deployment | ABSENT | MATCH+BEAT | single binary + Helm; a
-     "5-minute self-host" that Sentry's self-hosted stack (many services) is
+     "5-minute self-host" that Incumbent's self-hosted stack (many services) is
      not; documented upgrade path
  SaaS with data regions (US/EU) | ABSENT | MATCH | F11
  -- PLATFORM BREADTH --
  100+ platforms (Python, JS/TS browser+Node, Go, Java/Kotlin, Android, iOS,
      .NET, PHP, Ruby, Rust, Elixir, Unity, native, React Native, Flutter...) |
      Python only | NEVER MATCH BY HAND | Section 19 (shared core + generated
-     bindings) and OTLP/Sentry-protocol compatibility so other SDKs can send
+     bindings) and OTLP/Incumbent-protocol compatibility so other SDKs can send
  -- ENTERPRISE --
  SSO/SAML/OIDC, audit logs, roles, org/project/team model | ABSENT | MATCH |
      G15; SOC 2 Type II, ISO 27001, GDPR, HIPAA BAA | ABSENT | MATCH | Section 22
 
 #####################################################################
-SECTION 19. UNFAIR ADVANTAGES: THINGS TO DO BETTER THAN SENTRY BY DESIGN
+SECTION 19. UNFAIR ADVANTAGES: THINGS TO DO BETTER THAN INCUMBENT BY DESIGN
 #####################################################################
  These are the places where "huge margin" is realistic because they come
  from architecture and values, not from years of work.
  [U01] Provable reliability. Publish the invariants (no silent loss, bounded
        blocking, never raise, bounded memory/flush) and run the deterministic
-       simulator on the REAL code in CI with a public dashboard. Sentry has no
+       simulator on the REAL code in CI with a public dashboard. Incumbent has no
        such public proof. Metric: 0 violations over 100M seeded scenarios.
  [U02] Exact accounting. Every event ends in delivered / dropped(reason) /
        rejected(status); strelton.stats() invariant holds; client reports
-       carry reasons. Sentry's minimal config exposes no per-reason counters.
+       carry reasons. Incumbent's minimal config exposes no per-reason counters.
  [U03] Privacy that still debugs. Value-aware scrubbing + safe locals by
-       default (Sentry's key-name scrubber leaked values in my test [V]).
+       default (Incumbent's key-name scrubber leaked values in my test [V]).
        Publish a privacy-proof report per release.
  [U04] Telemetry budget. User sets "max 5 CPU-ms/s, 20 MB RAM, 2 GB/month, $50";
        the SDK adapts sampling, batching and detail to stay inside it while
@@ -1254,7 +1254,7 @@ SECTION 19. UNFAIR ADVANTAGES: THINGS TO DO BETTER THAN SENTRY BY DESIGN
        is shed first; a visible "coverage" number (errors seen/errors that
        occurred, estimated from counters).
  [U06] Offline-first. Works with no network (HPC, air-gapped, edge): WAL spool
-       to shared FS, later forward. Sentry's SDK is online-oriented.
+       to shared FS, later forward. Incumbent's SDK is online-oriented.
  [U07] Zero-config that proves itself. `strelton verify` + conformance
        badges per integration; no silent failure ever.
  [U08] Sidecar/relay optional, not required, with Unix-socket fast path
@@ -1273,16 +1273,16 @@ SECTION 19. UNFAIR ADVANTAGES: THINGS TO DO BETTER THAN SENTRY BY DESIGN
        first-seen context so "new in this release" is exact, not guessed.
  [U14] Cost transparency: per-event byte and CPU cost shown in `stats()`,
        compact wire format (<= 1.2 KB default exception), zstd; "what would
-       this cost on Datadog/Sentry/Strelton" calculator on real traffic.
+       this cost on Datadog/Incumbent/Strelton" calculator on real traffic.
  [U15] Energy/CPU footprint report per release (benchmarked in CI).
- [U16] Open formats everywhere: OTLP in/out, Sentry-protocol compatible,
+ [U16] Open formats everywhere: OTLP in/out, Incumbent-protocol compatible,
        documented ingest API, export of all data (Parquet), so adoption has no
        lock-in and migration away is easy (builds trust).
- [U17] Honest benchmarks and a public "where we lose" page. Sentry will not
+ [U17] Honest benchmarks and a public "where we lose" page. Incumbent will not
        publish theirs; trust becomes a feature.
  [U18] Chaos built in: `strelton selftest --chaos` injects network faults, kills,
        clock jumps into YOUR app's telemetry path and reports the result.
- [U19] Compatibility shim both ways: run Sentry SDK and Strelton together in
+ [U19] Compatibility shim both ways: run Incumbent SDK and Strelton together in
        shadow mode (A/B) to compare what each captures before switching.
  [U20] Developer-time metrics: "time to root cause" measured in the product
        (first view to resolved) to prove value, not just events delivered.
@@ -1290,7 +1290,7 @@ SECTION 19. UNFAIR ADVANTAGES: THINGS TO DO BETTER THAN SENTRY BY DESIGN
 #####################################################################
 SECTION 20. PLATFORM BREADTH WITHOUT 100 TEAMS
 #####################################################################
- Problem  Sentry covers 100+ platforms. Strelton is Python-only. Hand-writing
+ Problem  Incumbent covers 100+ platforms. Strelton is Python-only. Hand-writing
           every SDK is how you lose.
  Strategy
    [P01] Rust core "strelton-core": envelope, queue/WAL, retry/backoff, rate
@@ -1303,7 +1303,7 @@ SECTION 20. PLATFORM BREADTH WITHOUT 100 TEAMS
    [P03] Language-agnostic conformance vectors (JSON): input events, expected
          envelopes, scrubbing results, rate-limit scripts, retry traces.
          Every binding must pass the same vectors (and the simulator).
-   [P04] Interop first: accept Sentry-protocol and OTLP so existing Sentry/OTel
+   [P04] Interop first: accept Incumbent-protocol and OTLP so existing Incumbent/OTel
          SDKs in other languages can already send to Strelton while bindings
          mature.
    [P05] Order: Python (now) -> Node/TypeScript backend -> Go -> JVM -> browser
@@ -1316,7 +1316,7 @@ SECTION 21. REFERENCE ARCHITECTURE FOR A STRELTON BACKEND
 #####################################################################
  Stage 1 "Strelton Local" (weeks-months): one binary, SQLite/DuckDB, built-in UI,
    grouping, alerts (Slack/email/webhook), retention, auth token. Runs on a
-   laptop, a VM, HPC login node, or Kubernetes. Ingest: Sentry envelope + OTLP
+   laptop, a VM, HPC login node, or Kubernetes. Ingest: Incumbent envelope + OTLP
    + Strelton batches. Goal: a team can adopt in 5 minutes with no Kafka.
  Stage 2 "Strelton Server" (months): Edge relay (rate limits, scrubbing, auth,
    buffering) -> Kafka/Redpanda -> workers (grouping, enrichment, alert
@@ -1336,7 +1336,7 @@ SECTION 21. REFERENCE ARCHITECTURE FOR A STRELTON BACKEND
      tiered storage, per-project retention.
    - Security: tenant isolation tests, SSRF/injection fuzzing on every endpoint,
      encryption at rest/in transit, key rotation, audit log.
-   - Import: read Sentry self-hosted exports / events API to migrate history.
+   - Import: read Incumbent self-hosted exports / events API to migrate history.
    - Observability of the backend itself (dogfood Strelton, plus OTel).
  Decision rule: do not start Stage 2 until Stage 1 has real users and the SDK
  conformance suite is green.
@@ -1403,12 +1403,12 @@ SECTION 23. SCOREBOARD V2: "BEAT IT IN EVERYTHING" (EVERY DIMENSION, MEASURABLE)
                                               (B01-B03, with scrubbing)
    grouping quality ......................... LOSE (no grouping) -> MATCH (B09,G04)
    regression/release awareness ............. LOSE -> MATCH (B12,G08) -> WIN (U13)
-   AI-assisted triage ....................... LOSE (Sentry has it) -> WIN (U10)
+   AI-assisted triage ....................... LOSE (Incumbent has it) -> WIN (U10)
  Developer experience
    time to first verified event ............. LOSE -> WIN-SOON (D01,D02,A02)
    dev UI ................................... LOSE -> WIN (D03)
    docs executed in CI ...................... LOSE -> WIN (D08)
-   migration from Sentry .................... LOSE -> WIN (D05,D06)
+   migration from Incumbent .................... LOSE -> WIN (D05,D06)
  Observability breadth
    errors/traces/logs/metrics/profiles ...... PARTIAL -> MATCH (I-series)
    crons/uptime/release health .............. LOSE -> MATCH (I06,I07,I09)
@@ -1428,18 +1428,18 @@ SECTION 23. SCOREBOARD V2: "BEAT IT IN EVERYTHING" (EVERY DIMENSION, MEASURABLE)
 #####################################################################
 SECTION 24. KEEP WINNING: AUTOMATED PARITY AND REGRESSION TRACKING
 #####################################################################
- [R01] Sentry-diff CI (nightly): run the same workloads (the real demo app,
-       40 fault scenarios, 60 library scenarios) through Sentry and Strelton;
+ [R01] Incumbent-diff CI (nightly): run the same workloads (the real demo app,
+       40 fault scenarios, 60 library scenarios) through Incumbent and Strelton;
        diff payload richness (fields present), capture latency, delivery,
        memory, privacy leaks; publish deltas and fail CI on any loss of lead.
- [R02] Competitor release watcher: track sentry-sdk, OpenTelemetry, Datadog,
+ [R02] Competitor release watcher: track incumbent-sdk, OpenTelemetry, Datadog,
        Bugsnag releases/changelogs; open an issue for every new feature or
        integration; target parity within 30 days for P1 items.
- [R03] Public gap tracker: a page listing every known gap vs Sentry with owner,
+ [R03] Public gap tracker: a page listing every known gap vs Incumbent with owner,
        target date and status. Honest and boring beats hyped and wrong.
  [R04] Regression budget: every release must keep every WIN row at or above its
        published number (performance, reliability, privacy).
- [R05] Customer-voice loop: capture "why did you stay on Sentry" and "why did
+ [R05] Customer-voice loop: capture "why did you stay on Incumbent" and "why did
        you leave" interviews; feed the roadmap.
  [R06] Dogfood: Strelton monitors Strelton (SDK, relay, backend) and the
        results are public.
@@ -1452,9 +1452,9 @@ SECTION 25. THE HONEST BOUND AND HOW TO NEUTRALISE IT
  content. Neutralise instead of fighting them head-on:
    - Be a drop-in (D05/D06/G01) so choosing Strelton costs one line and is
      reversible; reversibility removes the switching fear.
-   - Be the best SDK for ANY backend (OTLP, Sentry protocol): Sentry's
+   - Be the best SDK for ANY backend (OTLP, Incumbent protocol): Incumbent's
      ecosystem becomes Strelton's distribution channel instead of a wall.
-   - Win visibly in niches Sentry under-serves (AI/ML/data/HPC/offline/
+   - Win visibly in niches Incumbent under-serves (AI/ML/data/HPC/offline/
      privacy-sensitive/regulated) and let those users become references.
    - Publish proof (benchmarks, simulator dashboard, conformance matrix) so
      trust is earned with evidence.

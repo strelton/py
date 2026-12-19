@@ -4,12 +4,12 @@
     {
       "name": "dead_sink_p999",
       "ok": true,
-      "detail": "p99.9=0.091 ms (limit 0.25)"
+      "detail": "p99.9=0.077 ms (limit 0.25)"
     },
     {
       "name": "slow_sink_p999",
       "ok": true,
-      "detail": "backpressure p99.9=0.089 ms (limit 0.455)"
+      "detail": "backpressure p99.9=0.091 ms (limit 0.385)"
     },
     {
       "name": "slow_sink_batch_fill",
@@ -84,7 +84,7 @@
     {
       "name": "rejecting_sink_p999",
       "ok": true,
-      "detail": "p99.9=0.066 ms (limit 0.25)"
+      "detail": "p99.9=0.061 ms (limit 0.25)"
     },
     {
       "name": "rejecting_sink_accounting",
@@ -144,7 +144,7 @@
     {
       "name": "transport_faults",
       "ok": true,
-      "detail": "2 passed in 2.17s"
+      "detail": "2 passed in 2.16s"
     },
     {
       "name": "doctor_actionable",

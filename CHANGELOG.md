@@ -12,6 +12,15 @@ No unreleased changes.
 
 ## [1.5.7] - 2026-12-19
 
+### Added
+
+- Adaptive batching in the transport. The sender starts in batch mode, switches
+  to single-event immediate delivery after the queue stays at or below
+  `adaptive_immediate_depth` for `adaptive_hysteresis` collections, and returns
+  to batching when depth rises. The mode, switch count and effective batch
+  limit/window are exposed in `transport.stats()`; configure with
+  `adaptive_batching`, `adaptive_immediate_depth` and `adaptive_hysteresis`.
+
 ### Fixed
 
 - Restore the 1.5.5 drop semantics for events that fail finalization. An

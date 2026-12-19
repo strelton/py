@@ -134,3 +134,56 @@ def test_20k_instant_burst_loses_no_events():
         assert report["delivered"] == 20000
         assert stats["dropped"] == 0
         assert stats["balanced"] is True
+
+
+def test_adaptive_batching_sends_sparse_events_immediately():
+    with _EnvelopeServer() as server:
+        transport = Transport(
+            TransportConfig(
+                endpoint=server.endpoint,
+                mode="thread",
+                workers=1,
+                batch_size=64,
+                batch_window=0.5,
+                adaptive_batching=True,
+                adaptive_hysteresis=1,
+                max_retries=0,
+            )
+        )
+        try:
+            for index in range(4):
+                assert transport.send({"event_id": f"sparse-{index}"})
+                assert transport.flush(2.0) is True
+            stats = transport.stats()
+        finally:
+            transport.close()
+        assert stats["batch_mode"] == "immediate", stats
+        assert len(server.requests) == 4
+        assert [len(request["items"]) for request in server.requests] == [1, 1, 1, 1]
+
+
+def test_adaptive_batching_keeps_batches_under_load():
+    with _EnvelopeServer() as server:
+        transport = Transport(
+            TransportConfig(
+                endpoint=server.endpoint,
+                mode="thread",
+                workers=2,
+                batch_size=64,
+                batch_window=0.02,
+                adaptive_batching=True,
+                adaptive_hysteresis=3,
+                max_retries=0,
+            )
+        )
+        try:
+            for index in range(1000):
+                assert transport.send({"event_id": f"load-{index}"})
+            assert transport.flush(10.0) is True
+            stats = transport.stats()
+        finally:
+            transport.close()
+        assert stats["batch_mode"] == "batch", stats
+        assert stats["adaptive_switches"] == 0, stats
+        assert len(server.requests) <= 20
+        assert max(len(request["items"]) for request in server.requests) > 1

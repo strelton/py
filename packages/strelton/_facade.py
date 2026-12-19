@@ -92,6 +92,9 @@ _KNOWN_INIT_OPTIONS = frozenset(
         "redaction_enabled",
         "queue_dir",
         "base_backoff",
+        "adaptive_batching",
+        "adaptive_hysteresis",
+        "adaptive_immediate_depth",
         "batch_bytes",
         "batch_size",
         "breaker_reset",
@@ -142,6 +145,9 @@ _INIT_OPTION_ENV: dict[str, str] = {
     "queue_compact_min_bytes": "STRELTON_QUEUE_COMPACT_MIN_BYTES",
     "queue_wait_sample_limit": "STRELTON_QUEUE_WAIT_SAMPLE_LIMIT",
     "batch_window": "STRELTON_BATCH_WINDOW",
+    "adaptive_batching": "STRELTON_ADAPTIVE_BATCHING",
+    "adaptive_immediate_depth": "STRELTON_ADAPTIVE_IMMEDIATE_DEPTH",
+    "adaptive_hysteresis": "STRELTON_ADAPTIVE_HYSTERESIS",
     "sample_preset": "STRELTON_SAMPLE_PRESET",
     "profile": "STRELTON_PROFILE",
     "allow_source_context": "STRELTON_ALLOW_SOURCE_CONTEXT",
@@ -166,6 +172,7 @@ _INTEGER_OPTIONS = frozenset(
         "dedupe_max_entries",
         "batch_size",
         "batch_bytes",
+        "adaptive_hysteresis",
         "max_queue",
         "max_retries",
         "breaker_threshold",
@@ -194,6 +201,7 @@ _BOOLEAN_OPTIONS = frozenset(
         "auto_instrument",
         "attach_stacktrace",
         "redaction_enabled",
+        "adaptive_batching",
     }
 )
 _UNIT_INTERVAL_OPTIONS = frozenset({"sample_rate", "traces_sample_rate", "profiles_sample_rate"})
@@ -201,6 +209,7 @@ _POSITIVE_OPTIONS = frozenset(
     {
         "batch_size",
         "batch_bytes",
+        "adaptive_hysteresis",
         "max_queue",
         "breaker_threshold",
         "workers",
@@ -533,6 +542,12 @@ def _init_impl(
         env["STRELTON_PROFILING"] = "1" if profiling else "0"
     if options.get("batch_window") is not None:
         env["STRELTON_BATCH_WINDOW"] = str(options["batch_window"])
+    if options.get("adaptive_batching") is not None:
+        env["STRELTON_ADAPTIVE_BATCHING"] = "1" if options["adaptive_batching"] else "0"
+    if options.get("adaptive_immediate_depth") is not None:
+        env["STRELTON_ADAPTIVE_IMMEDIATE_DEPTH"] = str(options["adaptive_immediate_depth"])
+    if options.get("adaptive_hysteresis") is not None:
+        env["STRELTON_ADAPTIVE_HYSTERESIS"] = str(options["adaptive_hysteresis"])
     if options.get("max_breadcrumbs") is not None:
         env["STRELTON_MAX_BREADCRUMBS"] = str(options["max_breadcrumbs"])
     if profile is not None:
@@ -590,6 +605,9 @@ def _init_impl(
     transport_options = {
         key: options[key]
         for key in (
+            "adaptive_batching",
+            "adaptive_hysteresis",
+            "adaptive_immediate_depth",
             "base_backoff",
             "batch_bytes",
             "batch_size",
@@ -623,6 +641,18 @@ def _init_impl(
     }
     if "batch_window" not in transport_options and env.get("STRELTON_BATCH_WINDOW"):
         transport_options["batch_window"] = float(env["STRELTON_BATCH_WINDOW"])
+    if "adaptive_batching" not in transport_options and env.get("STRELTON_ADAPTIVE_BATCHING"):
+        transport_options["adaptive_batching"] = _truthy(env["STRELTON_ADAPTIVE_BATCHING"])
+    if "adaptive_immediate_depth" not in transport_options and env.get(
+        "STRELTON_ADAPTIVE_IMMEDIATE_DEPTH"
+    ):
+        transport_options["adaptive_immediate_depth"] = int(
+            env["STRELTON_ADAPTIVE_IMMEDIATE_DEPTH"]
+        )
+    if "adaptive_hysteresis" not in transport_options and env.get(
+        "STRELTON_ADAPTIVE_HYSTERESIS"
+    ):
+        transport_options["adaptive_hysteresis"] = int(env["STRELTON_ADAPTIVE_HYSTERESIS"])
     if "queue_encoding" not in transport_options and env.get("STRELTON_QUEUE_ENCODING"):
         transport_options["queue_encoding"] = str(env["STRELTON_QUEUE_ENCODING"])
     if "queue_compact_after" not in transport_options and env.get("STRELTON_QUEUE_COMPACT_AFTER"):

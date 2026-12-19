@@ -60,6 +60,9 @@ class TransportConfig:
     batch_size: int = 64
     batch_bytes: int = 512 * 1024
     batch_window: float = 0.02
+    adaptive_batching: bool = True
+    adaptive_immediate_depth: int = 1
+    adaptive_hysteresis: int = 3
     compress: bool = True
     wire_format: str = "envelope"
     spool_dir: str = ""
@@ -92,6 +95,10 @@ class TransportConfig:
             raise ValueError("batch_bytes must be at least 1")
         if self.batch_window < 0:
             raise ValueError("batch_window must not be negative")
+        if self.adaptive_immediate_depth < 0:
+            raise ValueError("adaptive_immediate_depth must not be negative")
+        if self.adaptive_hysteresis < 1:
+            raise ValueError("adaptive_hysteresis must be at least 1")
         if self.wire_format not in {"auto", "event", "envelope"}:
             raise ValueError("wire_format must be auto, event or envelope")
         if not self.envelope_type.startswith("application/"):
@@ -121,6 +128,12 @@ class Transport:
         )
         self._lock = threading.Lock()
         self._batch_lock = threading.Lock()
+        self._adaptive_mode = "batch"
+        self._adaptive_candidate = self._adaptive_mode
+        self._adaptive_streak = 0
+        self._adaptive_switches = 0
+        self._last_batch_limit = self._config.batch_size
+        self._last_batch_window = self._config.batch_window
         self._finalize_lock = threading.Lock()
         self._spool_lock = threading.Lock()
         self._spool_handoff: Optional[queue.Queue[dict[str, Any] | bytes]] = None
@@ -838,6 +851,12 @@ class Transport:
     def after_fork(self) -> None:
         self._lock = threading.Lock()
         self._batch_lock = threading.Lock()
+        self._adaptive_mode = "batch"
+        self._adaptive_candidate = self._adaptive_mode
+        self._adaptive_streak = 0
+        self._adaptive_switches = 0
+        self._last_batch_limit = self._config.batch_size
+        self._last_batch_window = self._config.batch_window
         self._finalize_lock = threading.Lock()
         self._spool_lock = threading.Lock()
         self._spool_handoff = None
@@ -1019,6 +1038,11 @@ class Transport:
                 "last_flush": dict(self._last_flush),
                 "workers": self._config.workers,
                 "batch_size": self._config.batch_size,
+                "adaptive_batching": self._config.adaptive_batching,
+                "batch_mode": self._adaptive_mode,
+                "adaptive_switches": self._adaptive_switches,
+                "last_batch_limit": self._last_batch_limit,
+                "last_batch_window": self._last_batch_window,
                 "wire_format": self._config.wire_format,
                 "wire_version": self._wire_version,
                 "rate_limited": self._rate_limited,
@@ -1106,7 +1130,31 @@ class Transport:
                 self._partial_batches += 1
                 self._partial_batch_reasons[reason] = self._partial_batch_reasons.get(reason, 0) + 1
 
+    def _adaptive_batch_parameters(self) -> tuple[int, float]:
+        if not self._config.adaptive_batching:
+            return self._config.batch_size, self._config.batch_window
+        candidate = (
+            "immediate"
+            if self._queue.qsize() <= self._config.adaptive_immediate_depth
+            else "batch"
+        )
+        if candidate == self._adaptive_mode:
+            self._adaptive_streak = 0
+        else:
+            self._adaptive_streak += 1
+            if self._adaptive_streak >= self._config.adaptive_hysteresis:
+                self._adaptive_mode = candidate
+                self._adaptive_candidate = candidate
+                self._adaptive_streak = 0
+                self._adaptive_switches += 1
+        if self._adaptive_mode == "immediate":
+            return 1, 0.0
+        return self._config.batch_size, self._config.batch_window
+
     def _collect_batch(self) -> Optional[tuple[list[dict[str, Any]], bool]]:
+        limit, window = self._adaptive_batch_parameters()
+        self._last_batch_limit = limit
+        self._last_batch_window = window
         try:
             _, sequence, payload = self._queue.get(timeout=0.1)
             self._record_queue_wait(sequence)
@@ -1131,11 +1179,9 @@ class Transport:
             return [], True
         batch = [event]
         stopped = False
-        deadline = (
-            time.monotonic() + self._config.batch_window if self._config.batch_window > 0 else 0.0
-        )
+        deadline = time.monotonic() + window if window > 0 else 0.0
         while (
-            len(batch) < self._config.batch_size
+            len(batch) < limit
             and not self._rate_limit_active()
             and not self._breaker_open()
         ):
@@ -1166,13 +1212,15 @@ class Transport:
                 self._active += 1
         reason = (
             "full"
-            if len(batch) >= self._config.batch_size
+            if len(batch) >= limit and limit == self._config.batch_size
             else "shutdown"
             if stopped
             else "rate_limited"
             if self._rate_limit_active() or self._breaker_open()
+            else "immediate"
+            if limit == 1
             else "window"
-            if self._config.batch_window > 0
+            if window > 0
             else "queue_empty"
         )
         self._record_batch(len(batch), reason)

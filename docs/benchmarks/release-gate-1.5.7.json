@@ -4,12 +4,12 @@
     {
       "name": "dead_sink_p999",
       "ok": true,
-      "detail": "p99.9=0.077 ms (limit 0.25)"
+      "detail": "p99.9=0.068 ms (limit 0.25)"
     },
     {
       "name": "slow_sink_p999",
       "ok": true,
-      "detail": "backpressure p99.9=0.091 ms (limit 0.385)"
+      "detail": "backpressure p99.9=0.11 ms (limit 0.340)"
     },
     {
       "name": "slow_sink_batch_fill",
@@ -44,7 +44,7 @@
     {
       "name": "slow_sink_p50",
       "ok": true,
-      "detail": "median p50=0.014 ms (limit 0.1)"
+      "detail": "median p50=0.013 ms (limit 0.1)"
     },
     {
       "name": "slow_sink_events_per_request",
@@ -84,7 +84,7 @@
     {
       "name": "rejecting_sink_p999",
       "ok": true,
-      "detail": "p99.9=0.061 ms (limit 0.25)"
+      "detail": "p99.9=0.078 ms (limit 0.25)"
     },
     {
       "name": "rejecting_sink_accounting",
@@ -139,12 +139,12 @@
     {
       "name": "crash_restart",
       "ok": true,
-      "detail": "4 passed in 6.13s"
+      "detail": "4 passed in 6.15s"
     },
     {
       "name": "transport_faults",
       "ok": true,
-      "detail": "2 passed in 2.16s"
+      "detail": "2 passed in 2.18s"
     },
     {
       "name": "doctor_actionable",

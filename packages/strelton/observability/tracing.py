@@ -168,7 +168,8 @@ class Span:
         return self.end_time
 
     def set_status(self, status: str, message: str = "") -> None:
-        self.status = status if isinstance(status, str) and status in _STATUSES else "unset"
+        status_text = _text(status)
+        self.status = status_text if status_text in _STATUSES else "unset"
         self.status_message = _text(message)[:512] if message is not None else ""
 
     def add_links(self, links: Sequence[Mapping[str, Any]]) -> None:
@@ -271,9 +272,7 @@ class Span:
             "end_time": self.end_time,
             "duration_ms": round((end - self.start_time) * 1000.0, 3),
             "status": (
-                self.status
-                if isinstance(self.status, str) and self.status in _STATUSES
-                else "unset"
+                self.status if _text(self.status) in _STATUSES else "unset"
             ),
             "status_message": _text(self.status_message)[:512],
             "attributes": dict(list(self.attributes.items())[:_MAX_ATTRIBUTES]),
@@ -774,7 +773,7 @@ def _new_span(
         baggage,
     )
     if start_timestamp is not None:
-        with contextlib.suppress(TypeError, ValueError):
+        with contextlib.suppress(Exception):
             span.start_time = float(start_timestamp)
     for key, value in _mapping_items(attributes):
         span.set_attribute(key, value)

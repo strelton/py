@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from functools import lru_cache
 from typing import Any, Optional
 
-from .safe_value import DEFAULT_POLICY, SafeValuePolicy, sanitize
+from .safe_value import DEFAULT_POLICY, SafeValuePolicy, safe_text, sanitize
 
 DEFAULT_MAX_FRAMES = 50
 DEFAULT_MAX_CHAIN = 8
@@ -80,6 +80,7 @@ def _absolute_path(path: str) -> str:
 
 
 def normalize_message(text: str, max_length: int = 1024) -> str:
+    text = safe_text(text)
     normalized = text[: max_length + 128] if len(text) > max_length + 128 else text
     if "-" in normalized:
         normalized = _UUID.sub("<uuid>", normalized)

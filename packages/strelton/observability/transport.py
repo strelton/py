@@ -427,7 +427,11 @@ class Transport:
                 self._enqueue_times[sequence] = time.monotonic()
         else:
             sequence = next(self._sequence)
-        item = (int(priority), sequence, self._encode_queue_payload(event))
+        try:
+            priority_value = int(priority)
+        except Exception:
+            priority_value = int(Priority.DEFAULT)
+        item = (priority_value, sequence, self._encode_queue_payload(event))
         if self._enqueue(item, self._config.enqueue_timeout):
             with self._lock:
                 self._queue_admitted += 1

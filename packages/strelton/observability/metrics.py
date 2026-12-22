@@ -7,7 +7,13 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import (
+    safe_float,
+    safe_int,
+    safe_items,
+    safe_text,
+    sanitize,
+)
 
 _OVERFLOW = "__overflow__"
 _MAX_EXEMPLARS = 10
@@ -144,7 +150,7 @@ class ExponentialHistogram:
 
 class CardinalityGuard:
     def __init__(self, max_values: int = 100) -> None:
-        self.max_values = max(0, int(max_values))
+        self.max_values = max(0, safe_int(max_values, 100))
         self._values: dict[tuple[str, str], set[str]] = {}
         self._overflow: dict[tuple[str, str], int] = {}
         self._lock = threading.Lock()
@@ -154,22 +160,26 @@ class CardinalityGuard:
         name: str,
         tags: Optional[Mapping[str, Any]],
     ) -> dict[str, Any]:
-        if not tags:
+        name_text = safe_text(name)
+        items = safe_items(tags)
+        if not items:
             return {}
         result: dict[str, Any] = {}
         with self._lock:
-            for key, value in tags.items():
-                text = str(value)
-                bucket = self._values.setdefault((name, str(key)), set())
+            for key, value in items:
+                key_text = safe_text(key)
+                text = safe_text(value)
+                bucket_key = (name_text, key_text)
+                bucket = self._values.setdefault(bucket_key, set())
                 if text in bucket:
-                    result[str(key)] = value
+                    result[key_text] = value
                 elif len(bucket) < self.max_values:
                     bucket.add(text)
-                    result[str(key)] = value
+                    result[key_text] = value
                 else:
-                    result[str(key)] = _OVERFLOW
-                    self._overflow[(name, str(key))] = (
-                        self._overflow.get((name, str(key)), 0) + 1
+                    result[key_text] = _OVERFLOW
+                    self._overflow[bucket_key] = (
+                        self._overflow.get(bucket_key, 0) + 1
                     )
         return result
 
@@ -202,7 +212,7 @@ def counter(
     return capture_metric(
         name,
         "counter",
-        float(value),
+        safe_float(value),
         unit=unit,
         tags=tags,
         guard=guard,
@@ -220,7 +230,7 @@ def gauge(
     return capture_metric(
         name,
         "gauge",
-        float(value),
+        safe_float(value),
         unit=unit,
         tags=tags,
         guard=guard,
@@ -236,7 +246,8 @@ def distribution(
     guard: Optional[CardinalityGuard] = None,
 ) -> Optional[str]:
     histogram = ExponentialHistogram()
-    histogram.observe(float(value), _exemplar(float(value)))
+    numeric = safe_float(value)
+    histogram.observe(numeric, _exemplar(numeric))
     return capture_histogram(
         name,
         histogram,
@@ -257,7 +268,7 @@ def set_metric(
     return capture_metric(
         name,
         "set",
-        str(value),
+        safe_text(value),
         unit=unit,
         tags=tags,
         guard=guard,
@@ -275,16 +286,18 @@ def capture_metric(
 ) -> Optional[str]:
     from strelton._facade import capture_event
 
+    name_text = safe_text(name, limit=200)
     event: dict[str, Any] = {
         "type": "metric",
         "event_type": "metric",
-        "metric_type": metric_type,
-        "name": str(name)[:200],
+        "metric_type": safe_text(metric_type),
+        "name": name_text,
         "value": sanitize(value),
     }
-    if unit:
-        event["unit"] = str(unit)[:40]
-    cleaned = _tags(name, tags, guard)
+    unit_text = safe_text(unit, limit=40)
+    if unit_text:
+        event["unit"] = unit_text
+    cleaned = _tags(name_text, tags, guard)
     if cleaned:
         event["tags"] = cleaned
     return capture_event(event)
@@ -300,16 +313,22 @@ def capture_histogram(
 ) -> Optional[str]:
     from strelton._facade import capture_event
 
+    try:
+        snapshot = histogram.snapshot()
+    except Exception:
+        return None
+    name_text = safe_text(name, limit=200)
     event: dict[str, Any] = {
         "type": "metric",
         "event_type": "metric",
         "metric_type": "distribution",
-        "name": str(name)[:200],
-        "value": histogram.snapshot(),
+        "name": name_text,
+        "value": snapshot,
     }
-    if unit:
-        event["unit"] = str(unit)[:40]
-    cleaned = _tags(name, tags, guard)
+    unit_text = safe_text(unit, limit=40)
+    if unit_text:
+        event["unit"] = unit_text
+    cleaned = _tags(name_text, tags, guard)
     if cleaned:
         event["tags"] = cleaned
     return capture_event(event)
@@ -324,8 +343,8 @@ class Timer:
         tags: Optional[Mapping[str, Any]] = None,
         guard: Optional[CardinalityGuard] = None,
     ) -> None:
-        self.name = name
-        self.unit = unit
+        self.name = safe_text(name)
+        self.unit = safe_text(unit) if unit is not None else "ms"
         self.tags = tags
         self.guard = guard
         self._started = 0.0
@@ -346,7 +365,8 @@ class Timer:
         self.record(time.perf_counter() - self._started)
 
     def record(self, seconds: float) -> None:
-        value = seconds * 1000.0 if self.unit == "ms" else seconds
+        numeric = safe_float(seconds)
+        value = numeric * 1000.0 if self.unit == "ms" else numeric
         self.histogram.observe(value)
         distribution(
             self.name,
@@ -410,13 +430,13 @@ def _tags(
     tags: Optional[Mapping[str, Any]],
     guard: Optional[CardinalityGuard],
 ) -> dict[str, Any]:
-    if not tags:
+    if not safe_items(tags):
         return {}
-    active = guard or _DEFAULT_GUARD
+    active = guard if isinstance(guard, CardinalityGuard) else _DEFAULT_GUARD
     cleaned = active.apply(name, tags)
     return {
-        str(key)[:100]: sanitize(value)
-        for key, value in cleaned.items()
+        safe_text(key, limit=100): sanitize(value)
+        for key, value in safe_items(cleaned)
     }
 
 

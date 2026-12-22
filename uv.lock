@@ -38248,7 +38248,7 @@ wheels = [
 
 [[package]]
 name = "strelton"
-version = "1.6.6"
+version = "1.6.7"
 source = { editable = "packages/strelton" }
 
 [package.optional-dependencies]

@@ -4,6 +4,8 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any, Optional
 
+from .safe_value import safe_items, safe_iter, safe_mapping, safe_text
+
 _global: dict[str, Any] = {}
 _global_lock = threading.Lock()
 _current: contextvars.ContextVar[tuple[dict[str, Any], ...]] = contextvars.ContextVar(
@@ -39,65 +41,67 @@ class Scope:
         if not isinstance(tags, dict):
             tags = {}
             self._frame["tags"] = tags
-        tags[str(key)[:200]] = value
+        tags[safe_text(key, limit=200)] = value
 
     def set_tags(self, tags: Mapping[str, object]) -> None:
-        for key, value in tags.items():
-            self.set_tag(str(key), value)
+        for key, value in safe_items(tags):
+            self.set_tag(safe_text(key), value)
 
     def set_context(self, key: str, value: Optional[dict[str, Any]]) -> None:
         contexts = self._frame.setdefault("contexts", {})
         if not isinstance(contexts, dict):
             contexts = {}
             self._frame["contexts"] = contexts
+        name = safe_text(key, limit=200)
         if value is None:
-            contexts.pop(str(key), None)
+            contexts.pop(name, None)
         else:
-            contexts[str(key)[:200]] = dict(value)
+            contexts[name] = safe_mapping(value)
 
     def set_extra(self, key: str, value: Any) -> None:
         extra = self._frame.setdefault("extra", {})
         if not isinstance(extra, dict):
             extra = {}
             self._frame["extra"] = extra
-        extra[str(key)[:200]] = value
+        extra[safe_text(key, limit=200)] = value
 
     def set_user(self, value: Optional[dict[str, Any]]) -> None:
         if value is None:
             self._frame.pop("user", None)
         else:
-            self._frame["user"] = dict(value)
+            self._frame["user"] = safe_mapping(value)
 
     def set_level(self, value: str) -> None:
-        self._frame["level"] = str(value)[:32]
+        self._frame["level"] = safe_text(value, limit=32)
 
     def set_attribute(self, key: str, value: Any) -> None:
         attributes = self._frame.setdefault("attributes", {})
         if not isinstance(attributes, dict):
             attributes = {}
             self._frame["attributes"] = attributes
-        attributes[str(key)[:200]] = value
+        attributes[safe_text(key, limit=200)] = value
 
     def set_attributes(self, attributes: Mapping[str, object]) -> None:
-        for key, value in attributes.items():
-            self.set_attribute(str(key), value)
+        for key, value in safe_items(attributes):
+            self.set_attribute(safe_text(key), value)
 
     def remove_attribute(self, key: str) -> None:
         attributes = self._frame.get("attributes")
         if isinstance(attributes, dict):
-            attributes.pop(str(key), None)
+            attributes.pop(safe_text(key), None)
 
     def set_transaction_name(self, name: str, source: Optional[str] = None) -> None:
-        self._frame["transaction"] = str(name)[:200]
-        if source:
-            self._frame["transaction_source"] = str(source)[:32]
+        self._frame["transaction"] = safe_text(name, limit=200)
+        source_text = safe_text(source, limit=32)
+        if source_text:
+            self._frame["transaction_source"] = source_text
 
     def add_attachment(
         self,
         attachment: Optional[dict[str, Any]] = None,
         **options: Any,
     ) -> None:
-        item = dict(attachment or {})
+        item = safe_mapping(attachment)
         item.update(options)
         items = self._frame.setdefault("attachments", [])
         if isinstance(items, list):
@@ -107,7 +111,9 @@ class Scope:
         if fingerprint is None:
             self._frame.pop("fingerprint", None)
         else:
-            self._frame["fingerprint"] = [str(item)[:256] for item in fingerprint][:32]
+            self._frame["fingerprint"] = [
+                safe_text(item, limit=256) for item in safe_iter(fingerprint)
+            ][:32]
 
     @property
     def tags(self) -> dict[str, Any]:
@@ -173,42 +179,46 @@ class Scope:
         self._frame.clear()
 
     def apply_to_event(self, event: dict[str, Any]) -> dict[str, Any]:
-        tags = self._frame.get("tags")
-        if isinstance(tags, dict):
-            merged_tags = dict(tags)
-            merged_tags.update(event.get("tags") or {})
-            event["tags"] = merged_tags
-        contexts = self._frame.get("contexts")
-        if isinstance(contexts, dict):
-            merged_contexts = dict(contexts)
-            merged_contexts.update(event.get("contexts") or {})
-            event["contexts"] = merged_contexts
-        extra = self._frame.get("extra")
-        if isinstance(extra, dict):
-            merged_extra = dict(extra)
-            merged_extra.update(event.get("extra") or {})
-            event["extra"] = merged_extra
-        user = self._frame.get("user")
-        if isinstance(user, dict):
-            merged_user = dict(user)
-            if isinstance(event.get("user"), dict):
-                merged_user.update(event["user"])
-            event["user"] = merged_user
-        for key in ("level", "fingerprint", "transaction", "transaction_source"):
-            if key in self._frame and key not in event:
-                event[key] = self._frame[key]
-        attributes = self._frame.get("attributes")
-        if isinstance(attributes, dict):
-            merged_attributes = dict(attributes)
-            merged_attributes.update(event.get("attributes") or {})
-            event["attributes"] = merged_attributes
-        attachments = self._frame.get("attachments")
-        if isinstance(attachments, list) and attachments:
-            current = event.get("attachments")
-            if not isinstance(current, list):
-                current = []
-                event["attachments"] = current
-            current.extend(attachments)
+        try:
+            tags = self._frame.get("tags")
+            if isinstance(tags, dict):
+                merged_tags = safe_mapping(tags)
+                merged_tags.update(safe_mapping(event.get("tags")))
+                event["tags"] = merged_tags
+            contexts = self._frame.get("contexts")
+            if isinstance(contexts, dict):
+                merged_contexts = safe_mapping(contexts)
+                merged_contexts.update(safe_mapping(event.get("contexts")))
+                event["contexts"] = merged_contexts
+            extra = self._frame.get("extra")
+            if isinstance(extra, dict):
+                merged_extra = safe_mapping(extra)
+                merged_extra.update(safe_mapping(event.get("extra")))
+                event["extra"] = merged_extra
+            user = self._frame.get("user")
+            if isinstance(user, dict):
+                merged_user = safe_mapping(user)
+                event_user = event.get("user")
+                if isinstance(event_user, dict):
+                    merged_user.update(safe_mapping(event_user))
+                event["user"] = merged_user
+            for key in ("level", "fingerprint", "transaction", "transaction_source"):
+                if key in self._frame and key not in event:
+                    event[key] = self._frame[key]
+            attributes = self._frame.get("attributes")
+            if isinstance(attributes, dict):
+                merged_attributes = safe_mapping(attributes)
+                merged_attributes.update(safe_mapping(event.get("attributes")))
+                event["attributes"] = merged_attributes
+            attachments = self._frame.get("attachments")
+            if isinstance(attachments, list) and attachments:
+                current = event.get("attachments")
+                if not isinstance(current, list):
+                    current = []
+                    event["attachments"] = current
+                current.extend(attachments)
+        except Exception:
+            return event
         return event
 
 
@@ -242,11 +252,12 @@ def isolation_scope() -> Scope:
 
 def configure_global(values: Mapping[str, Any]) -> None:
     with _global_lock:
-        for key, value in values.items():
+        for key, value in safe_items(values):
+            name = safe_text(key)
             if value is None:
-                _global.pop(key, None)
+                _global.pop(name, None)
             else:
-                _global[key] = value
+                _global[name] = value
 
 
 def clear_global() -> None:
@@ -331,7 +342,8 @@ def _clean_frame(frame: dict[str, Any]) -> dict[str, Any]:
 def _normalize_key(key: Any) -> str:
     if not isinstance(key, str):
         return ""
-    return "".join(character for character in key.lower() if character.isalnum())
+    text = safe_text(key)
+    return "".join(character for character in text.lower() if character.isalnum())
 
 
 def run_in_context(

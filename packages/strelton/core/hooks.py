@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, Optional
 if TYPE_CHECKING:
     import asyncio
 
+from .safe_value import safe_text
 from .stack import capture_exception, normalize_message
 
 _Handler = Callable[[dict[str, Any]], None]
@@ -248,7 +249,7 @@ def capture_message(message: str, severity: str = "error") -> dict[str, Any]:
         "type": "message",
         "mechanism": "manual",
         "message": normalize_message(message),
-        "severity": severity,
+        "severity": safe_text(severity, default="error"),
     }
 
 

@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Optional, cast
 
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import safe_items, safe_mapping, safe_text, sanitize
 from strelton.core.stack import capture_exception as exception_snapshot
 from strelton.core.stack import normalize_message
 
@@ -103,11 +103,15 @@ def capture_log(
 
     from .tracing import current_span
 
-    active = policy or LogPolicy()
+    active = policy if isinstance(policy, LogPolicy) else LogPolicy()
     normalized_level = _level(level)
-    if sampler is not None and not sampler.allow(normalized_level):
-        return None
-    text = redact_log_text(normalize_message(str(message), active.max_message))
+    if sampler is not None:
+        try:
+            if not sampler.allow(normalized_level):
+                return None
+        except Exception:
+            pass
+    text = redact_log_text(normalize_message(safe_text(message), active.max_message))
     event: dict[str, Any] = {
         "type": "log",
         "event_type": "log",
@@ -115,8 +119,9 @@ def capture_log(
         "message": text,
         "template": _template(template, text, active.max_message),
     }
-    if logger:
-        event["logger"] = str(logger)[:200]
+    logger_text = safe_text(logger, limit=200)
+    if logger_text:
+        event["logger"] = logger_text
     cleaned = _attributes(attributes, active)
     if cleaned:
         cleaned = {
@@ -155,11 +160,12 @@ def structlog_processor(
     method_name: str,
     event_dict: dict[str, Any],
 ) -> dict[str, Any]:
-    message = event_dict.get("event", event_dict.get("message", ""))
+    values = safe_mapping(event_dict)
+    message = values.get("event", values.get("message", ""))
     attributes = {
-        key: value
-        for key, value in event_dict.items()
-        if key
+        safe_text(key): value
+        for key, value in safe_items(event_dict)
+        if safe_text(key)
         not in {
             "event",
             "message",
@@ -169,10 +175,10 @@ def structlog_processor(
             "timestamp",
         }
     }
-    exception = _exception(event_dict.get("exc_info"))
+    exception = _exception(values.get("exc_info"))
     capture_log(
-        str(message),
-        str(event_dict.get("level", method_name)),
+        safe_text(message),
+        safe_text(values.get("level", method_name)),
         attributes=attributes,
         exception=exception,
         logger=getattr(logger, "name", None),
@@ -184,36 +190,38 @@ def loguru_sink(message: Any) -> None:
     record = getattr(message, "record", None)
     if not isinstance(record, Mapping):
         return
-    level = getattr(record.get("level"), "name", "info")
-    exception = _exception(record.get("exception"))
+    values = safe_mapping(record)
+    level = getattr(values.get("level"), "name", "info")
+    exception = _exception(values.get("exception"))
     if exception is None:
-        candidate = getattr(record.get("exception"), "value", None)
+        candidate = getattr(values.get("exception"), "value", None)
         if isinstance(candidate, BaseException):
             exception = candidate
-    extra = record.get("extra")
-    attributes = dict(extra) if isinstance(extra, Mapping) else None
+    extra = values.get("extra")
+    attributes = safe_mapping(extra) if isinstance(extra, Mapping) else None
     capture_log(
-        str(record.get("message", "")),
-        str(level),
+        safe_text(values.get("message", "")),
+        safe_text(level),
         attributes=attributes,
         exception=exception,
-        logger=str(record.get("name", "")) or None,
+        logger=safe_text(values.get("name")) or None,
     )
 
 
 def json_logger_adapter(record: Mapping[str, Any]) -> Optional[str]:
-    message = record.get("message", record.get("event", ""))
-    level = record.get("level", record.get("levelname", "info"))
+    values = safe_mapping(record)
+    message = values.get("message", values.get("event", ""))
+    level = values.get("level", values.get("levelname", "info"))
     attributes = {
-        key: value
-        for key, value in record.items()
-        if key not in {"message", "event", "level", "levelname", "logger"}
+        safe_text(key): value
+        for key, value in safe_items(record)
+        if safe_text(key) not in {"message", "event", "level", "levelname", "logger"}
     }
     return capture_log(
-        str(message),
-        str(level),
+        safe_text(message),
+        safe_text(level),
         attributes=attributes,
-        logger=str(record.get("logger", "")) or None,
+        logger=safe_text(values.get("logger")) or None,
     )
 
 
@@ -304,8 +312,9 @@ def _template(
     message: str,
     max_length: int,
 ) -> str:
-    if template:
-        return extract_template(template, max_length)
+    template_text = safe_text(template)
+    if template_text:
+        return extract_template(template_text, max_length)
     return extract_template(message, max_length)
 
 
@@ -313,16 +322,17 @@ def _attributes(
     attributes: Optional[Mapping[str, Any]],
     policy: LogPolicy,
 ) -> dict[str, Any]:
-    if not attributes:
-        return {}
     result: dict[str, Any] = {}
-    for key, value in attributes.items():
-        if policy.allowed_attributes is not None and key not in policy.allowed_attributes:
+    for key, value in safe_items(attributes):
+        key_text = safe_text(key, limit=100)
+        if (
+            policy.allowed_attributes is not None
+            and key_text not in policy.allowed_attributes
+        ):
             continue
         if value is None:
             continue
-        cleaned = sanitize(value)
-        result[str(key)[:100]] = cleaned
+        result[key_text] = sanitize(value)
         if len(result) >= policy.max_attributes:
             break
     return result
@@ -339,7 +349,7 @@ def _exception(value: Any) -> Optional[BaseException]:
 
 
 def _level(level: str) -> str:
-    normalized = str(level).strip().lower()
+    normalized = safe_text(level).strip().lower()
     if normalized == "warn":
         return "warning"
     return normalized if normalized in _LEVELS else "info"

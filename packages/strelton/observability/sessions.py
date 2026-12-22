@@ -15,7 +15,14 @@ from pathlib import Path
 from typing import Any, Optional
 
 from strelton.core.environment import detect
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import (
+    safe_float,
+    safe_int,
+    safe_items,
+    safe_mapping,
+    safe_text,
+    sanitize,
+)
 
 _SAFE_NAME = re.compile(r"[^A-Za-z0-9_.-]+")
 
@@ -27,8 +34,11 @@ class SessionSampler:
     _random: random.Random = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self.sample_rate = max(0.0, min(1.0, float(self.sample_rate)))
-        self._random = random.Random(self.seed)
+        self.sample_rate = max(0.0, min(1.0, safe_float(self.sample_rate, 1.0)))
+        try:
+            self._random = random.Random(self.seed)
+        except Exception:
+            self._random = random.Random()
 
     def should_sample(self) -> bool:
         if self.sample_rate >= 1.0:
@@ -48,15 +58,17 @@ class Session:
         marker_dir: Optional[Path] = None,
         attributes: Optional[Mapping[str, Any]] = None,
     ) -> None:
-        if not str(name).strip():
-            raise ValueError("session name is required")
-        if mode not in {"application", "request", "process"}:
-            raise ValueError("mode must be application, request or process")
-        self.name = str(name)[:200]
-        self.mode = mode
+        name_text = safe_text(name, limit=200)
+        if not name_text.strip():
+            name_text = "session"
+        mode_text = safe_text(mode)
+        if mode_text not in {"application", "request", "process"}:
+            mode_text = "request"
+        self.name = name_text
+        self.mode = mode_text
         self.sampler = SessionSampler(sample_rate)
         self.marker_dir = marker_dir
-        self.attributes = dict(attributes or {})
+        self.attributes = safe_mapping(attributes)
         self.session_id = secrets.token_hex(16)
         self.started = 0.0
         self._started_wall = 0.0
@@ -111,26 +123,29 @@ class Session:
         )
 
     def _begin_process(self) -> None:
-        path = _marker_path(self.name, self.marker_dir)
-        previous = _read_marker(path)
-        if previous:
-            _emit_marker(previous, "crashed")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with contextlib.suppress(OSError):
-            os.chmod(path.parent, 0o700)
-        self._marker_path = path
-        marker = {
-            "session_id": self.session_id,
-            "name": self.name,
-            "started": self._started_wall,
-            "pid": os.getpid(),
-            **_detected(),
-        }
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_text(json.dumps(marker, sort_keys=True), encoding="utf-8")
-        with contextlib.suppress(OSError):
-            os.chmod(temporary, 0o600)
-        os.replace(temporary, path)
+        try:
+            path = _marker_path(self.name, self.marker_dir)
+            previous = _read_marker(path)
+            if previous:
+                _emit_marker(previous, "crashed")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with contextlib.suppress(OSError):
+                os.chmod(path.parent, 0o700)
+            marker = {
+                "session_id": self.session_id,
+                "name": self.name,
+                "started": self._started_wall,
+                "pid": os.getpid(),
+                **_detected(),
+            }
+            temporary = path.with_name(path.name + ".tmp")
+            temporary.write_text(json.dumps(marker, sort_keys=True), encoding="utf-8")
+            with contextlib.suppress(OSError):
+                os.chmod(temporary, 0o600)
+            os.replace(temporary, path)
+            self._marker_path = path
+        except Exception:
+            self._marker_path = None
 
     def _remove_marker(self) -> None:
         path = self._marker_path
@@ -163,9 +178,10 @@ _current_session: contextvars.ContextVar[Optional[Session]] = contextvars.Contex
 
 
 def start_session(session_mode: str = "application") -> Session:
-    if session_mode not in {"application", "request", "process"}:
-        raise ValueError("session_mode must be application, request or process")
-    session = Session(session_mode, mode=session_mode)
+    mode_text = safe_text(session_mode)
+    if mode_text not in {"application", "request", "process"}:
+        mode_text = "application"
+    session = Session(mode_text, mode=mode_text)
     session.start()
     _current_session.set(session)
     return session
@@ -224,17 +240,18 @@ def capture_session(
         "type": "session",
         "event_type": "session",
         "session_id": secrets.token_hex(16),
-        "name": str(name)[:200],
-        "mode": mode,
-        "status": status,
-        "duration": max(0.0, float(duration)),
-        "errors": max(0, int(errors)),
+        "name": safe_text(name, limit=200),
+        "mode": safe_text(mode),
+        "status": safe_text(status),
+        "duration": max(0.0, safe_float(duration)),
+        "errors": max(0, safe_int(errors)),
     }
-    if attributes:
-        event["attributes"] = {
-            str(key)[:100]: sanitize(value)
-            for key, value in list(attributes.items())[:50]
-        }
+    cleaned = {
+        safe_text(key, limit=100): sanitize(value)
+        for key, value in safe_items(attributes)
+    }
+    if cleaned:
+        event["attributes"] = dict(list(cleaned.items())[:50])
     return capture_event(event)
 
 
@@ -260,26 +277,28 @@ def _emit(
         "errors": errors,
         **_detected(),
     }
-    if attributes:
-        event["attributes"] = {
-            str(key)[:100]: sanitize(value)
-            for key, value in list(attributes.items())[:50]
-        }
+    cleaned = {
+        safe_text(key, limit=100): sanitize(value)
+        for key, value in safe_items(attributes)
+    }
+    if cleaned:
+        event["attributes"] = dict(list(cleaned.items())[:50])
     return capture_event(event)
 
 
 def _emit_marker(marker: Mapping[str, Any], status: str) -> None:
-    started = marker.get("started")
+    values = safe_mapping(marker)
+    started = values.get("started")
     duration = 0.0
     if isinstance(started, (int, float)):
-        duration = max(0.0, time.time() - float(started))
+        duration = max(0.0, time.time() - safe_float(started))
     _emit(
-        str(marker.get("session_id", secrets.token_hex(16))),
-        str(marker.get("name", "process"))[:200],
+        safe_text(values.get("session_id", secrets.token_hex(16))),
+        safe_text(values.get("name", "process"), limit=200),
         "process",
         status,
         duration,
-        1 if status == "crashed" else 0,
+        1 if safe_text(status) == "crashed" else 0,
         {},
     )
 

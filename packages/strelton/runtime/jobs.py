@@ -5,7 +5,7 @@ import uuid
 from enum import Enum
 from typing import Any, Callable, Literal, Optional
 
-from strelton.core.safe_value import sanitize
+from strelton.core.safe_value import safe_float, safe_text, sanitize
 from strelton.core.stack import capture_exception, normalize_message
 
 _MAX_NAME = 200
@@ -40,12 +40,9 @@ def capture_check_in(
 ) -> Optional[str]:
     from strelton._facade import capture_event
 
-    if check_in_id is not None:
-        identifier = _clean(check_in_id, _MAX_NAME, "check_in_id")
-    else:
-        identifier = uuid.uuid4().hex
-    slug = _clean(monitor_slug, _MAX_NAME, "monitor_slug") if monitor_slug else identifier
-    status_value = _status(status or CheckInStatus.IN_PROGRESS.value)
+    identifier = _clean(check_in_id, _MAX_NAME) or uuid.uuid4().hex
+    slug = _clean(monitor_slug, _MAX_NAME) or identifier
+    status_value = _status(status)
     event: dict[str, Any] = {
         "type": "check_in",
         "event_type": "job",
@@ -53,30 +50,31 @@ def capture_check_in(
         "check_in_id": identifier,
         "status": status_value,
     }
-    if monitor_config:
+    if monitor_config is not None:
         cleaned_config = sanitize(monitor_config)
         if isinstance(cleaned_config, dict):
             event["monitor_config"] = cleaned_config
     if duration is not None:
-        if duration < 0:
-            raise CheckInError("duration must not be negative")
-        event["duration"] = float(duration)
-    if schedule:
-        event["schedule"] = _clean(schedule, _MAX_SCHEDULE, "schedule")
-    if environment:
-        event["check_in_environment"] = _clean(
-            environment, _MAX_NAME, "environment"
-        )
-    if data:
+        event["duration"] = max(0.0, safe_float(duration))
+    schedule_text = _clean(schedule, _MAX_SCHEDULE)
+    if schedule_text:
+        event["schedule"] = schedule_text
+    environment_text = _clean(environment, _MAX_NAME)
+    if environment_text:
+        event["check_in_environment"] = environment_text
+    if data is not None:
         cleaned = sanitize(data)
         if isinstance(cleaned, dict):
             event["data"] = cleaned
     if error is not None:
-        snapshot = capture_exception(error, max_frames=1)
+        try:
+            snapshot = capture_exception(error, max_frames=1)
+        except Exception:
+            snapshot = {}
         event["error"] = {
             "type": snapshot.get("type", ""),
             "message": normalize_message(
-                str(snapshot.get("message", "")), _MAX_ERROR_MESSAGE
+                safe_text(snapshot.get("message", "")), _MAX_ERROR_MESSAGE
             ),
         }
     return capture_event(event)
@@ -89,9 +87,9 @@ class Monitor:
         schedule: Optional[str] = None,
         environment: Optional[str] = None,
     ) -> None:
-        self.name = _clean(name, _MAX_NAME, "name")
-        self.schedule = schedule
-        self.environment = environment
+        self.name = _clean(name, _MAX_NAME) or "monitor"
+        self.schedule = safe_text(schedule) or None
+        self.environment = safe_text(environment) or None
         self._started = 0.0
 
     def __enter__(self) -> "Monitor":
@@ -114,9 +112,13 @@ class Monitor:
         status = CheckInStatus.OK.value
         if exc is not None:
             if isinstance(exc, SystemExit):
+                try:
+                    clean_exit = exc.code is None or exc.code == 0
+                except Exception:
+                    clean_exit = False
                 status = (
                     CheckInStatus.OK.value
-                    if exc.code in (None, 0)
+                    if clean_exit
                     else CheckInStatus.ERROR.value
                 )
             else:
@@ -158,19 +160,12 @@ def monitor(
 
 
 def _status(value: str) -> str:
-    if value not in _STATUSES:
-        raise CheckInError(
-            "status must be in_progress, ok or error"
-        )
-    return value
+    text = safe_text(value)
+    return text if text in _STATUSES else CheckInStatus.IN_PROGRESS.value
 
 
-def _clean(value: str, limit: int, name: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise CheckInError(f"{name} must be a non-empty string")
-    if len(value) > limit:
-        raise CheckInError(f"{name} is too long")
-    return value.strip()
+def _clean(value: Optional[str], limit: int) -> str:
+    return safe_text(value, limit=limit).strip()
 
 
 def _safe_capture(

@@ -317,4 +317,81 @@ def _is_subclass(tp: type, base: Any) -> bool:
         return False
 
 
-__all__ = ["DEFAULT_POLICY", "SafeValuePolicy", "register_representer", "sanitize"]
+def safe_text(value: Any, default: str = "", limit: Optional[int] = None) -> str:
+    if value is None:
+        return default
+    try:
+        if type(value) is str:
+            text = value
+        elif isinstance(value, str):
+            text = str.__str__(value)
+        elif isinstance(value, (bytes, bytearray)):
+            text = bytes(value).decode("utf-8", "replace")
+        else:
+            text = str(value)
+    except Exception:
+        return default
+    if limit is not None and len(text) > limit:
+        return text[:limit]
+    return text
+
+
+def safe_bool(value: Any, default: bool = False) -> bool:
+    try:
+        return bool(value)
+    except Exception:
+        return default
+
+
+def safe_float(value: Any, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except Exception:
+        return default
+
+
+def safe_int(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except Exception:
+        return default
+
+
+def safe_mapping(value: Any) -> dict[Any, Any]:
+    try:
+        if isinstance(value, dict):
+            return dict(dict.items(value))
+        return dict(value)
+    except Exception:
+        return {}
+
+
+def safe_items(value: Any) -> list[tuple[Any, Any]]:
+    try:
+        if isinstance(value, dict):
+            return list(dict.items(value))
+        return list(value.items())
+    except Exception:
+        return []
+
+
+def safe_iter(value: Any) -> list[Any]:
+    try:
+        return list(value)
+    except Exception:
+        return []
+
+
+__all__ = [
+    "DEFAULT_POLICY",
+    "SafeValuePolicy",
+    "register_representer",
+    "safe_bool",
+    "safe_float",
+    "safe_int",
+    "safe_items",
+    "safe_iter",
+    "safe_mapping",
+    "safe_text",
+    "sanitize",
+]

@@ -13,7 +13,7 @@ import sys
 import threading
 import time
 import traceback
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from typing import Any, Optional
 
 from . import __version__
@@ -32,7 +32,7 @@ from .core.filters import ErrorFilter
 from .core.hooks import Hooks, install_hooks
 from .core.hooks import capture_message as message_snapshot
 from .core.redaction import Redactor
-from .core.safe_value import sanitize
+from .core.safe_value import safe_text, sanitize
 from .core.scopes import (
     Scope,
     clear_identifiers,
@@ -58,11 +58,11 @@ def _event_text(value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, bytes):
-        return value.decode("latin-1")
-    try:
-        return str(value)
-    except Exception:
-        return ""
+        try:
+            return value.decode("latin-1")
+        except Exception:
+            return ""
+    return safe_text(value)
 
 
 def _event_bool(value: Any) -> bool:
@@ -70,6 +70,48 @@ def _event_bool(value: Any) -> bool:
         return bool(value)
     except Exception:
         return False
+
+
+def _event_float(value: Any, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except Exception:
+        return default
+
+
+def _event_int(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except Exception:
+        return default
+
+
+def _is_mapping(value: Any) -> bool:
+    return isinstance(value, Mapping)
+
+
+def _event_mapping(value: Any) -> dict[Any, Any]:
+    try:
+        if isinstance(value, dict):
+            return dict(dict.items(value))
+        return dict(value)
+    except Exception:
+        return {}
+
+
+def _event_get(value: Any, key: str, default: Any = None) -> Any:
+    try:
+        if isinstance(value, dict):
+            return dict.get(value, key, default)
+        return value.get(key, default)
+    except Exception:
+        return default
+
+
+def _event_timeout(value: Any) -> Optional[float]:
+    if value is None:
+        return None
+    return _event_float(value, 0.0)
 
 
 _KNOWN_INIT_OPTIONS = frozenset(
@@ -307,9 +349,13 @@ def _validate_init_options(values: dict[str, Any], *, strict: bool) -> None:
         if key == "envelope_type" and not isinstance(value, str):
             problems.append((key, f"expected string, got {type(value).__name__}"))
             continue
-        if key == "queue_encoding" and value not in {"auto", "off", "zlib"}:
-            problems.append((key, "expected auto, off or zlib"))
-            continue
+        if key == "queue_encoding":
+            if not isinstance(value, str):
+                problems.append((key, f"expected string, got {type(value).__name__}"))
+                continue
+            if safe_text(value) not in {"auto", "off", "zlib"}:
+                problems.append((key, "expected auto, off or zlib"))
+                continue
         if key == "event_processors":
             if not isinstance(value, (list, tuple)):
                 problems.append((key, f"expected list, got {type(value).__name__}"))
@@ -342,7 +388,7 @@ def _validate_init_options(values: dict[str, Any], *, strict: bool) -> None:
 
 
 def init_option_sources(env: Optional[dict[str, str]] = None) -> dict[str, Any]:
-    values = dict(os.environ if env is None else env)
+    values = dict(os.environ) if env is None else _event_mapping(env)
     return {
         option: {
             "env": variable,
@@ -542,17 +588,19 @@ def _init_impl(
     **options: Any,
 ) -> bool:
     duplicate = _record_init_attempt()
-    if profile is not None and profile not in {
-        "strict",
-        "recommended",
-        "minimal",
-        "latency",
-        "throughput",
-    }:
-        raise ValueError(
-            "strelton.init: profile must be 'strict', 'recommended', 'minimal', "
-            "'latency' or 'throughput'"
-        )
+    if profile is not None:
+        profile = safe_text(profile)
+        if profile not in {
+            "strict",
+            "recommended",
+            "minimal",
+            "latency",
+            "throughput",
+        }:
+            raise ValueError(
+                "strelton.init: profile must be 'strict', 'recommended', 'minimal', "
+                "'latency' or 'throughput'"
+            )
     _warn_unknown_options(options, strict=strict)
     _validate_init_options(
         {
@@ -591,7 +639,10 @@ def _init_impl(
         variable = _INIT_OPTION_ENV.get(key)
         if variable and variable not in os.environ:
             env[variable] = str(value)
-    preset = options.get("sample_preset") or env.get("STRELTON_SAMPLE_PRESET")
+    preset_value = options.get("sample_preset")
+    if preset_value is None:
+        preset_value = env.get("STRELTON_SAMPLE_PRESET")
+    preset = safe_text(preset_value) if preset_value is not None else None
     if preset is not None:
         if preset not in _SAMPLE_PRESETS:
             raise ValueError("sample_preset must be 'errors-only', 'balanced' or 'debug'")
@@ -958,35 +1009,65 @@ def capture_exception(
     if exc is None:
         exc = sys.exc_info()[1]
     if isinstance(exc, tuple):
-        if len(exc) == 3 and isinstance(exc[1], BaseException):
-            exc = exc[1]
-        else:
-            candidate = next((item for item in exc if isinstance(item, BaseException)), None)
+        try:
+            length = tuple.__len__(exc)
+        except Exception:
+            length = 0
+        if length == 3:
+            try:
+                candidate = tuple.__getitem__(exc, 1)
+            except Exception:
+                candidate = None
+            if isinstance(candidate, BaseException):
+                exc = candidate
+        if not isinstance(exc, BaseException):
+            candidate = next(
+                (
+                    item
+                    for item in tuple.__iter__(exc)
+                    if isinstance(item, BaseException)
+                ),
+                None,
+            )
             if candidate is None:
                 cls = next(
                     (
                         item
-                        for item in exc
+                        for item in tuple.__iter__(exc)
                         if isinstance(item, type) and issubclass(item, BaseException)
                     ),
                     None,
                 )
-                candidate = cls() if cls is not None else None
+                if cls is not None:
+                    try:
+                        candidate = cls()
+                    except Exception:
+                        candidate = None
             if candidate is None:
                 raise TypeError("capture_exception requires an exception")
             exc = candidate
     if not isinstance(exc, BaseException):
         raise TypeError("capture_exception requires an exception")
-    if state.replay is not None and not state.replay.active:
-        state.replay.start_on_error()
+    if state.replay is not None:
+        try:
+            if not state.replay.active:
+                state.replay.start_on_error()
+        except Exception:
+            pass
     event = exception_snapshot(exc)
     event["event_type"] = "exception"
     event.setdefault("level", "error")
     event.update(extra)
     _apply_scope(event, scope)
     enriched = _deliver(state, event, Priority.ERROR)
-    if state.replay is not None and state.replay.active:
-        state.replay.record({"type": "error", "event_id": enriched.get("event_id", "")})
+    if state.replay is not None:
+        try:
+            if state.replay.active:
+                state.replay.record(
+                    {"type": "error", "event_id": enriched.get("event_id", "")}
+                )
+        except Exception:
+            pass
     with contextlib.suppress(Exception):
         exc.__dict__["__strelton_captured__"] = True
     return str(enriched["event_id"])
@@ -1003,7 +1084,7 @@ def capture_message(
     state = _state
     if state is None:
         return None
-    selected = level or severity or "info"
+    selected = _event_text(level) or _event_text(severity) or "info"
     event = message_snapshot(message, selected)
     event["event_type"] = "message"
     event["level"] = selected
@@ -1029,9 +1110,9 @@ def capture_event(
         prepared = dict(event)
     except Exception:
         prepared = {}
-    if isinstance(hint, dict) and hint:
+    if isinstance(hint, dict):
         with contextlib.suppress(Exception):
-            prepared.setdefault("hint", dict(hint))
+            prepared.setdefault("hint", _event_mapping(hint))
     prepared.update(scope_kwargs)
     _apply_scope(prepared, scope)
     enriched = _deliver(state, prepared, priority)
@@ -1051,19 +1132,22 @@ def capture_feedback(
     state = _state
     if state is None:
         return None
-    feedback: dict[str, Any] = {"message": str(message)}
-    if email or contact_email:
-        feedback["contact_email"] = email or contact_email
-    if name:
-        feedback["name"] = str(name)
+    feedback: dict[str, Any] = {"message": _event_text(message)}
+    contact = _event_text(email) or _event_text(contact_email)
+    if contact:
+        feedback["contact_email"] = contact
+    name_text = _event_text(name)
+    if name_text:
+        feedback["name"] = name_text
     event: dict[str, Any] = {
         "event_type": "feedback",
         "level": "info",
         "timestamp": time.time(),
         "feedback": feedback,
     }
-    if event_id:
-        event["event_id"] = str(event_id)
+    event_id_text = _event_text(event_id)
+    if event_id_text:
+        event["event_id"] = event_id_text
     event.update(extra)
     _apply_scope(event, scope)
     enriched = _deliver(state, event, Priority.DEFAULT)
@@ -1071,7 +1155,7 @@ def capture_feedback(
 
 
 def capture_replay(
-    payload: dict[str, Any],
+    payload: Mapping[str, Any],
     *,
     replay_id: Optional[str] = None,
     segment_id: int = 0,
@@ -1081,13 +1165,17 @@ def capture_replay(
     state = _state
     if state is None:
         return None
-    if not isinstance(payload, dict):
-        raise TypeError("capture_replay requires a mapping payload")
-    event: dict[str, Any] = dict(payload)
+    if not _is_mapping(payload):
+        return None
+    event: dict[str, Any] = _event_mapping(payload)
     event["event_type"] = "replay_event"
-    event["timestamp"] = event.get("timestamp") or time.time()
-    event["replay_id"] = replay_id or event.get("replay_id") or ""
-    event["segment_id"] = int(segment_id)
+    event["timestamp"] = (
+        event.get("timestamp") if _event_bool(event.get("timestamp")) else time.time()
+    )
+    event["replay_id"] = (
+        _event_text(replay_id) or _event_text(event.get("replay_id")) or ""
+    )
+    event["segment_id"] = _event_int(segment_id)
     event.update(extra)
     _apply_scope(event, scope)
     enriched = _deliver(state, event, Priority.DEFAULT)
@@ -1104,7 +1192,10 @@ def start_replay(
     state = _state
     if state is None or state.replay is None:
         return None
-    return state.replay.start(replay_id, user=user, tags=tags, timestamp=timestamp)
+    try:
+        return state.replay.start(replay_id, user=user, tags=tags, timestamp=timestamp)
+    except Exception:
+        return None
 
 
 def stop_replay(
@@ -1115,65 +1206,86 @@ def stop_replay(
     state = _state
     if state is None or state.replay is None:
         return False
-    return state.replay.stop(status=status, timestamp=timestamp)
+    try:
+        return state.replay.stop(status=status, timestamp=timestamp)
+    except Exception:
+        return False
 
 
 def capture_replay_event(
-    event: dict[str, Any],
+    event: Mapping[str, Any],
     *,
     timestamp: Optional[float] = None,
 ) -> bool:
     state = _state
     if state is None or state.replay is None:
         return False
-    if not isinstance(event, dict):
-        raise TypeError("capture_replay_event requires a mapping")
-    return state.replay.record(event, timestamp=timestamp)
+    if not _is_mapping(event):
+        return False
+    try:
+        return state.replay.record(_event_mapping(event), timestamp=timestamp)
+    except Exception:
+        return False
 
 
 def flush_replay() -> int:
     state = _state
     if state is None or state.replay is None:
         return 0
-    return state.replay.flush()
+    try:
+        return state.replay.flush()
+    except Exception:
+        return 0
 
 
 def get_replay_id() -> Optional[str]:
     state = _state
     if state is None or state.replay is None:
         return None
-    return state.replay.replay_id
+    try:
+        return state.replay.replay_id
+    except Exception:
+        return None
 
 
 def get_replay_stats() -> dict[str, Any]:
     state = _state
     if state is None or state.replay is None:
         return {"active": False}
-    return state.replay.stats()
+    try:
+        return state.replay.stats()
+    except Exception:
+        return {"active": False}
 
 
 def _apply_scope(event: dict[str, Any], scope: Optional[Any]) -> None:
     if scope is None:
         return
-    if isinstance(scope, Scope):
-        scope.apply_to_event(event)
-    elif isinstance(scope, dict):
-        Scope(dict(scope)).apply_to_event(event)
-    else:
-        for key in (
-            "tags",
-            "contexts",
-            "extra",
-            "user",
-            "level",
-            "fingerprint",
-            "transaction",
-            "attributes",
-            "attachments",
-        ):
-            value = getattr(scope, key, None)
-            if value is not None:
-                event[key] = value
+    try:
+        if isinstance(scope, Scope):
+            scope.apply_to_event(event)
+        elif isinstance(scope, dict):
+            Scope(_event_mapping(scope)).apply_to_event(event)
+        else:
+            for key in (
+                "tags",
+                "contexts",
+                "extra",
+                "user",
+                "level",
+                "fingerprint",
+                "transaction",
+                "attributes",
+                "attachments",
+            ):
+                try:
+                    value = getattr(scope, key, None)
+                except Exception:
+                    continue
+                if value is not None:
+                    event[key] = value
+    except Exception:
+        return
 
 
 def _stack_frames(limit: int = 50) -> list[dict[str, Any]]:
@@ -1225,16 +1337,18 @@ def set_user(value: Optional[dict[str, Any]]) -> None:
 
 def set_tenant(tenant_id: Any, *, name: Optional[str] = None) -> None:
     data: dict[str, Any] = {"id": tenant_id}
-    if name:
-        data["name"] = name
+    name_text = _event_text(name)
+    if name_text:
+        data["name"] = name_text
     set_tag("tenant_id", tenant_id)
     set_context("tenant", data)
 
 
 def set_organization(organization_id: Any, *, name: Optional[str] = None) -> None:
     data: dict[str, Any] = {"id": organization_id}
-    if name:
-        data["name"] = name
+    name_text = _event_text(name)
+    if name_text:
+        data["name"] = name_text
     set_tag("organization_id", organization_id)
     set_context("organization", data)
 
@@ -1279,43 +1393,46 @@ def add_attachment(
 
     from .observability.attachments import AttachmentPolicy, capture_attachment
 
-    if data is None:
-        data = options.get("bytes")
-    if callable(data):
-        data = data()
-    if path is not None:
-        source = Path(path)
-        data = source.read_bytes()
-        filename = filename or source.name
-    if not isinstance(data, (bytes, bytearray)):
-        raise TypeError("attachment data must be bytes or a path")
-    name = filename or "attachment"
-    guessed = mimetypes.guess_type(name)[0] or "application/octet-stream"
-    policy = AttachmentPolicy(
-        allowed_types=frozenset(
-            {
-                "application/json",
-                "application/octet-stream",
-                "application/pdf",
-                "application/zip",
-                "image/gif",
-                "image/jpeg",
-                "image/png",
-                "image/webp",
-                "text/csv",
-                "text/html",
-                "text/plain",
-            }
+    try:
+        if data is None:
+            data = options.get("bytes")
+        if callable(data):
+            data = data()
+        if path is not None:
+            source = Path(path)
+            data = source.read_bytes()
+            filename = _event_text(filename) or source.name
+        if not isinstance(data, (bytes, bytearray)):
+            return
+        name = _event_text(filename) or "attachment"
+        guessed = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        policy = AttachmentPolicy(
+            allowed_types=frozenset(
+                {
+                    "application/json",
+                    "application/octet-stream",
+                    "application/pdf",
+                    "application/zip",
+                    "image/gif",
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp",
+                    "text/csv",
+                    "text/html",
+                    "text/plain",
+                }
+            )
         )
-    )
-    attachment = capture_attachment(
-        name,
-        bytes(data),
-        content_type=content_type or guessed,
-        policy=policy,
-        include_content=True,
-    )
-    _isolation_scope_view().add_attachment(attachment)
+        attachment = capture_attachment(
+            name,
+            bytes(data),
+            content_type=_event_text(content_type) or guessed,
+            policy=policy,
+            include_content=True,
+        )
+        _isolation_scope_view().add_attachment(attachment)
+    except Exception:
+        return
 
 
 def last_event_id() -> Optional[str]:
@@ -1371,7 +1488,7 @@ def set_transaction_name(name: str, source: Optional[str] = None) -> None:
 
     span = current_span()
     if span is not None and not span.parent_span_id:
-        span.name = str(name)[:200]
+        span.name = _event_text(name)[:200]
 
 
 def start_session(session_mode: str = "application") -> Any:
@@ -1434,13 +1551,14 @@ def add_breadcrumb(
         crumb = category
         category = "default"
     if isinstance(crumb, dict):
-        category = str(crumb.get("category", category))
-        message = crumb.get("message", message)
-        level = str(crumb.get("level", level))
-        data = crumb.get("data", data)
-        timestamp = crumb.get("timestamp", timestamp)
-        kwargs.setdefault("type", crumb.get("type", "default"))
-    category = str(kwargs.pop("category", category))
+        values = _event_mapping(crumb)
+        category = _event_text(values.get("category", category))
+        message = values.get("message", message)
+        level = _event_text(values.get("level", level))
+        data = values.get("data", data)
+        timestamp = values.get("timestamp", timestamp)
+        kwargs.setdefault("type", values.get("type", "default"))
+    category = _event_text(kwargs.pop("category", category))
     message = kwargs.pop("message", message)
     return breadcrumb_add(
         category,
@@ -1448,7 +1566,7 @@ def add_breadcrumb(
         level=level,
         data=data,
         timestamp=timestamp,
-        crumb_type=str(kwargs.pop("type", "default")),
+        crumb_type=_event_text(kwargs.pop("type", "default")),
         hint=hint,
     )
 
@@ -1495,6 +1613,7 @@ def withdraw_consent(categories: Optional[Iterable[str]] = None) -> None:
 def _wait_for_spans(timeout: Optional[float]) -> Optional[float]:
     from .observability.tracing import active_span_count
 
+    timeout = _event_timeout(timeout)
     deadline = None if timeout is None else time.monotonic() + max(0.0, timeout)
     while active_span_count():
         if deadline is not None and time.monotonic() >= deadline:
@@ -1567,6 +1686,7 @@ def _defer_close() -> Iterator[list[Optional[float]]]:
 
 def close(timeout: Optional[float] = 5.0) -> dict[str, Any]:
     global _state
+    timeout = _event_timeout(timeout)
     deferred = _DEFERRED_CLOSE.get()
     if deferred is not None:
         deferred.append(timeout)
@@ -1964,7 +2084,7 @@ def _default_transaction(event: dict[str, Any]) -> str:
     event_type = _event_text(event.get("event_type"))
     raw_mechanism = event.get("mechanism")
     if isinstance(raw_mechanism, dict):
-        mechanism = _event_text(raw_mechanism.get("type"))
+        mechanism = _event_text(_event_get(raw_mechanism, "type"))
     else:
         mechanism = _event_text(raw_mechanism)
     if mechanism and mechanism not in {"framework", "logging"}:
@@ -2010,27 +2130,34 @@ def _normalize_mechanism(enriched: dict[str, Any]) -> None:
 def _enrich(event: dict[str, Any], *, metadata: bool = True) -> dict[str, Any]:
     enriched = dict(event)
     _normalize_mechanism(enriched)
+    event_type = _event_text(enriched.get("event_type"))
+    if event_type:
+        enriched["event_type"] = event_type
+    else:
+        enriched.pop("event_type", None)
+    type_text = _event_text(event.get("type"))
     if "frames" in event and "suppressed_context" in event:
         enriched.setdefault("event_type", "exception")
-    elif event.get("type") == "message":
+    elif type_text == "message":
         enriched.setdefault("event_type", "message")
-    elif event.get("type") == "span":
+    elif type_text == "span":
         enriched.setdefault("event_type", "span")
-    event_id = enriched.get("event_id")
-    if not (isinstance(event_id, str) and event_id):
+    event_id = _event_text(enriched.get("event_id"))
+    if not event_id:
         rng = getattr(_EVENT_ID_RNG, "rng", None)
         if rng is None:
             rng = random.Random(time.time_ns() ^ threading.get_ident())
             _EVENT_ID_RNG.rng = rng
         enriched["event_id"] = f"{rng.getrandbits(128) ^ (os.getpid() << 64):032x}"
+    else:
+        enriched["event_id"] = event_id
     enriched.setdefault("timestamp", time.time())
     enriched.setdefault("platform", "python")
-    event_type = enriched.get("event_type")
-    trace_id = enriched.get("trace_id")
+    event_type = _event_text(enriched.get("event_type"))
+    trace_id = _event_text(enriched.get("trace_id"))
     if (
-        isinstance(event_type, str)
-        and event_type in {"exception", "message", "log"}
-        and not (isinstance(trace_id, str) and trace_id)
+        event_type in {"exception", "message", "log"}
+        and not trace_id
     ):
         from .observability.tracing import current_span
 
@@ -2060,16 +2187,18 @@ def _enrich(event: dict[str, Any], *, metadata: bool = True) -> dict[str, Any]:
         Scope(scope_event).apply_to_event(enriched)
     else:
         enriched["scope"] = {}
-    transaction = enriched.get("transaction")
-    if not (isinstance(transaction, str) and transaction):
+    transaction = _event_text(enriched.get("transaction"))
+    if not transaction:
         enriched["transaction"] = _default_transaction(enriched)
+    else:
+        enriched["transaction"] = transaction
     if "level" not in enriched:
-        event_type = enriched.get("event_type")
-        if event_type == "exception":
+        level_type = _event_text(enriched.get("event_type"))
+        if level_type == "exception":
             enriched["level"] = "error"
-        elif event_type == "message":
+        elif level_type == "message":
             enriched["level"] = _event_text(enriched.get("severity")) or "error"
-        elif event_type == "log":
+        elif level_type == "log":
             enriched["level"] = _event_text(enriched.get("level")) or "info"
         else:
             enriched["level"] = "info"
@@ -2086,7 +2215,7 @@ def _enrich(event: dict[str, Any], *, metadata: bool = True) -> dict[str, Any]:
         ):
             enriched.pop(key, None)
     elif isinstance(enriched.get("exception"), dict):
-        values = enriched["exception"].get("values")
+        values = _event_get(enriched["exception"], "values")
         if isinstance(values, list) and values:
             enriched.setdefault("root_cause", _root_cause(values))
     if "frames" in enriched:
@@ -2104,19 +2233,19 @@ def _exception_values(node: dict[str, Any]) -> list[dict[str, Any]]:
     current: Any = node
     while isinstance(current, dict):
         value: dict[str, Any] = {
-            "type": current.get("type", ""),
-            "value": current.get("message", ""),
+            "type": _event_get(current, "type", ""),
+            "value": _event_get(current, "message", ""),
         }
-        frames = current.get("frames")
+        frames = _event_get(current, "frames")
         if isinstance(frames, list):
             value["stacktrace"] = {"frames": frames}
-        relation = current.get("relation")
+        relation = _event_get(current, "relation")
         if isinstance(relation, str) and relation:
             value["relation"] = relation
-        notes = current.get("notes")
+        notes = _event_get(current, "notes")
         if isinstance(notes, list) and notes:
             value["notes"] = notes
-        children = current.get("exceptions")
+        children = _event_get(current, "exceptions")
         if isinstance(children, list) and children:
             value["exceptions"] = [
                 child_value
@@ -2125,7 +2254,7 @@ def _exception_values(node: dict[str, Any]) -> list[dict[str, Any]]:
                 for child_value in _exception_values(child)
             ]
         values.append(value)
-        current = current.get("chained")
+        current = _event_get(current, "chained")
     return values
 
 
@@ -2134,21 +2263,25 @@ def _root_cause(values: list[Any]) -> dict[str, Any]:
         (value for value in reversed(values) if isinstance(value, dict)),
         {},
     )
-    stacktrace = node.get("stacktrace")
-    frames = stacktrace.get("frames") if isinstance(stacktrace, dict) else None
+    stacktrace = _event_get(node, "stacktrace")
+    frames = _event_get(stacktrace, "frames") if isinstance(stacktrace, dict) else None
     frame = {}
     if isinstance(frames, list):
         frame = next(
-            (item for item in frames if isinstance(item, dict) and _event_bool(item.get("in_app"))),
+            (
+                item
+                for item in frames
+                if isinstance(item, dict) and _event_bool(_event_get(item, "in_app"))
+            ),
             next((item for item in frames if isinstance(item, dict)), {}),
         )
     result: dict[str, Any] = {
-        "type": node.get("type", ""),
-        "value": node.get("value", ""),
+        "type": _event_get(node, "type", ""),
+        "value": _event_get(node, "value", ""),
     }
     for key in ("module", "function", "filename", "lineno"):
         if key in frame:
-            result[key] = frame[key]
+            result[key] = _event_get(frame, key)
     return result
 
 
@@ -2167,9 +2300,7 @@ def _apply_runtime_metadata(enriched: dict[str, Any]) -> None:
             enriched.setdefault("dist", state.dist)
     from .core.contexts import default_contexts
 
-    contexts = enriched.get("contexts")
-    if not isinstance(contexts, dict):
-        contexts = {}
+    contexts = _event_mapping(enriched.get("contexts"))
     for key, value in default_contexts().items():
         contexts.setdefault(key, value)
     enriched["contexts"] = contexts
@@ -2209,7 +2340,7 @@ def _run_hook(
 
 
 def _commit_metadata(release: str) -> str:
-    value = str(release or "").strip()
+    value = _event_text(release).strip()
     if len(value) not in {40, 64}:
         return ""
     if not all(character in "0123456789abcdefABCDEF" for character in value):
@@ -2218,8 +2349,8 @@ def _commit_metadata(release: str) -> str:
 
 
 def _category(event: dict[str, Any]) -> str:
-    event_type = event.get("event_type")
-    if not isinstance(event_type, str):
+    event_type = _event_text(event.get("event_type"))
+    if not event_type:
         return "errors"
     if event_type in {"exception", "message", "asyncio"}:
         return "errors"
@@ -2236,17 +2367,17 @@ def _category(event: dict[str, Any]) -> str:
     if event_type in {"profile", "profiling"}:
         return "profiling"
     if event_type in {"performance", "ai"}:
-        return str(event_type)
+        return event_type
     return "errors"
 
 
 def _priority(event: dict[str, Any]) -> Priority:
-    if event.get("event_type") == "exception" or (
+    if _event_text(event.get("event_type")) == "exception" or (
         "frames" in event and "suppressed_context" in event
     ):
         return Priority.ERROR
-    severity = event.get("severity")
-    if isinstance(severity, str) and severity in {"error", "fatal", "critical"}:
+    severity = _event_text(event.get("severity"))
+    if severity in {"error", "fatal", "critical"}:
         return Priority.ERROR
     return Priority.DEFAULT
 
@@ -2270,19 +2401,23 @@ def init(
     **options: Any,
 ) -> bool:
     preset = options.get("sample_preset")
-    if preset is not None and preset not in _SAMPLE_PRESETS:
-        raise ValueError("sample_preset must be 'errors-only', 'balanced' or 'debug'")
-    if profile is not None and profile not in {
-        "strict",
-        "recommended",
-        "minimal",
-        "latency",
-        "throughput",
-    }:
-        raise ValueError(
-            "strelton.init: profile must be 'strict', 'recommended', 'minimal', "
-            "'latency' or 'throughput'"
-        )
+    if preset is not None:
+        preset = safe_text(preset)
+        if preset not in _SAMPLE_PRESETS:
+            raise ValueError("sample_preset must be 'errors-only', 'balanced' or 'debug'")
+    if profile is not None:
+        profile = safe_text(profile)
+        if profile not in {
+            "strict",
+            "recommended",
+            "minimal",
+            "latency",
+            "throughput",
+        }:
+            raise ValueError(
+                "strelton.init: profile must be 'strict', 'recommended', 'minimal', "
+                "'latency' or 'throughput'"
+            )
     validation = {
         "dsn": dsn,
         "environment": environment,
@@ -2334,9 +2469,13 @@ def init(
 
 
 def _safe_init_error(exc: BaseException, dsn: Optional[str]) -> str:
-    text = str(exc)
-    if dsn:
-        text = text.replace(dsn, "<dsn>")
+    try:
+        text = str(exc)
+    except Exception:
+        text = type(exc).__name__
+    dsn_text = safe_text(dsn)
+    if dsn_text:
+        text = text.replace(dsn_text, "<dsn>")
     return re.sub(r"(https?://)[^@\s]+@", r"\1<redacted>@", text)
 
 

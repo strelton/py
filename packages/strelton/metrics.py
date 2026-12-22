@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Optional
 
+from .core.safe_value import safe_items, safe_text
 from .observability.metrics import (
     CardinalityGuard,
     Exemplar,
@@ -41,8 +42,8 @@ def _attributes(
         return tags
     if tags is None:
         return attributes
-    merged = dict(tags)
-    merged.update(attributes)
+    merged = dict(safe_items(tags))
+    merged.update(safe_items(attributes))
     return merged
 
 
@@ -87,4 +88,9 @@ def timing(
     *,
     tags: Optional[Mapping[str, Any]] = None,
 ) -> Optional[str]:
-    return _distribution(name, value, unit=unit or "second", tags=_attributes(attributes, tags))
+    return _distribution(
+        name,
+        value,
+        unit=safe_text(unit) or "second",
+        tags=_attributes(attributes, tags),
+    )

@@ -4,6 +4,8 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from typing import Optional
 
+from .safe_value import safe_iter, safe_text
+
 ALL_CATEGORIES = frozenset(
     {
         "ai",
@@ -60,7 +62,7 @@ _request_consent: contextvars.ContextVar[Optional[frozenset[str]]] = (
 
 
 def default_for_region(region: str) -> frozenset[str]:
-    if region.strip().lower() in STRICT_REGIONS:
+    if safe_text(region).strip().lower() in STRICT_REGIONS:
         return STRICT_CATEGORIES
     return ALL_CATEGORIES
 
@@ -100,7 +102,15 @@ def consent_scope(categories: Iterable[str]) -> Iterator[None]:
 
 
 def _normalize(categories: Iterable[str]) -> frozenset[str]:
-    values = {categories} if isinstance(categories, str) else set(categories)
+    if isinstance(categories, str):
+        text = safe_text(categories)
+        values = {text} if text else set()
+    else:
+        values = {
+            text
+            for item in safe_iter(categories)
+            if (text := safe_text(item))
+        }
     if values & _CATEGORY_ALIASES:
         return ALL_CATEGORIES
     unknown = values - ALL_CATEGORIES

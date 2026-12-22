@@ -8,6 +8,22 @@ Entries are newest first and describe work landed in this repository.
 
 ## Unreleased
 
+## [1.6.7] - 2026-12-13
+
+### Fixed
+
+- Capture, metrics, logs, sessions, jobs, breadcrumb, scope and replay entry
+  points now contain hostile values whose string, hash, comparison, truth,
+  iteration, length, mapping or attribute access raises instead of propagating
+  those errors.
+- `capture_replay` and `capture_replay_event` ignore non-mapping payloads and
+  return `None` or `False` instead of raising.
+- Span creation ignores unusable start timestamps, and the transport ignores
+  unusable priority values.
+- `init` returns `False` for an unusable DSN and reports malformed
+  `sample_preset` or `profile` values as validation errors without leaking raw
+  exceptions.
+
 ## [1.6.6] - 2026-12-13
 
 ### Added
